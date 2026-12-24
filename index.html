@@ -9272,3 +9272,228 @@ if(c4s0){
 <style id="patch1224NightHint">
 .ch3-rv-box .rv-hint.rv-hide,.ch4-rv-box .rv-hint.rv-hide{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 </style>
+
+<style id="patch1224_1504">
+/* ===== 第二章 纬度对比：让拖动与地点切换一眼可见 ===== */
+.ch2-screen[data-screen="3"] .lat-q{
+  font-size:clamp(16px,1.55vw,21px)!important;color:#f4dfaa!important;letter-spacing:.12em!important;
+  margin:0 0 12px!important;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.ch2-screen[data-screen="3"] .lat-q::after{
+  content:"拖动菱形 · 比较两地入春";display:inline-block;font-size:12px;letter-spacing:.08em;
+  color:#f7ead0;background:rgba(216,189,133,.22);border:1px solid rgba(232,212,159,.65);
+  border-radius:20px;padding:4px 12px;box-shadow:0 0 14px rgba(232,212,159,.18);white-space:nowrap}
+.ch2-screen[data-screen="3"] .lat-row-label{font-size:clamp(13px,1.2vw,16px)!important;color:#fff3d8!important;flex-basis:150px}
+.ch2-screen[data-screen="3"] .lat-row-label em{color:#e8d49f!important;font-size:.92em}
+.ch2-screen[data-screen="3"] .lat-range{height:12px!important;border-radius:6px!important;
+  background:linear-gradient(90deg,rgba(143,182,166,.95) 0 var(--fill,18%),rgba(216,189,133,.28) var(--fill,18%) 100%)!important;
+  box-shadow:0 0 0 1px rgba(232,212,159,.35),0 2px 8px rgba(0,0,0,.18)}
+.ch2-screen[data-screen="3"] .lat-range.south{background:linear-gradient(90deg,rgba(232,201,138,.95) 0 var(--fill,9%),rgba(216,189,133,.28) var(--fill,9%) 100%)!important}
+.ch2-screen[data-screen="3"] .lat-range::-webkit-slider-thumb{
+  width:22px!important;height:22px!important;background:#20303f!important;border:3px solid #f3dc9e!important;
+  border-radius:2px!important;box-shadow:0 0 0 4px rgba(232,212,159,.24),0 3px 10px rgba(0,0,0,.45)!important;
+  animation:latAttend 2.4s ease-in-out infinite}
+.ch2-screen[data-screen="3"] .lat-range::-moz-range-thumb{
+  width:18px!important;height:18px!important;background:#20303f!important;border:3px solid #f3dc9e!important;
+  border-radius:2px!important;box-shadow:0 0 0 4px rgba(232,212,159,.24),0 3px 10px rgba(0,0,0,.45)!important}
+@keyframes latAttend{0%,100%{box-shadow:0 0 0 3px rgba(232,212,159,.22),0 3px 10px rgba(0,0,0,.45)}
+  50%{box-shadow:0 0 0 7px rgba(232,212,159,.42),0 3px 12px rgba(0,0,0,.5)}}
+.ch2-screen[data-screen="3"] .lat-ticks span{font-size:12px!important;color:#5d4f36;font-weight:600}
+.ch2-screen[data-screen="3"] .lat-ticks i{font-size:11px!important;color:#8a6f45}
+.ch2-screen[data-screen="3"] .lat-read{
+  flex:0 0 64px!important;font-size:clamp(17px,1.5vw,21px)!important;font-weight:700;color:#8c5a22!important;
+  background:rgba(232,212,159,.26);border:1px solid rgba(184,142,72,.45);border-radius:16px;padding:3px 6px}
+.ch2-screen[data-screen="3"] .lat-diff{
+  font-size:clamp(15px,1.35vw,18px)!important;font-weight:700;color:#7b4b1d!important;
+  background:rgba(232,212,159,.3);border:1px solid rgba(184,142,72,.4);
+  display:table;margin:12px auto 0!important;padding:4px 18px;border-radius:20px}
+.ch2-screen[data-screen="3"] .lat-landmarks{margin:12px 0 4px!important;gap:9px!important}
+.ch2-screen[data-screen="3"] .lm-label{font-size:13px!important;color:#6b5634!important;letter-spacing:.1em;font-weight:600}
+.ch2-screen[data-screen="3"] .lm-btn{
+  font-size:clamp(13px,1.1vw,15px)!important;padding:7px 16px!important;color:#64451e!important;
+  border:1px solid rgba(168,124,56,.6)!important;background:rgba(255,246,224,.72)!important;
+  font-weight:600;box-shadow:0 2px 8px rgba(120,86,40,.12)}
+.ch2-screen[data-screen="3"] .lm-btn:hover,.ch2-screen[data-screen="3"] .lm-btn.on{
+  background:rgba(232,201,138,.95)!important;border-color:#a66f2e!important;
+  color:#3d260e!important;box-shadow:0 0 16px rgba(232,201,138,.55)}
+.ch2-screen[data-screen="3"] .lat-card .lat-desc{font-size:clamp(13px,1.1vw,15px)!important}
+@media (max-width:640px){
+  .ch2-screen[data-screen="3"] .lat-q::after{font-size:11px;padding:3px 10px}
+  .ch2-screen[data-screen="3"] .lat-row-label{flex-basis:104px!important}
+  .ch2-screen[data-screen="3"] .lat-read{flex:0 0 50px!important;font-size:15px!important}
+  .ch2-screen[data-screen="3"] .lm-btn{padding:6px 11px!important}
+}
+
+/* ===== 第三章：羽化后的枝蔓不再需要径向遮罩，减少合成开销 ===== */
+.ch3-osmanthus,.ch3-maple-big{
+  -webkit-mask-image:none!important;mask-image:none!important;animation:none!important}
+
+/* ===== 第三章 四因合流：四力推离互动实验台 ===== */
+.ch3-four-lab{max-width:900px;margin:12px auto 0;padding:10px 20px 12px;
+  border-radius:14px;background:rgba(255,250,246,.82);border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 8px 24px rgba(168,74,48,.08)}
+.ch3-lab-head{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+  font-size:clamp(12px,1.08vw,14px);color:#7a2c1e;letter-spacing:.06em}
+.ch3-lab-days{font-size:16px;font-weight:700;color:#a63b22;background:rgba(201,67,43,.1);
+  border:1px solid rgba(201,67,43,.3);border-radius:16px;padding:2px 11px;font-variant-numeric:tabular-nums}
+.ch3-lab-track{position:relative;height:12px;margin:24px 12px 26px;border-radius:7px;
+  background:linear-gradient(90deg,rgba(168,124,56,.22),rgba(201,67,43,.16))}
+.ch3-lab-fill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:7px;
+  background:linear-gradient(90deg,#dfa76d,#c9432b);transition:width .65s cubic-bezier(.22,.8,.3,1)}
+.ch3-lab-pin{position:absolute;top:-7px;width:14px;height:26px;border-radius:3px;
+  box-shadow:0 2px 8px rgba(90,30,20,.35);transition:left .65s cubic-bezier(.22,.8,.3,1)}
+.ch3-lab-pin i{position:absolute;top:28px;left:50%;transform:translateX(-50%);
+  font-style:normal;white-space:nowrap;font-size:11px;color:#7a2c1e;letter-spacing:.04em}
+.ch3-lab-pin-fixed{left:0;background:#a97b52}
+.ch3-lab-pin-fixed i{left:0;transform:none}
+.ch3-lab-pin-move{left:0;background:#c9432b}
+.ch3-lab-acts{display:flex;gap:10px;justify-content:center;align-items:center}
+.ch3-lab-btn{font-family:inherit;font-size:13px;letter-spacing:.08em;padding:6px 18px;border-radius:20px;
+  cursor:pointer;border:1px solid rgba(168,74,48,.45);background:rgba(255,246,238,.9);color:#7a2c1e;
+  transition:all .25s ease}
+.ch3-lab-btn:hover{background:#c9432b;color:#fff6ee;border-color:#c9432b}
+.ch3-lab-btn.ghost{border-color:rgba(168,124,56,.45);color:#8a6134}
+.ch3-lab-btn.ghost:hover{background:#a97b52;color:#fff6ee;border-color:#a97b52}
+.ch3-cause .ch3-cause-no::after{content:"";}
+#ch3Four .ch3-cause[data-contrib]::after{
+  content:"+" attr(data-contrib) " 天";position:absolute;right:16px;top:16px;
+  font-size:11px;letter-spacing:.04em;color:#a84a30;background:rgba(201,67,43,.09);
+  border:1px solid rgba(201,67,43,.24);border-radius:12px;padding:2px 9px;opacity:.72;
+  transition:opacity .25s,background .25s}
+#ch3Four .ch3-cause.on[data-contrib]::after{opacity:1;background:rgba(201,67,43,.18);color:#8e2a15;font-weight:700}
+#ch3Four .ch3-cause{position:relative}
+@media (max-width:640px){
+  .ch3-four-lab{padding:10px 12px}
+  .ch3-lab-track{margin:22px 8px 24px}
+  .ch3-lab-pin i{font-size:10px}
+  .ch3-lab-btn{font-size:12px;padding:5px 14px}
+}
+
+/* ===== 第四章 四重意义：蓝框文字下方插入对应影像 ===== */
+.ch4-mean-video-wrap{max-width:min(460px,100%);margin:12px auto 0;text-align:center}
+.ch4-mean-video-cap{display:block;font-size:12px;letter-spacing:.14em;color:#e8d49f;margin-bottom:6px;opacity:.92}
+.ch4-mean-video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;
+  background:rgba(5,13,24,.76);border:1px solid rgba(232,212,159,.45);border-radius:6px;
+  box-shadow:0 10px 28px rgba(0,0,0,.34)}
+@media (max-width:640px){
+  .ch4-mean-video-wrap{max-width:100%}
+  .ch4-mean-video-cap{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ch2-screen[data-screen="3"] .lat-range::-webkit-slider-thumb{animation:none!important}
+}
+</style>
+<script id="patch1224_1504_js">
+(function(){
+  function ready(fn){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fn);else fn();}
+  ready(function(){
+    /* --- 第三章 四因合流：多选叠加 + 推离刻度 --- */
+    var four=document.getElementById('ch3Four'),sum=document.getElementById('ch3FourSum');
+    if(four&&sum&&!document.getElementById('ch3FourLab')){
+      var lab=document.createElement('div');lab.className='ch3-four-lab';lab.id='ch3FourLab';
+      lab.innerHTML='<div class="ch3-lab-head"><span>四力推离 · 可多选叠加，看节气与物候如何分开</span>'+
+        '<span class="ch3-lab-days" id="ch3LabDays">+0 天</span></div>'+
+        '<div class="ch3-lab-track"><div class="ch3-lab-fill" id="ch3LabFill"></div>'+
+        '<span class="ch3-lab-pin ch3-lab-pin-fixed"><i>历法上的春</i></span>'+
+        '<span class="ch3-lab-pin ch3-lab-pin-move" id="ch3LabPin"><i>物候里的春</i></span></div>'+
+        '<div class="ch3-lab-acts"><button type="button" class="ch3-lab-btn" id="ch3LabAll">四力合流</button>'+
+        '<button type="button" class="ch3-lab-btn ghost" id="ch3LabReset">复位</button></div>';
+      sum.parentNode.insertBefore(lab,sum.nextSibling);
+      var causes=[].slice.call(four.querySelectorAll('.ch3-cause'));
+      var DAYS={warm:7,place:4,life:3,ruler:4};
+      var DESC={
+        warm:'气候变暖把温度开关提前拨动，春花秋叶整条链一起移位。',
+        place:'地域与热岛让每一处纬度、海拔与街巷，都有自己的小气候。',
+        life:'生产与生活变迁改写农时与日常，也改写人读季节的方式。',
+        ruler:'历法与认知局限：天文尺精准，却不必替大地包办所有答案。'
+      };
+      causes.forEach(function(c){c.setAttribute('data-contrib',DAYS[c.getAttribute('data-key')]||0);});
+      var daysEl=document.getElementById('ch3LabDays'),fill=document.getElementById('ch3LabFill'),pin=document.getElementById('ch3LabPin');
+      var MAXD=18,chimeIdx=0;
+      function play(step){try{if(window.ch3Chime)window.ch3Chime(step);}catch(e){}}
+      function render(){
+        var on=causes.filter(function(c){return c.classList.contains('on');});
+        var total=on.reduce(function(a,c){return a+(DAYS[c.getAttribute('data-key')]||0);},0);
+        var pct=(total/MAXD*84).toFixed(1);
+        if(daysEl)daysEl.textContent='+'+total+' 天';
+        if(fill)fill.style.width=pct+'%';
+        if(pin)pin.style.left='calc('+pct+'% - 7px)';
+        if(sum){
+          if(!on.length)sum.textContent='节气沿着太阳的轨道年年如约，物候却顺着温度、土地、人间与认知一起偏移。点选任一因，看它如何发力。';
+          else sum.textContent='已叠加 '+on.length+' 股力量，物候比历法上的约定偏了 '+total+' 天 —— '+
+            on.map(function(c){return DESC[c.getAttribute('data-key')]||'';}).join(' ');
+        }
+        return total;
+      }
+      /* 在 app 捕获前拦截本屏点击，改为多选叠加；收起时不发声 */
+      document.addEventListener('click',function(e){
+        var c=e.target&&e.target.closest?e.target.closest('#ch3Four .ch3-cause'):null;
+        if(!c)return;
+        e.stopImmediatePropagation();e.preventDefault();
+        var was=c.classList.contains('on');
+        c.classList.toggle('on',!was);
+        if(!was)play(chimeIdx++);
+        render();
+      },true);
+      var all=document.getElementById('ch3LabAll'),rst=document.getElementById('ch3LabReset');
+      if(all)all.addEventListener('click',function(){
+        var off=causes.filter(function(c){return !c.classList.contains('on');});
+        off.forEach(function(c,i){c.classList.add('on');setTimeout(function(){play(i);},i*130);});
+        render();
+      });
+      if(rst)rst.addEventListener('click',function(){causes.forEach(function(c){c.classList.remove('on');});render();});
+      render();
+    }
+
+    /* --- 第四章 四重意义：蓝框文字下方嵌入对应影像 --- */
+    var detail=document.getElementById('ch4MeanDetail'),grid=document.getElementById('ch4MeanGrid');
+    if(detail&&grid&&!document.getElementById('ch4MeanVideo')){
+      var V={
+        scale:{src:'assets/第四章-影像-科学标尺.mp4',poster:'assets/第四章-意义-科学标尺.png',t:'科学标尺 · 影像延伸'},
+        'class':{src:'assets/第四章-影像-自然课堂.mp4',poster:'assets/第四章-意义-自然课堂.png',t:'自然课堂 · 影像延伸'},
+        culture:{src:'assets/第四章-影像-文化载体.mp4',poster:'assets/第四章-意义-文化载体.png',t:'文化载体 · 影像延伸'},
+        spirit:{src:'assets/第四章-影像-精神锚点.mp4',poster:'assets/第四章-意义-精神锚点.png',t:'精神锚点 · 影像延伸'}
+      };
+      var wrap=document.createElement('div');wrap.className='ch4-mean-video-wrap';
+      wrap.innerHTML='<span class="ch4-mean-video-cap" id="ch4MeanVideoCap">科学标尺 · 影像延伸</span>'+
+        '<video id="ch4MeanVideo" class="ch4-mean-video" controls playsinline preload="metadata" '+
+        'poster="'+V.scale.poster+'" src="'+V.scale.src+'"></video>';
+      detail.appendChild(wrap);
+      var vid=document.getElementById('ch4MeanVideo'),cap=document.getElementById('ch4MeanVideoCap');
+      var meanBtns=[].slice.call(grid.querySelectorAll('.ch4-mean'));
+      meanBtns.forEach(function(b){
+        b.addEventListener('click',function(){
+          var k=b.getAttribute('data-key'),d=V[k];if(!d||!vid)return;
+          try{vid.pause();vid.currentTime=0;}catch(e){}
+          vid.poster=d.poster;vid.src=d.src;vid.load();
+          if(cap)cap.textContent=d.t;
+        });
+      });
+      /* 离开第四章时暂停影像，不占用后台带宽与解码 */
+      var ch4App=document.getElementById('ch4App');
+      if(ch4App&&window.MutationObserver){
+        new MutationObserver(function(){
+          if(!ch4App.classList.contains('on')&&vid){try{vid.pause();}catch(e){}}
+        }).observe(ch4App,{attributes:true,attributeFilter:['class']});
+      }
+    }
+  });
+})();
+</script>
+<style id="patch1224_1504_fix">
+/* 纬度对比：浅玻璃底上改用深墨色，保证对比度 */
+.ch2-screen[data-screen="3"] .lat-q{color:#6b4b22!important}
+.ch2-screen[data-screen="3"] .lat-q::after{color:#6b4b22!important;background:rgba(255,248,230,.78)!important;border-color:rgba(168,124,56,.65)!important;box-shadow:none!important}
+.ch2-screen[data-screen="3"] .lat-row-label{color:#5d4b33!important}
+.ch2-screen[data-screen="3"] .lat-row-label em{color:#8a6a3c!important}
+.ch2-screen[data-screen="3"] .lat-read{color:#6b4218!important;background:rgba(255,248,230,.82)!important;border-color:rgba(168,124,56,.55)!important}
+.ch2-screen[data-screen="3"] .lat-diff{color:#6b4218!important;background:rgba(255,248,230,.84)!important;border-color:rgba(168,124,56,.55)!important}
+.ch2-screen[data-screen="3"] .lat-ticks span{color:#4a3d2b!important}
+.ch2-screen[data-screen="3"] .lat-ticks i{color:#6e5636!important}
+/* 四力推离：固定刻度标签移到轨道上方，避免零点与移动标签重叠 */
+.ch3-lab-pin-fixed i{top:-23px!important;left:0!important;transform:none!important}
+.ch3-lab-pin-move i{top:29px!important}
+.ch3-lab-track{margin-top:28px!important}
+/* 影像宽度收一点，给蓝框底部留呼吸空间 */
+.ch4-mean-video-wrap{max-width:min(410px,100%)!important}
+@media (max-width:640px){.ch4-down{font-size:10px!important;bottom:2px!important;opacity:.68!important}}
+</style>
