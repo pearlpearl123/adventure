@@ -9,7 +9,7 @@
 /* 全局字体：字酷堂清楷体 */
 @font-face{font-family:"ZikuKai";src:url("assets/字酷堂清楷体.ttf") format("truetype");font-display:swap}
 /* 第一章节专用：汇文明朝体 */
-@font-face{font-family:"HuiwenMing";src:url("assets/汇文明朝体.otf") format("opentype");font-display:swap}
+@font-face{font-family:"HuiwenMing";src:url("assets/汇文明朝体-子集.woff2") format("woff2"),url("assets/汇文明朝体.otf") format("opentype");font-display:swap}
 
 /* ============ 游戏内嵌样式（来自物候答题游戏，已做嵌入适配） ============ */
 :root{
@@ -2005,10 +2005,12 @@ button{font-family:inherit}
       <div class="scroll-note-inner">
         <div class="scroll-note-tag">残简 · 壹</div>
         <div class="scroll-note-text">
-          <p>节气不是天生的。</p>
-          <p>它被人看了几千年，才有了名字。</p>
-          <p>若要寻它从何处来，且往右展卷。</p>
-          <p class="scroll-note-unlock">卷开四时，物候自现。</p>
+          <p>节气不是天生的，它先被古人看见了，才有了名字。</p>
+          <p><b>日晷</b>立起表杆，以影定午、以影知岁，是最初的「观象·雏形」——把太阳的往返，量成可以依赖的刻度。</p>
+          <p><b>《淮南子》</b>收拢零散物候，定下二十四名，是为「定序·成型」：寒暑往来从此有了共用的秩序。</p>
+          <p><b>浑天仪</b>以圆环模拟天球，推演日月星辰，是为「推天·演法」：节气由仰望变成可推算的法则。</p>
+          <p><b>地球仪</b>把天地缩于掌中，让人看见同一条黄道掠过不同大陆，是为「承脉·传世」：源于此地的时序，终成为环太平洋共同读懂季节的语言。</p>
+          <p class="scroll-note-unlock">四器相承，且往右展卷。</p>
         </div>
         <button class="scroll-note-btn" id="scrollNoteBtn">展卷 · 入四时</button>
       </div>
@@ -2817,7 +2819,7 @@ window.collectTerm=function(idx){if(idx>=0&&idx<24){collected[idx]=true;saveColl
        每条素材严格收在本季内并留边距，杜绝跨屏；尺寸缩小贴合原画景物，减少叠加违和。 */
     const items=[
       /* 春：柳枝（右上，收在春段内）+ 飞燕横穿天空（单向，头朝右） */
-      {x:1390,y:0,  w:210,h:200,img:'柳枝_实', anim:'animWillow', dur:2.6, o:1,org:'100% 4%', delay:0},
+      {x:1230,y:0,  w:380,h:360,img:'柳枝_实', anim:'animWillow', dur:2.6, o:1,org:'100% 4%', delay:0},
       {x:560, y:150,w:92, h:64, img:'燕子_实', anim:'animFly',    dur:7,   o:1,  org:'50% 50%', delay:-2, fly:1,fd:480,fo:1,dir:'normal'},
       /* 夏：竹林 + 荷叶荷花（左右轻摇），全部收在夏段内 */
       {x:2980,y:0,  w:250,h:194,img:'竹子_实', anim:'animBamboo', dur:3.0, o:1,org:'100% 70%',delay:-1},
@@ -2884,6 +2886,7 @@ window.collectTerm=function(idx){if(idx>=0&&idx<24){collected[idx]=true;saveColl
     /* 秋 */ [3345,58,'霜染红叶'],[3596,42,'丹霞山峦'],[3966,52,'蜿蜒曲径'],[4174,48,'层林尽染'],[4292,35,'远山山脊'],[4677,56,'深秋红树'],
     /* 冬 */ [5002,32,'覆雪山岭'],[6009,45,'虬枝枯木'],[5713,52,'雪原寒林'],[5594,58,'冰封溪流'],[5328,44,'溪畔雪岸'],[6408,30,'远积雪峰']
   ];
+  const SOLAR_PROVERBS=['立春一年端，种地早盘算','雨水有雨庄稼好，大春小春一片宝','惊蛰闻雷米似泥','春分麦起身，一刻值千金','清明前后，种瓜点豆','谷雨麦挑旗，立夏麦头齐','立夏不下，犁耙高挂','小满不满，麦有一险','芒种忙，麦上场','夏至三庚数头伏','小暑大暑，上蒸下煮','大暑不暑，五谷不鼓','立秋无雨是空秋，万物历来一半收','处暑不出头，割谷喂老牛','白露秋分夜，一夜凉一夜','秋分早，霜降迟，寒露种麦正当时','寒露不算冷，霜降变了天','霜降见霜，米谷满仓','立冬晴，一冬凌；立冬阴，一冬温','小雪雪满天，来年必丰年','大雪兆丰年','冬至不端饺子碗，冻掉耳朵没人管','小寒大寒，冷成冰团','大寒到顶点，日后天渐暖'];
   const TOTAL=6512;
   const stamps=[];
   let toastTimer=null;
@@ -2915,7 +2918,7 @@ window.collectTerm=function(idx){if(idx>=0&&idx<24){collected[idx]=true;saveColl
       if(first){collected[gidx]=true;saveCollected();refresh();}
       el.classList.remove('bloom');void el.offsetWidth;el.classList.add('bloom');
       setTimeout(function(){el.classList.remove('bloom');},800);
-      showToast((first?'已收录 · ':'已收录过 · ')+SOLAR_TERMS[gidx].name+'「'+SPOT_NAMES[gidx]+'」');
+      showToast(SOLAR_TERMS[gidx].name+' · '+SOLAR_PROVERBS[gidx]);
       if(first){
         const all=collected.slice(s*6,s*6+6).every(Boolean);
         if(all)setTimeout(function(){showToast(SEASON_NAMES[s]+'物候已集齐 · 打开信匣查看');},1000);
@@ -8867,6 +8870,55 @@ var tick=setInterval(function(){
 },70);
 /* 极端兜底：网络异常时 75 秒后放行，避免永久停留；正常情况不会触发 */
 setTimeout(function(){clearInterval(tick);finish();},75000);
+})();
+</script>
+
+<style>
+/* 标题显式指定汇文明朝体 */
+#sceneGame #g3 .display,.ch1-title{font-family:"HuiwenMing"!important}
+/* 残笺：容纳四件器物的详细介绍，自适应换行与金色加粗 */
+.scroll-note-text{gap:.42em!important;justify-content:center!important}
+.scroll-note-text p{white-space:normal!important;font-size:clamp(11px,.92vw,14px)!important;
+  line-height:1.62!important;letter-spacing:.02em!important}
+.scroll-note-text p b{color:#8a5a20;font-weight:700}
+.scroll-note-text .scroll-note-unlock{color:#4a372e!important;font-weight:700}
+/* 民俗信笺：放大、金色高亮光晕与呼吸环，配合鼠标靠近自动吸附 */
+.scatter-letter{width:3.6%!important;min-width:64px!important;
+  filter:drop-shadow(0 0 16px rgba(240,201,106,.9)) drop-shadow(0 0 4px rgba(255,245,210,.95))!important}
+.scatter-letter::after{content:"";position:absolute;inset:-14%;border-radius:50%;
+  border:1px dashed rgba(240,201,106,.78);box-shadow:0 0 14px rgba(240,201,106,.55);
+  animation:letterHalo 2.6s ease-in-out infinite;pointer-events:none;z-index:0}
+@keyframes letterHalo{0%,100%{opacity:.55;transform:scale(.94) rotate(0deg)}50%{opacity:1;transform:scale(1.06) rotate(12deg)}}
+.scatter-letter.magnet,.scatter-letter:hover{
+  transform:translate(-50%,-50%) rotate(0deg) scale(1.22)!important;
+  margin-left:var(--mx,0px);margin-top:var(--my,0px);
+  filter:drop-shadow(0 0 24px rgba(240,201,106,1)) drop-shadow(0 0 8px rgba(255,250,230,1))!important;z-index:8}
+.scatter-letter.magnet .scatter-glow,.scatter-letter:hover .scatter-glow{opacity:1!important}
+</style>
+<script>
+/* 信笺靠近吸附：鼠标进入 170px 半径，最近信笺向指针微移并放大高亮 */
+(function(){
+'use strict';
+var wrap=document.querySelector('#sceneChapter1');if(!wrap)return;
+var letters=[].slice.call(wrap.querySelectorAll('.scatter-letter'));if(!letters.length)return;
+var active=null;
+function clear(){if(active){active.classList.remove('magnet');active.style.removeProperty('--mx');active.style.removeProperty('--my');active=null;}}
+wrap.addEventListener('mousemove',function(e){
+  var best=null,bd=1e9;
+  letters.forEach(function(el){
+    var r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    var d=Math.hypot(e.clientX-cx,e.clientY-cy);
+    if(d<bd){bd=d;best=el;}
+  });
+  if(best&&bd<170){
+    if(active&&active!==best)clear();
+    active=best;best.classList.add('magnet');
+    var r=best.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    best.style.setProperty('--mx',Math.max(-16,Math.min(16,(e.clientX-cx)*.22)).toFixed(1)+'px');
+    best.style.setProperty('--my',Math.max(-16,Math.min(16,(e.clientY-cy)*.22)).toFixed(1)+'px');
+  }else clear();
+});
+wrap.addEventListener('mouseleave',clear);
 })();
 </script>
 </body>
