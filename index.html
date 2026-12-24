@@ -9897,6 +9897,9 @@ html.i18n-en .ch2-rv-box .rv-hint,html.i18n-en .ch3-rv-box .rv-hint{
     ["」","'"],["「","'"]
   ];
   var SKIP={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEMPLATE:1,SVG:1,MATH:1};
+  /* 限制英文范围：目录页竖排章节旗幡保留中文原样，不纳入英译 */
+  var SKIP_SEL='[data-i18n-skip],#menuChapter';
+  var isSkip=function(el){return !!(el&&el.closest&&el.closest(SKIP_SEL));};
   var hasCJK=function(s){return /[\u3400-\u9fff]/.test(s);};
   var EN=true, busy=false;
 
@@ -9929,6 +9932,7 @@ html.i18n-en .ch2-rv-box .rv-hint,html.i18n-en .ch3-rv-box .rv-hint{
   }
 
   function applyTwLine(line){
+    if(isSkip(line))return;
     var spans=line.querySelectorAll('.tw');
     if(!spans.length)return;
     if(hasCJK(line.textContent))line.__i18nTwOrig=[].map.call(spans,function(s){return s.textContent;});
@@ -9948,7 +9952,7 @@ html.i18n-en .ch2-rv-box .rv-hint,html.i18n-en .ch3-rv-box .rv-hint{
   }
   function applyNode(n){
     var cur=n.nodeValue,p=n.parentNode;
-    if(!cur||!p||SKIP[p.nodeName])return;
+    if(!cur||!p||SKIP[p.nodeName]||isSkip(p))return;
     if(p.classList&&p.classList.contains('tw'))return;
     if(p.classList&&p.classList.contains('tw-line')){applyTwLine(p);return;}
     var c=hasCJK(cur);
@@ -9964,7 +9968,7 @@ html.i18n-en .ch2-rv-box .rv-hint,html.i18n-en .ch3-rv-box .rv-hint{
   }
   var ATTRS=['aria-label','title','placeholder','alt'];
   function applyEl(el){
-    if(el.nodeType!==1||SKIP[el.nodeName])return;
+    if(el.nodeType!==1||SKIP[el.nodeName]||isSkip(el))return;
     for(var i=0;i<ATTRS.length;i++){
       var a=ATTRS[i],v=el.getAttribute(a);
       if(!v||v.indexOf('assets/')===0)continue;
@@ -9977,10 +9981,12 @@ html.i18n-en .ch2-rv-box .rv-hint,html.i18n-en .ch3-rv-box .rv-hint{
     }
   }
   function scan(root){
-    if(!root||busy)return;
+    if(!root||busy||isSkip(root))return;
     busy=true;
     if(root.nodeType===1)applyEl(root);
-    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      return isSkip(n.parentNode)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;
+    }});
     var n;
     while(n=w.nextNode())applyNode(n);
     if(root.querySelectorAll){
@@ -10049,6 +10055,8 @@ body.i18n-stage .i18n-toggle{
 html.i18n-en,html.i18n-en body,html.i18n-en body *{
   font-family:"Times New Roman","New Roman",Times,serif!important}
 html.i18n-en .i18n-toggle .zh-tab{font-family:"Times New Roman","SimSun",serif!important}
+/* 章节旗幡为竖排中文装饰，保持原书法字体，不受英文字体规则影响 */
+html.i18n-en #menuChapter{font-family:"STKaiti","KaiTi","HuiwenMing",serif!important}
 </style>
 <script id="patch1224_1713_canvasfont">
 (function(){
