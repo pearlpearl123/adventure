@@ -9901,7 +9901,7 @@ html.i18n-en .ch2-rv-box .rv-hint,html.i18n-en .ch3-rv-box .rv-hint{
   var SKIP_SEL='[data-i18n-skip],#menuChapter';
   var isSkip=function(el){return !!(el&&el.closest&&el.closest(SKIP_SEL));};
   var hasCJK=function(s){return /[\u3400-\u9fff]/.test(s);};
-  var EN=true, busy=false;
+  var EN=true, busy=false, userToggled=false;
 
   function tr(s){
     if(!s||!hasCJK(s))return s;
@@ -10027,6 +10027,7 @@ html.i18n-en .ch2-rv-box .rv-hint,html.i18n-en .ch3-rv-box .rv-hint{
   if(tg){
     tg.addEventListener('click',function(e){
       var t=e.target.closest('[data-set]');
+      userToggled=true;
       setLang(t?(t.getAttribute('data-set')==='en'):!EN);
       e.stopPropagation();
     });
@@ -10040,6 +10041,9 @@ html.i18n-en .ch2-rv-box .rv-hint,html.i18n-en .ch3-rv-box .rv-hint{
     mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
   }
   setInterval(function(){if(EN)scan(document.body);},1800);
+  /* 打开/往返恢复时兜底回到默认英文，避免缓存或延迟节点让英文消失；手动切过中文则尊重用户选择 */
+  window.addEventListener('load',function(){if(!userToggled)setLang(true);});
+  window.addEventListener('pageshow',function(e){if(e.persisted&&!userToggled)setLang(true);});
   window.__i18nSetLang=setLang;
 })();
 </script>
