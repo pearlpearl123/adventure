@@ -8378,7 +8378,7 @@ card.innerHTML='<span class="ch4-persona-eyebrow">从天地，到你</span>'+
 if(fl)fl.parentNode.insertBefore(card,fl);else finale.appendChild(card);
 
 var mask=document.createElement('div');mask.className='ch4-quiz-mask';mask.id='ch4QuizMask';
-mask.innerHTML='<div class="ch4-quiz-panel ch4-glass" role="dialog" aria-modal="true">'+
+mask.innerHTML='<div class="ch4-quiz-panel ch4-glass" id="ch4QuizPanel" role="dialog" aria-modal="true">'+
   '<button class="ch4-quiz-close" id="ch4QuizClose" type="button" aria-label="关闭测试">×</button>'+
   '<p class="ch4-quiz-prog" id="ch4QuizProg"></p>'+
   '<p class="ch4-quiz-h" id="ch4QuizH"></p>'+
@@ -8386,6 +8386,7 @@ mask.innerHTML='<div class="ch4-quiz-panel ch4-glass" role="dialog" aria-modal="
   '<div class="ch4-quiz-opts" id="ch4QuizOpts"></div>'+
   '<button class="ch4-quiz-back" id="ch4QuizBack" type="button">返回上一题</button>'+
   '</div>';
+var resPanel=document.createElement('div');resPanel.className='ch4-quiz-panel ch4-glass ch4-result-panel';resPanel.id='ch4ResultPanel';resPanel.style.display='none';mask.appendChild(resPanel);
 document.body.appendChild(mask);
 var toast=document.createElement('div');toast.className='ch4-toast';toast.id='ch4Toast';
 document.body.appendChild(toast);
@@ -8396,6 +8397,7 @@ function $(id){return document.getElementById(id);}
 var step=0,picks=[],lastCard=null;
 function showPanel(on){mask.classList.toggle('on',on);mask.setAttribute('aria-hidden',on?'false':'true');}
 function renderQ(){
+  var qp=$('ch4QuizPanel'),rp=$('ch4ResultPanel');if(qp)qp.style.display='';if(rp)rp.style.display='none';
   var q=PQUIZ[step];
   $('ch4QuizProg').textContent='第 '+(step+1)+' / '+PQUIZ.length+' 问';
   $('ch4QuizH').textContent=q.h;
@@ -8407,7 +8409,7 @@ function renderQ(){
     b.addEventListener('click',function(){
       chime();picks[step]={m:o.m,s:o.s};
       if(step<PQUIZ.length-1){step++;renderQ();}
-      else{showPanel(false);showResult(calc());}
+      else{showResult(calc());}
     });
     box.appendChild(b);
   });
@@ -8473,8 +8475,11 @@ function drawCard(d,cb){
 }
 function showResult(d){
   lastCard=d;
-  var out=$('ch4PersonaOut');out.hidden=false;
-  out.innerHTML='<div class="ch4-po-head">'+
+  var out=$('ch4PersonaOut');out.hidden=true;
+  var qp=$('ch4QuizPanel'),rp=$('ch4ResultPanel');if(qp)qp.style.display='none';
+  rp.innerHTML='<button class="ch4-quiz-close" id="ch4ResultClose" type="button" aria-label="关闭结果">×</button>'+
+    '<p class="ch4-quiz-prog">认领成功 · 从天地到你</p>'+
+    '<div class="ch4-po-head">'+
     '<img class="ch4-po-pic" src="assets/人格-'+d.key+'.jpg" alt="'+d.jq+'·'+d.sign+'">'+
     '<div class="ch4-po-main"><p class="ch4-po-kicker">我的节气人格</p>'+
     '<h4 class="ch4-po-name">'+d.jq+' · '+d.sign+'</h4>'+
@@ -8486,6 +8491,8 @@ function showResult(d){
     '<button class="ch4-persona-share-btn" id="ch4PoShare" type="button">分享这份节气长卷</button>'+
     '<button class="ch4-persona-again" id="ch4PoAgain" type="button">重新测一次</button>'+
     '</div>';
+  rp.style.display='';showPanel(true);
+  $('ch4ResultClose').addEventListener('click',function(){showPanel(false);});
   $('ch4PoSave').addEventListener('click',function(){
     chime();drawCard(d,function(cv){
       try{var a=document.createElement('a');a.download='我的节气人格_'+d.jq+'_'+d.persona+'.png';
@@ -8503,12 +8510,8 @@ function showResult(d){
       copyText(text).then(function(){say('分享文案与链接已复制，粘贴给朋友吧');});
     }
   });
-  $('ch4PoAgain').addEventListener('click',function(){chime();step=0;picks=[];showPanel(true);renderQ();});
+  $('ch4PoAgain').addEventListener('click',function(){chime();step=0;picks=[];renderQ();showPanel(true);});
   say('认领成功：'+d.jq+' · '+d.persona);
-  setTimeout(function(){
-    var sc=document.getElementById('ch4Scroll');
-    if(sc)sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'});
-  },120);
 }
 $('ch4PersonaStart').addEventListener('click',function(){chime();step=0;picks=[];showPanel(true);renderQ();});
 $('ch4QuizClose').addEventListener('click',function(){showPanel(false);});
@@ -9497,3 +9500,193 @@ if(c4s0){
 .ch4-mean-video-wrap{max-width:min(410px,100%)!important}
 @media (max-width:640px){.ch4-down{font-size:10px!important;bottom:2px!important;opacity:.68!important}}
 </style>
+
+<style id="patch1224_1523">
+/* 1) 去掉纬度屏蓝框提示胶囊 */
+.ch2-screen[data-screen="3"] .lat-q::after{content:none!important;display:none!important}
+
+/* 2) 四因合流：替换进度条为「四力拨盘 · 节气错位仪」 */
+.ch3-four-lab{max-width:900px;margin:12px auto 0;padding:12px 20px 14px;
+  border-radius:14px;background:rgba(255,250,246,.86);border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 8px 24px rgba(168,74,48,.08)}
+.ch3-lab-head{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+  font-size:clamp(12px,1.08vw,14px);color:#7a2c1e;letter-spacing:.06em}
+.ch3-lab-days{font-size:16px;font-weight:700;color:#a63b22;background:rgba(201,67,43,.1);
+  border:1px solid rgba(201,67,43,.3);border-radius:16px;padding:2px 11px;font-variant-numeric:tabular-nums}
+.ch3-dial-row{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;margin:6px 0 4px}
+.ch3-dial-svg{width:min(300px,52vw);height:auto;display:block;overflow:visible}
+.ch3-dial-needle{transform-origin:160px 145px;transition:transform .7s cubic-bezier(.22,.8,.3,1)}
+.ch3-dial-read{text-align:left;min-width:190px}
+.ch3-dial-read b{display:block;font-size:clamp(15px,1.35vw,18px);color:#7a2c1e;letter-spacing:.04em;line-height:1.6}
+.ch3-dial-read span{display:block;font-size:12px;color:#9c6d4e;margin-top:6px;letter-spacing:.05em}
+#ch3Four .ch3-cause{cursor:pointer}
+#ch3Four .ch3-cause .ch3-cause-lv{position:absolute;right:16px;bottom:14px;display:flex;gap:5px}
+#ch3Four .ch3-cause .ch3-cause-lv i{width:7px;height:7px;border-radius:50%;display:block;
+  background:rgba(168,74,48,.2);border:1px solid rgba(168,74,48,.32);transition:all .25s}
+#ch3Four .ch3-cause.lv1 .ch3-cause-lv i:nth-child(1),
+#ch3Four .ch3-cause.lv2 .ch3-cause-lv i:nth-child(-n+2),
+#ch3Four .ch3-cause.lv3 .ch3-cause-lv i{background:#c9432b;border-color:#c9432b;box-shadow:0 0 6px rgba(201,67,43,.45)}
+.ch3-lab-acts{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:4px}
+.ch3-lab-btn{font-family:inherit;font-size:13px;letter-spacing:.08em;padding:6px 18px;border-radius:20px;
+  cursor:pointer;border:1px solid rgba(168,74,48,.45);background:rgba(255,246,238,.9);color:#7a2c1e;
+  transition:all .25s ease}
+.ch3-lab-btn:hover{background:#c9432b;color:#fff6ee;border-color:#c9432b}
+.ch3-lab-btn.ghost{border-color:rgba(168,124,56,.45);color:#8a6134}
+.ch3-lab-btn.ghost:hover{background:#a97b52;color:#fff6ee;border-color:#a97b52}
+@media(max-width:640px){
+  .ch3-four-lab{padding:12px 12px}
+  .ch3-dial-row{gap:8px}
+  .ch3-dial-svg{width:min(250px,70vw)}
+  .ch3-dial-read{min-width:0;text-align:center}
+  .ch3-dial-read b{font-size:14px}
+}
+
+/* 3) 第四章展开卡：竖向单图放大至上下贴边、框随图收紧 */
+.ch4-narr .ch4-dz-card.ch4-card-exp.ch4-portrait-exp{
+  grid-template-columns:minmax(0,calc(min(38vh,360px) * var(--exp-pr,0.75) + 20px)) minmax(0,1fr)}
+.ch4-narr .ch4-dz-card.ch4-card-exp.ch4-portrait-exp .ch4-photos{
+  position:relative!important;height:min(38vh,360px);min-height:0;padding:0;border:0;border-radius:0;background:transparent;
+  align-items:stretch;justify-content:center}
+.ch4-narr .ch4-dz-card.ch4-card-exp.ch4-portrait-exp .ch4-photo{
+  position:absolute!important;top:0!important;left:50%!important;transform:translateX(-50%)!important;
+  height:100%!important;width:auto!important;max-width:none!important;aspect-ratio:var(--exp-pr,0.75)!important;
+  border-radius:0;box-shadow:none}
+.ch4-narr .ch4-dz-card.ch4-card-exp.ch4-portrait-exp .ch4-photo img{height:100%;width:100%;object-fit:contain}
+@media(max-width:640px){
+  .ch4-narr .ch4-dz-card.ch4-card-exp.ch4-portrait-exp{grid-template-columns:1fr}
+  .ch4-narr .ch4-dz-card.ch4-card-exp.ch4-portrait-exp .ch4-photos{height:auto;max-height:42vh}
+  .ch4-narr .ch4-dz-card.ch4-card-exp.ch4-portrait-exp .ch4-photo{height:100%!important;max-height:42vh}
+}
+
+/* 4) 人格测试弹窗：关闭键回右上角不压字；结果也在弹窗内展示 */
+.ch4-quiz-close{position:absolute!important;top:12px!important;right:14px!important;z-index:9!important}
+.ch4-quiz-panel{padding-top:52px!important}
+.ch4-result-panel{padding-top:52px!important}
+.ch4-result-panel .ch4-po-head{text-align:left;margin-top:6px}
+.ch4-result-panel .ch4-po-actions{margin-top:20px}
+.ch4-persona-out{display:none!important}
+@media(max-width:640px){
+  .ch4-quiz-panel,.ch4-result-panel{padding:48px 18px 20px!important}
+  .ch4-result-panel .ch4-po-head{flex-direction:column;text-align:center}
+}
+</style>
+<script id="patch1224_1523_js">
+(function(){
+  function ready(fn){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fn);else fn();}
+  ready(function(){
+    /* === 四力拨盘 · 节气错位仪（接管旧版条形实验台） === */
+    var four=document.getElementById('ch3Four'),sum=document.getElementById('ch3FourSum'),lab=document.getElementById('ch3FourLab');
+    if(four&&sum&&lab){
+      var PER={warm:4,place:3,life:3,ruler:2};
+      var ORDER=['惊蛰','春分','清明','谷雨','立夏'];
+      var causes=[].slice.call(four.querySelectorAll('.ch3-cause'));
+      var LV={};causes.forEach(function(c){LV[c.getAttribute('data-key')]=0;
+        if(!c.querySelector('.ch3-cause-lv')){
+          var d=document.createElement('div');d.className='ch3-cause-lv';
+          d.innerHTML='<i></i><i></i><i></i>';c.appendChild(d);
+        }
+      });
+      lab.innerHTML='<div class="ch3-lab-head"><span>四力拨盘 · 逐档加力，看节气与物候慢慢错开</span>'+
+        '<span class="ch3-lab-days" id="ch3LabDays">+0 天</span></div>'+
+        '<div class="ch3-dial-row">'+
+        '<svg class="ch3-dial-svg" viewBox="0 0 320 170" aria-hidden="true">'+
+        '<path d="M 35 145 A 125 125 0 0 1 285 145" fill="none" stroke="rgba(168,124,56,.26)" stroke-width="8" stroke-linecap="round"/>'+
+        '<g id="ch3DialTicks"></g>'+
+        '<line x1="160" y1="145" x2="55" y2="145" stroke="#a97b52" stroke-width="3" stroke-linecap="round"/>'+
+        '<circle cx="160" cy="145" r="7" fill="#a97b52"/>'+
+        '<g class="ch3-dial-needle" id="ch3DialNeedle">'+
+        '<line x1="160" y1="145" x2="41" y2="145" stroke="#c9432b" stroke-width="3.5" stroke-linecap="round"/>'+
+        '<circle cx="41" cy="145" r="4.5" fill="#c9432b"/></g>'+
+        '<circle cx="160" cy="145" r="4" fill="#fff5e8"/></svg>'+
+        '<div class="ch3-dial-read"><b id="ch3LabPair">历法 · 惊蛰 ／ 大地 · 惊蛰</b>'+
+        '<span id="ch3DialTip">点上方卡片，卡片角标逐档加力</span></div></div>'+
+        '<div class="ch3-lab-acts"><button type="button" class="ch3-lab-btn" id="ch3LabAll">四力齐发</button>'+
+        '<button type="button" class="ch3-lab-btn ghost" id="ch3LabReset">复位</button></div>';
+      var tg=document.getElementById('ch3DialTicks'),tk='';
+      for(var i=0;i<=8;i++){
+        var deg=180-i*15,rad=deg*Math.PI/180;
+        var x1=160+118*Math.cos(rad),y1=145-118*Math.sin(rad);
+        var x2=160+132*Math.cos(rad),y2=145-132*Math.sin(rad);
+        var lx=160+148*Math.cos(rad),ly=145-148*Math.sin(rad)+4;
+        tk+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+
+          '" stroke="rgba(145,88,52,'+(i<5?'.85':'.4')+')" stroke-width="'+(i<5?'2':'1.2')+'"/>';
+        if(i<5)tk+='<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="middle" fill="#8b4b2b" font-size="11">'+ORDER[i]+'</text>';
+      }
+      tg.innerHTML=tk;
+      var daysEl=document.getElementById('ch3LabDays'),needle=document.getElementById('ch3DialNeedle'),
+          pair=document.getElementById('ch3LabPair'),tip=document.getElementById('ch3DialTip');
+      var chimeIdx=0;
+      function play(step){try{if(window.ch3Chime)window.ch3Chime(step);}catch(e){}}
+      function render(){
+        var total=0,active=0;
+        causes.forEach(function(c){
+          var k=c.getAttribute('data-key'),lv=LV[k]||0;
+          total+=lv*(PER[k]||0);if(lv>0)active++;
+          c.classList.remove('lv1','lv2','lv3');if(lv)c.classList.add('lv'+lv);
+          c.classList.toggle('on',lv>0);
+          c.setAttribute('data-contrib',lv*(PER[k]||0));
+        });
+        if(daysEl)daysEl.textContent='+'+total+' 天';
+        if(needle)needle.style.transform='rotate('+total+'deg)';
+        var idx=Math.min(ORDER.length-1,Math.floor(total/15));
+        if(pair)pair.textContent='历法 · '+ORDER[0]+' ／ 大地 · '+ORDER[idx];
+        if(tip)tip.textContent=total===0?'点上方卡片，卡片角标逐档加力':
+          (idx===0?'物候刚有动静，还没跨过下一个节气':'同一天，历法仍写着「'+ORDER[0]+'」，大地已走到「'+ORDER[idx]+'」');
+        if(sum)sum.textContent=active===0?
+          '节气沿着太阳的轨道年年如约，物候却顺着温度、土地、人间与认知一起偏移。点选任一因，拨动它试试。':
+          '已拨动 '+active+' 股力量，累计偏移 '+total+' 天：同一天，历法写着「'+ORDER[0]+'」，大地却已走到「'+ORDER[idx]+'」。';
+      }
+      /* window 捕获早于旧 document 捕获，彻底接管本屏点击；回落 0 档静音 */
+      window.addEventListener('click',function(e){
+        var c=e.target&&e.target.closest?e.target.closest('#ch3Four .ch3-cause'):null;
+        if(!c)return;
+        e.stopImmediatePropagation();e.preventDefault();
+        var k=c.getAttribute('data-key'),lv=(LV[k]||0)+1;if(lv>3)lv=0;
+        LV[k]=lv;if(lv>0)play(chimeIdx++ +lv);
+        render();
+      },true);
+      var all=document.getElementById('ch3LabAll'),rst=document.getElementById('ch3LabReset');
+      if(all)all.addEventListener('click',function(){
+        causes.forEach(function(c,i){
+          if((LV[c.getAttribute('data-key')]||0)<3){
+            setTimeout(function(){LV[c.getAttribute('data-key')]=3;play(i);render();},i*180);
+          }
+        });
+      });
+      if(rst)rst.addEventListener('click',function(){causes.forEach(function(c){LV[c.getAttribute('data-key')]=0;});render();});
+      render();
+    }
+
+    /* === 第四章展开卡：竖图按高度贴边，左栏随图收紧 === */
+    var ch4=document.getElementById('ch4App');
+    if(ch4){
+      function fitPortrait(card){
+        if(!card)return;
+        var ph=card.querySelector('.ch4-photo');
+        if(!ph)return;
+        var pr=parseFloat(ph.style.getPropertyValue('--pr'));
+        if(!pr||isNaN(pr)){
+          var im=ph.querySelector('img');
+          if(im&&im.naturalWidth)pr=im.naturalWidth/im.naturalHeight;
+        }
+        var want=!!(pr&&pr<0.92&&card.querySelectorAll('.ch4-photo').length===1);
+        var has=card.classList.contains('ch4-portrait-exp');
+        if(want===has)return;
+        if(want){
+          card.style.setProperty('--exp-pr',pr.toFixed(4));
+          card.classList.add('ch4-portrait-exp');
+        }else card.classList.remove('ch4-portrait-exp');
+      }
+      ch4.addEventListener('click',function(e){
+        var c=e.target&&e.target.closest?e.target.closest('.ch4-narr .ch4-dz-card'):null;
+        if(c)setTimeout(function(){fitPortrait(c);},40);
+      },true);
+      if(window.MutationObserver){
+        new MutationObserver(function(muts){
+          muts.forEach(function(m){if(m.target.classList&&m.target.classList.contains('ch4-card-exp'))fitPortrait(m.target);});
+        }).observe(ch4,{attributes:true,attributeFilter:['class'],subtree:true});
+      }
+    }
+  });
+})();
+</script>
