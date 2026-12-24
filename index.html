@@ -10037,3 +10037,41 @@ html.i18n-en .ch2-rv-box .rv-hint,html.i18n-en .ch3-rv-box .rv-hint{
   window.__i18nSetLang=setLang;
 })();
 </script>
+
+<style id="patch1224_1713_lang">
+/* 语言切换仅在目录页及之后出现，避免与片头「跳过片头 / SKIP」重叠 */
+.i18n-toggle{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px);
+  transition:opacity .3s ease,transform .3s ease,visibility .3s ease!important}
+body:not(.i18n-stage) .i18n-toggle{display:none!important}
+body.i18n-stage .i18n-toggle{
+  opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+/* 英文态统一使用新罗马字体 Times New Roman */
+html.i18n-en,html.i18n-en body,html.i18n-en body *{
+  font-family:"Times New Roman","New Roman",Times,serif!important}
+html.i18n-en .i18n-toggle .zh-tab{font-family:"Times New Roman","SimSun",serif!important}
+</style>
+<script id="patch1224_1713_canvasfont">
+(function(){
+  var d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'font');
+  if(!d||!d.set)return;
+  Object.defineProperty(CanvasRenderingContext2D.prototype,'font',{
+    configurable:true,enumerable:d.enumerable,get:d.get,
+    set:function(v){
+      if(document.documentElement.classList.contains('i18n-en')){
+        v=String(v).replace(/"Songti SC"|"HuiwenMing"|"STSong"|Georgia/g,'"Times New Roman"');
+      }
+      d.set.call(this,v);
+    }
+  });
+})();
+/* 只有进入目录页及之后（目录页/第一章/第二三四章）才显示语言切换 */
+(function(){
+  function syncStage(){
+    var m=document.getElementById('sceneMenu'),c=document.getElementById('sceneChapter1');
+    var show=!!((m&&m.classList.contains('on'))||(c&&c.classList.contains('on')));
+    document.body.classList.toggle('i18n-stage',show);
+  }
+  syncStage();
+  setInterval(syncStage,250);
+})();
+</script>
