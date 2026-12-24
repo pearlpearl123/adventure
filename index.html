@@ -7781,6 +7781,7 @@ function expandNarrCard(card){
   if(expCard){collapseNarrCard();setTimeout(function(){expandNarrCard(card);},EXP_DUR+80);return;}
   var narr=card.closest('.ch4-narr'),ph=card.querySelector('.ch4-photo');
   if(!narr||!ph)return;
+  var mobilePh=window.innerWidth<=640;
   var nr=narr.getBoundingClientRect(),c0=relRect(card,narr),i0=relRect(ph,card);
   i0.y=Math.min(i0.y,Math.max(0,c0.h-14));
   var sibs=[].slice.call(narr.querySelectorAll('.ch4-dz-card')).filter(function(c){return c!==card;});
@@ -7791,10 +7792,10 @@ function expandNarrCard(card){
   card.classList.add('ch4-measuring','ch4-card-exp');
   var targetW=nr.width;
   card.style.width=targetW+'px';card.style.height='auto';
-  var targetH=card.getBoundingClientRect().height,iT=relRect(ph,card);
+  var targetH=card.getBoundingClientRect().height,iT=mobilePh?null:relRect(ph,card);
   setAbsGeom(card,c0);
-  setAbsGeom(ph,i0);
-  ph.style.opacity='0';
+  if(!mobilePh){setAbsGeom(ph,i0);ph.style.opacity='0';}
+  else{clearGeom(ph);ph.style.opacity='';}
   var targetY=c0.y-(targetH-c0.h)/2;
   if(targetY<0)targetY=0;
   narr.style.minHeight=nr.height+'px';
@@ -7802,11 +7803,14 @@ function expandNarrCard(card){
   scr.style.marginBottom=Math.max(0,(nr.top-sr.top)+targetY+targetH+16-sr.height)+'px';
   void card.offsetWidth;
   card.classList.remove('ch4-measuring');
-  animGeom(card,EXP_DUR);animGeom(ph,EXP_DUR);
+  animGeom(card,EXP_DUR);
   card.style.left='0px';card.style.top=targetY+'px';card.style.width=targetW+'px';card.style.height=targetH+'px';
-  ph.style.left=iT.x+'px';ph.style.top=iT.y+'px';ph.style.width=iT.w+'px';ph.style.height=iT.h+'px';
-  ph.style.opacity='1';
-  expCard=card;expNarr=narr;expInfo={c0:c0,i0:i0,targetW:targetW,targetH:targetH};
+  if(!mobilePh){
+    animGeom(ph,EXP_DUR);
+    ph.style.left=iT.x+'px';ph.style.top=iT.y+'px';ph.style.width=iT.w+'px';ph.style.height=iT.h+'px';
+    ph.style.opacity='1';
+  }
+  expCard=card;expNarr=narr;expInfo={c0:c0,i0:i0,targetW:targetW,targetH:targetH,mobilePh:mobilePh};
 }
 function collapseNarrCard(){
   var card=expCard,narr=expNarr,info=expInfo;
@@ -7814,12 +7818,15 @@ function collapseNarrCard(){
   var ph=card.querySelector('.ch4-photo');
   clearTimeout(expTimer);
   card.classList.remove('ch4-card-exp');
-  animGeom(card,EXP_DUR);animGeom(ph,EXP_DUR);
+  animGeom(card,EXP_DUR);
   card.style.left=info.c0.x+'px';card.style.top=info.c0.y+'px';
   card.style.width=info.c0.w+'px';card.style.height=info.c0.h+'px';
-  ph.style.left=info.i0.x+'px';ph.style.top=info.i0.y+'px';
-  ph.style.width=info.i0.w+'px';ph.style.height=info.i0.h+'px';
-  ph.style.opacity='0';
+  if(!info.mobilePh){
+    animGeom(ph,EXP_DUR);
+    ph.style.left=info.i0.x+'px';ph.style.top=info.i0.y+'px';
+    ph.style.width=info.i0.w+'px';ph.style.height=info.i0.h+'px';
+    ph.style.opacity='0';
+  }else{clearGeom(ph);ph.style.opacity='';}
   expCard=null;expNarr=null;expInfo=null;
   expTimer=setTimeout(function(){
     narr.classList.remove('ch4-narr-exp');
@@ -9106,4 +9113,162 @@ var DECL={
 #ch3SummaryScreen .ch3-timeline{margin:0 auto 10px!important}
 #ch3SummaryScreen .ch3-sum-frame img{max-height:36vh!important}
 @media (max-width:640px){#ch3SummaryScreen .ch3-sum-frame img{max-height:39vh!important}}
+</style>
+<style id="patch1224Night">
+/* ===== 12.24 夜间：第三章两处新素材装饰（柔化边缘，无直切） ===== */
+#ch3SummaryScreen{overflow:hidden}
+.ch3-osmanthus{position:absolute;right:-2%;top:-3%;width:min(760px,43vw);height:auto;
+  pointer-events:none;z-index:1;opacity:.96;
+  -webkit-mask-image:radial-gradient(ellipse 102% 108% at 88% 12%,#000 0%,#000 54%,rgba(0,0,0,.58) 76%,transparent 100%);
+  mask-image:radial-gradient(ellipse 102% 108% at 88% 12%,#000 0%,#000 54%,rgba(0,0,0,.58) 76%,transparent 100%);
+  animation:ch3BranchBreathe 9s ease-in-out infinite}
+.ch3-maple-big{position:absolute;right:-3%;top:4%;width:min(900px,49vw);height:auto;
+  pointer-events:none;z-index:1;opacity:.95;
+  -webkit-mask-image:radial-gradient(ellipse 104% 106% at 88% 16%,#000 0%,#000 56%,rgba(0,0,0,.55) 78%,transparent 100%);
+  mask-image:radial-gradient(ellipse 104% 106% at 88% 16%,#000 0%,#000 56%,rgba(0,0,0,.55) 78%,transparent 100%);
+  animation:ch3BranchBreathe 11s ease-in-out infinite}
+@keyframes ch3BranchBreathe{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(-5px,4px,0)}}
+
+/* ===== 12.24 夜间：第三章仙鹤水平翻转并移到右上红框；鹿角解配图放大对齐 ===== */
+.ch3-screen[data-screen="5"] .ch3-crane{
+  left:auto;right:max(8vw,88px);top:0;bottom:auto;width:min(22vw,320px);height:auto;
+  opacity:.88;transform:scaleX(-1);
+  -webkit-mask-image:radial-gradient(ellipse 100% 100% at 55% 45%,#000 0%,#000 62%,rgba(0,0,0,.5) 82%,transparent 100%);
+  mask-image:radial-gradient(ellipse 100% 100% at 55% 45%,#000 0%,#000 62%,rgba(0,0,0,.5) 82%,transparent 100%);
+  animation:ch3CraneFloatFlip 6.2s ease-in-out infinite}
+@keyframes ch3CraneFloatFlip{0%,100%{transform:scaleX(-1) translateY(0)}50%{transform:scaleX(-1) translateY(-8px)}}
+.ch3-hou-wrap,.ch3-hou-panel,.ch3-hou-scratch{max-width:min(900px,100%)}
+.ch3-hou-scratch .ch3-scratch{width:100%;max-width:100%!important;max-height:none!important;
+  height:auto;aspect-ratio:16/9;margin:0 auto}
+@media (max-width:640px){
+  .ch3-osmanthus{right:-6%;top:-2%;width:min(420px,74vw)}
+  .ch3-maple-big{right:-8%;top:5%;width:min(440px,78vw)}
+  .ch3-screen[data-screen="5"] .ch3-crane{right:1%;top:1vh;width:min(48vw,190px);opacity:.7}
+  .ch3-hou-scratch .ch3-scratch{max-width:100%!important;max-height:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .ch3-osmanthus,.ch3-maple-big,.ch3-screen[data-screen="5"] .ch3-crane{animation:none!important}
+}
+
+/* ===== 12.24 夜间：第四章首屏统一标题＋点击逐句展开介绍语 ===== */
+.ch4-rv-box{text-align:center;margin:3vh auto 0;max-width:min(760px,90%);position:relative;z-index:3}
+.ch4-rv-box .ch4-rv-line{font-family:"HuiwenMing","Songti SC","STSong",serif;color:#f3ead9;
+  font-size:clamp(14px,1.28vw,17px);line-height:2.05;letter-spacing:.1em;margin:0 0 .22em}
+.ch4-rv-box .ch4-rv-line.gold{color:#f0d494;font-weight:700}
+.ch4-rv-box .rv-hint{color:#e8d6a8;opacity:.88;background:rgba(12,26,44,.46)!important;
+  border-color:rgba(232,201,138,.45)!important;box-shadow:none!important}
+@media (max-width:640px){.ch4-rv-box{margin:2.4vh auto 0;max-width:92%}}
+
+/* ===== 12.24 夜间：第四章叙事卡封面提要 + 展开为左图右文 ===== */
+.ch4-narr .ch4-dz-card .ch4-dz-teaser{
+  font-size:12.5px;line-height:1.75;color:#d2e0ea;letter-spacing:.04em;
+  margin:9px auto 0;max-width:92%;text-align:center;
+  opacity:1;max-height:4.2em;overflow:hidden;pointer-events:none;
+  transition:opacity .35s ease,max-height .4s ease,margin .4s ease}
+.ch4-narr .ch4-dz-card .ch4-dz-teaser::before{
+  content:"";display:block;width:26px;height:1px;margin:0 auto 8px;
+  background:linear-gradient(90deg,transparent,rgba(232,201,138,.75),transparent)}
+.ch4-narr .ch4-dz-card.ch4-card-exp .ch4-dz-teaser{opacity:0;max-height:0;margin:0}
+
+.ch4-narr .ch4-dz-card.ch4-card-exp{
+  display:grid;grid-template-columns:minmax(0,46%) minmax(0,54%);
+  grid-template-rows:auto auto 1fr;column-gap:30px;align-content:start;
+  padding:30px 34px;text-align:left}
+.ch4-narr .ch4-dz-card.ch4-card-exp .ch4-photos{
+  grid-column:1;grid-row:1/4;display:flex;align-items:center;justify-content:center;
+  margin:0;max-height:none;opacity:1;pointer-events:auto;overflow:hidden;
+  min-height:min(38vh,360px);border-radius:12px;
+  background:rgba(6,16,32,.28);border:1px solid rgba(232,201,138,.2)}
+.ch4-narr .ch4-dz-card.ch4-card-exp .ch4-dz-ic{
+  grid-column:2;grid-row:1;width:56px;height:56px;font-size:25px;margin:0 0 10px}
+.ch4-narr .ch4-dz-card.ch4-card-exp .ch4-dz-t{
+  grid-column:2;grid-row:2;text-align:left;font-size:clamp(22px,1.9vw,27px);margin:0 0 8px}
+.ch4-narr .ch4-dz-card.ch4-card-exp .ch4-dz-d{
+  grid-column:2;grid-row:3;text-align:left;max-width:none;margin:0;
+  font-size:clamp(14px,1.18vw,16px);line-height:1.9}
+.ch4-narr .ch4-dz-card.ch4-card-exp .ch4-lead{
+  font-size:clamp(13px,1.05vw,14.5px);line-height:1.8;color:#f0d494;margin-bottom:8px}
+.ch4-narr .ch4-dz-card.ch4-card-exp .ch4-photo{
+  width:min(100%,calc(300px * var(--pr,1.5)));max-width:100%;height:auto;
+  aspect-ratio:var(--pr,1.5);max-height:none}
+@media(max-width:640px){
+  .ch4-narr .ch4-dz-card.ch4-card-exp{
+    grid-template-columns:1fr;grid-template-rows:auto auto auto auto;
+    column-gap:0;row-gap:6px;padding:20px 18px}
+  .ch4-narr .ch4-dz-card.ch4-card-exp .ch4-photos{
+    grid-column:1;grid-row:1;min-height:0;max-height:34vh;padding:6px}
+  .ch4-narr .ch4-dz-card.ch4-card-exp .ch4-dz-ic{grid-column:1;grid-row:2;margin:4px 0 2px}
+  .ch4-narr .ch4-dz-card.ch4-card-exp .ch4-dz-t{grid-column:1;grid-row:3;text-align:center}
+  .ch4-narr .ch4-dz-card.ch4-card-exp .ch4-dz-d{grid-column:1;grid-row:4;text-align:left;font-size:14px;line-height:1.9}
+  .ch4-narr .ch4-dz-card.ch4-card-exp .ch4-photo{width:min(100%,calc(220px * var(--pr,1.5)))}
+}
+</style>
+
+<script id="patch1224NightScript">
+(function(){
+'use strict';
+
+/* 1. 第三章 2007 悉尼屏右上：桂花金枝 (45) */
+var sum=document.getElementById('ch3SummaryScreen');
+if(sum&&!sum.querySelector('.ch3-osmanthus')){
+  var os=document.createElement('img');os.className='ch3-osmanthus';
+  os.src='assets/第三章-桂花-金枝.png';os.alt='';os.setAttribute('aria-hidden','true');
+  sum.insertBefore(os,sum.firstChild);
+}
+/* 2. 第三章 生产与生活变迁屏右上：大红枫枝 (46)(1) */
+var life=document.querySelector('.ch3-screen[data-screen="4"]');
+if(life&&!life.querySelector('.ch3-maple-big')){
+  var mp=document.createElement('img');mp.className='ch3-maple-big';
+  mp.src='assets/第三章-红枫-大枝.png';mp.alt='';mp.setAttribute('aria-hidden','true');
+  life.insertBefore(mp,life.firstChild);
+}
+
+/* 3. 第三章首屏逐句展开：点击发声（宫商角徵羽递进，全部展开后静音） */
+var intro=document.getElementById('ch3IntroScreen');
+if(intro){
+  intro.addEventListener('click',function(){
+    var box=intro.querySelector('.ch3-rv-box');if(!box)return;
+    var n=box.querySelectorAll('.rv-line.rv-on').length;
+    if(n<5&&window.ch3Chime){try{window.ch3Chime(n);}catch(e){}}
+  },true);
+}
+
+/* 4. 第四章首屏：标题＋点击逐句展开介绍语，逐句发声 */
+var c4s0=document.querySelector('.ch4-screen[data-screen="0"]');
+if(c4s0){
+  var inner=c4s0.querySelector('.ch4-inner'),hero=inner&&inner.querySelector('.ch-hero');
+  if(inner&&hero&&!inner.querySelector('.ch4-rv-box')){
+    var box=document.createElement('div');box.className='ch4-rv-box';
+    box.innerHTML='<p class="ch4-rv-line rv-line">节气会偏移，可它从未只是日历上的一行字。</p>'+
+      '<p class="ch4-rv-line rv-line">它曾是太阳的刻度、土地的闹钟，也是一代代人安放劳作与团圆的节律。</p>'+
+      '<p class="ch4-rv-line rv-line">当物候渐次走散，中国选择用观测、区划与传承，重新把约定接回大地。</p>'+
+      '<p class="ch4-rv-line rv-line">从农事预报到城市清风，从守护田间生灵到让节气回到日常。</p>'+
+      '<p class="ch4-rv-line gold rv-line">最后，把这份时间智慧交到你手里——看看哪一个节气，正与你同频。</p>'+
+      '<p class="rv-hint">轻触屏幕　逐句展开</p>';
+    hero.insertAdjacentElement('afterend',box);
+    var lines=[].slice.call(box.querySelectorAll('.rv-line'));
+    var hint=box.querySelector('.rv-hint'),idx=0;
+    c4s0.addEventListener('click',function(){
+      if(idx>=lines.length)return;
+      if(window.ch4Chime){try{window.ch4Chime(idx);}catch(e){}}
+      lines[idx].classList.add('rv-on');idx++;
+      if(idx>=lines.length&&hint)hint.classList.add('rv-hide');
+    });
+  }
+}
+
+/* 5. 第四章叙事卡封面补充一句话提要（复用首句，不编造新事实） */
+[].slice.call(document.querySelectorAll('.ch4-narr .ch4-dz-card')).forEach(function(card){
+  if(card.querySelector('.ch4-dz-teaser'))return;
+  var lead=card.querySelector('.ch4-lead'),title=card.querySelector('.ch4-dz-t');
+  if(!lead||!title)return;
+  var t=document.createElement('p');t.className='ch4-dz-teaser';
+  t.textContent=lead.textContent.trim();
+  title.insertAdjacentElement('afterend',t);
+});
+})();
+</script>
+
+<style id="patch1224NightHint">
+.ch3-rv-box .rv-hint.rv-hide,.ch4-rv-box .rv-hint.rv-hide{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 </style>
