@@ -8923,3 +8923,187 @@ wrap.addEventListener('mouseleave',clear);
 </script>
 </body>
 </html>
+
+<style id="patch1224Evening">
+/* ===== 12.24 晚间：第一章横卷缩小 + 四季信匣交互提示 ===== */
+.folk-scatter-layer .scatter-letter{width:2%!important;min-width:38px!important}
+.folk-scatter-layer .scatter-letter:hover{transform:translate(-50%,-50%) rotate(-1deg) scale(1.18)!important}
+.folk-scatter-layer .scatter-letter[data-idx="2"]:hover,
+.folk-scatter-layer .scatter-letter[data-idx="3"]:hover,
+.folk-scatter-layer .scatter-letter[data-idx="4"]:hover{transform:translate(-50%,-50%) rotate(0deg) scale(1.18)!important}
+.folk-scatter-layer .scatter-letter .scatter-glow{inset:-12%!important;width:124%!important}
+/* 四季信匣：竖签 + 细金线 + 呼吸柔光，提示内部可交互 */
+.chest-tip{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);
+  width:max-content;max-width:190px;padding:7px 12px 6px;box-sizing:border-box;
+  background:rgba(255,251,240,.9);border:1px solid rgba(169,123,82,.5);border-radius:5px;
+  box-shadow:0 8px 24px rgba(74,55,46,.2),inset 0 1px 0 rgba(255,255,255,.9);
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  pointer-events:none;animation:chestTipFloat 3.4s ease-in-out infinite}
+.chest-tip-tag{font-family:"HuiwenMing","STKaiti",serif;font-size:13px;font-weight:700;
+  color:#8a4a1e;letter-spacing:.2em;white-space:nowrap}
+.chest-tip-txt{font-size:10px;color:#6b5b4a;letter-spacing:.06em;white-space:nowrap}
+.chest-tip::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:11px;
+  background:linear-gradient(180deg,rgba(169,123,82,.75),rgba(169,123,82,0))}
+@keyframes chestTipFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.season-chest:hover .chest-tip{background:rgba(255,247,228,.98);
+  box-shadow:0 10px 28px rgba(198,152,76,.34),inset 0 1px 0 rgba(255,255,255,.95)}
+.chest-overlay.show ~ .chest-tip{display:none}
+
+/* ===== 12.24 晚间：第三章首屏逐句介绍语 ===== */
+.ch3-rv-box{text-align:center;margin:2.4vh auto 0;max-width:min(760px,90%);position:relative;z-index:2}
+.ch3-rv-box .ch3-rv-line{font-family:"HuiwenMing","STSong",serif;color:#5a3226;
+  font-size:clamp(14px,1.28vw,17px);line-height:2.05;letter-spacing:.1em;margin:0 0 .22em}
+.ch3-rv-box .ch3-rv-line.gold{color:#a84a30;font-weight:700}
+.ch3-rv-box .rv-hint{color:#8a7a62;opacity:.85;background:rgba(255,251,240,.45)!important;
+  border-color:rgba(160,91,36,.38)!important;box-shadow:none!important}
+
+/* ===== 12.24 晚间：2007 宣言卡并入要点屏，同屏紧凑排布 ===== */
+#ch3SummaryScreen .ch3-timeline{margin:0 auto 10px;max-width:1040px}
+#ch3SummaryScreen .ch3-tl-node{flex:0 0 auto;padding:8px 18px}
+#ch3SummaryScreen .ch3-eyebrow{margin:0 0 4px}
+#ch3SummaryScreen .ch3-h2{margin:0 0 10px}
+#ch3SummaryScreen .ch3-decl{padding:12px 22px;max-width:1040px;margin:0 auto 10px}
+#ch3SummaryScreen .ch3-decl-head{padding-bottom:6px;margin-bottom:6px}
+#ch3SummaryScreen .ch3-decl-year{font-size:clamp(18px,1.7vw,23px)}
+#ch3SummaryScreen .ch3-decl-name{font-size:clamp(11px,.98vw,13px)}
+#ch3SummaryScreen .ch3-decl p{font-size:clamp(12px,1.06vw,14px);line-height:1.72;margin:0 0 4px}
+#ch3SummaryScreen .ch3-decl p:last-child{margin-bottom:0}
+#ch3SummaryScreen .ch3-decl-line{margin-top:3px;padding-left:9px}
+#ch3SummaryScreen .ch3-decl-foot,#ch3SummaryScreen .ch3-decl-more{display:none!important}
+#ch3SummaryScreen .ch3-summary-wrap{max-width:1040px;padding:12px 16px;gap:16px}
+#ch3SummaryScreen .ch3-sum-frame img{max-height:41vh!important}
+#ch3SummaryScreen .ch3-inner > *{transition-delay:0ms!important}
+@media (max-width:640px){
+  #ch3SummaryScreen .ch3-decl{padding:10px 14px}
+  #ch3SummaryScreen .ch3-sum-frame img{max-height:44vh!important}
+  #ch3SummaryScreen .ch3-tl-node{padding:7px 12px}
+}
+
+/* ===== 12.24 晚间：第三章差异化入场去掉旋转倾斜，保证排版端正 ===== */
+.ch3-screen[data-screen="1"] .ch3-inner > *{transform:translateX(-46px) scale(.985)!important}
+.ch3-screen[data-screen="3"] .ch3-inner > *{transform:translateX(46px) scale(.985)!important}
+.ch3-screen[data-screen="4"] .ch3-inner > *{transform:translateY(38px) scale(.94)!important}
+.ch3-screen[data-screen="6"] .ch3-inner > *{transform:translateY(30px) scale(.96)!important}
+.ch3-screen[data-screen="1"].sect-read .ch3-inner:not(.sect-shown) > *{transform:translateX(38px) scale(.985)!important}
+.ch3-screen[data-screen="3"].sect-read .ch3-inner:not(.sect-shown) > *{transform:translateX(-38px) scale(.985)!important}
+.ch3-screen[data-screen="4"].sect-read .ch3-inner:not(.sect-shown) > *{transform:translateY(-24px) scale(.96)!important}
+.ch3-screen[data-screen="6"].sect-read .ch3-inner:not(.sect-shown) > *{transform:translateY(-32px) scale(.98)!important}
+.ch3-screen[data-screen="1"] .ch3-inner > *:has(.ch3-glass),
+.ch3-screen[data-screen="1"] .ch3-inner > .ch3-glass{transform:translateX(-26px)!important}
+.ch3-screen[data-screen="3"] .ch3-inner > *:has(.ch3-glass),
+.ch3-screen[data-screen="3"] .ch3-inner > .ch3-glass{transform:translateX(26px)!important}
+.ch3-screen[data-screen="4"] .ch3-inner > *:has(.ch3-glass),
+.ch3-screen[data-screen="4"] .ch3-inner > .ch3-glass{transform:translateY(18px)!important}
+.ch3-screen[data-screen="6"] .ch3-inner > *:has(.ch3-glass),
+.ch3-screen[data-screen="6"] .ch3-inner > .ch3-glass{transform:translateY(18px)!important}
+.ch3-inner.sect-shown > *,
+.ch3-inner.sect-shown > *:has(.ch3-glass),
+.ch3-inner.sect-shown > .ch3-glass{transform:none!important}
+
+/* ===== 12.24 晚间：地域与热岛四地切换统一框与图片尺寸 ===== */
+.ch3-place-grid.city-mode{grid-template-columns:minmax(0,1fr) minmax(230px,42%)!important}
+.ch3-place-visual,.ch3-place-visual.city{height:clamp(190px,24vh,240px)!important}
+.ch3-place-visual img.contain{object-fit:cover!important;background:none!important}
+#ch3PlacePanel{min-height:228px}
+@media (max-width:640px){
+  .ch3-place-visual,.ch3-place-visual.city{height:200px!important}
+  #ch3PlacePanel{min-height:0}
+}
+</style>
+
+<script id="patch1224EveningScript">
+(function(){
+'use strict';
+/* 1. 四季信匣交互提示 */
+var chest=document.getElementById('seasonChest');
+if(chest&&!chest.querySelector('.chest-tip')){
+  var tip=document.createElement('div');tip.className='chest-tip';tip.setAttribute('aria-hidden','true');
+  tip.innerHTML='<span class="chest-tip-tag">四季信匣</span><span class="chest-tip-txt">轻触开启 · 内藏四时物候笺</span>';
+  chest.appendChild(tip);
+}
+
+/* 2. 第三章首屏：仅留标题与逐句介绍语；宣言卡与年份切换并入要点屏 */
+var intro=document.getElementById('ch3IntroScreen'),sum=document.getElementById('ch3SummaryScreen');
+if(intro&&sum){
+  var inner=intro.querySelector('.ch3-inner'),sumInner=sum.querySelector('.ch3-inner');
+  var decl=document.getElementById('ch3DeclCard'),tl=document.getElementById('ch3Timeline');
+  var tlNote=document.getElementById('ch3TlNote'),sumWrap=document.getElementById('ch3SummaryWrap');
+  if(tlNote&&tlNote.parentNode)tlNote.parentNode.removeChild(tlNote);
+  if(sumInner&&tl&&tl.parentNode!==sumInner)sumInner.insertBefore(tl,sumInner.firstChild);
+  if(sumInner&&decl&&sumWrap&&decl.parentNode!==sumInner)sumInner.insertBefore(decl,sumWrap);
+  if(inner&&!inner.querySelector('.ch3-rv-box')){
+    var box=document.createElement('div');box.className='ch3-rv-box';
+    box.innerHTML='<p class="ch3-rv-line rv-line">节气沿着太阳的刻度，年年准时抵达。</p>'+
+      '<p class="ch3-rv-line rv-line">可花开、展叶、迁徙与封冻，却渐渐不肯按旧历赴约。</p>'+
+      '<p class="ch3-rv-line rv-line">2007 年，《悉尼宣言》把气候变化第一次写进亚太的共同共识。</p>'+
+      '<p class="ch3-rv-line rv-line">从升温、地域，到生产生活与历法认知，四股力量悄悄推开了两者。</p>'+
+      '<p class="ch3-rv-line gold rv-line">约定还在，物候却已走散——它们究竟如何发生？</p>'+
+      '<p class="rv-hint">轻触屏幕　逐句展开</p>';
+    var hero=inner.querySelector('.ch-hero');
+    if(hero&&hero.parentNode===inner)hero.insertAdjacentElement('afterend',box);
+    else inner.appendChild(box);
+    var lines=[].slice.call(box.querySelectorAll('.rv-line'));
+    var hint=box.querySelector('.rv-hint'),idx=0;
+    function reveal(){
+      if(idx<lines.length){lines[idx].classList.add('rv-on');idx++;
+        if(idx>=lines.length&&hint)hint.classList.add('rv-hide');}
+    }
+    intro.addEventListener('click',reveal);
+  }
+}
+
+/* 3. 年份切换时，宣言摘录同步切换 */
+var DECL={
+  '2007':{y:'2007 · 悉尼',name:'《亚太经合组织领导人关于气候变化、能源安全和清洁发展的宣言》',
+    p1:'其实早在《悉尼宣言》时，我们就已经知道：气候正在改变。',
+    l1:'那一年，气候变化首次被列为亚太领导人会议的核心议题，能效、森林与适应战略被一同写进共识。',
+    p2:'气候一变，依温度而生的花开、展叶、迁徙与封冻，便不再肯按旧历赴约。',
+    l2:'节气仍准时立在黄经的刻度上，物候却悄悄离开了它。'},
+  '2016':{y:'2016 · 节气入遗',name:'联合国教科文组织人类非物质文化遗产代表作名录 · 二十四节气',
+    p1:'2016 年 11 月 30 日，二十四节气被正式列入人类非物质文化遗产代表作名录。',
+    l1:'这是中国人观察太阳周年运动、安排农时与生活的时间智慧，第一次被写进世界的共同记忆。',
+    p2:'可名录记下的是约定，田野里发生的却是当下的物候。',
+    l2:'当气候与生活方式一同改变，这份古老的时间表，也开始需要被重新读懂。'}
+};
+[].slice.call(document.querySelectorAll('#ch3Timeline .ch3-tl-node')).forEach(function(n){
+  n.addEventListener('click',function(){
+    var d=DECL[n.getAttribute('data-year')],card=document.getElementById('ch3DeclCard');
+    if(!d||!card)return;
+    var y=card.querySelector('.ch3-decl-year'),nm=card.querySelector('.ch3-decl-name'),ps=card.querySelectorAll('p');
+    if(y)y.textContent=d.y;
+    if(nm)nm.textContent=d.name;
+    if(ps[0])ps[0].innerHTML=d.p1+'<span class="ch3-decl-line">'+d.l1+'</span>';
+    if(ps[1])ps[1].innerHTML=d.p2+'<span class="ch3-decl-line">'+d.l2+'</span>';
+  });
+});
+})();
+</script>
+
+<style id="patch1224EveningFix">
+/* 手机端地域与热岛：四地一律单列，列宽恒定 */
+@media (max-width:640px){
+  .ch3-place-grid,.ch3-place-grid.city-mode{grid-template-columns:1fr!important}
+}
+/* 合并屏：年份胶囊居中贴近宣言卡，整屏严格一屏内 */
+#ch3SummaryScreen{padding-top:4vh;padding-bottom:4vh}
+#ch3SummaryScreen .ch3-timeline{justify-content:center;margin:2px auto 10px}
+#ch3SummaryScreen .ch3-sum-frame img{max-height:38vh!important}
+@media (max-width:640px){
+  #ch3SummaryScreen .ch3-sum-frame img{max-height:40vh!important}
+}
+</style>
+<script id="patch1224EveningFixScript">
+(function(){
+  var decl=document.getElementById('ch3DeclCard'),tl=document.getElementById('ch3Timeline');
+  if(decl&&tl&&decl.parentNode===tl.parentNode&&tl.nextElementSibling!==decl){
+    decl.parentNode.insertBefore(tl,decl);
+  }
+})();
+</script>
+<style id="patch1224EveningSpace">
+#ch3SummaryScreen .ch3-eyebrow{margin:0 0 10px!important}
+#ch3SummaryScreen .ch3-h2{margin:0 0 12px!important}
+#ch3SummaryScreen .ch3-timeline{margin:0 auto 10px!important}
+#ch3SummaryScreen .ch3-sum-frame img{max-height:36vh!important}
+@media (max-width:640px){#ch3SummaryScreen .ch3-sum-frame img{max-height:39vh!important}}
+</style>
