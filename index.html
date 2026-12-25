@@ -9900,7 +9900,7 @@ html.i18n-en .ch2-rv-box .rv-hint,html.i18n-en .ch3-rv-box .rv-hint{
   ];
   var SKIP={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEMPLATE:1,SVG:1,MATH:1};
   /* 限制英文范围：目录页竖排章节旗幡保留中文原样，不纳入英译 */
-  var SKIP_SEL='[data-i18n-skip],#menuChapter';
+  var SKIP_SEL='[data-i18n-skip]';
   var isSkip=function(el){return !!(el&&el.closest&&el.closest(SKIP_SEL));};
   var hasCJK=function(s){return /[\u3400-\u9fff]/.test(s);};
   var EN=true, busy=false, userToggled=false;
@@ -10332,3 +10332,151 @@ html.i18n-en .chest-title{letter-spacing:.08em!important}
 html.i18n-en .chest-tip-tag{letter-spacing:.06em!important;white-space:normal!important;text-align:center!important}
 html.i18n-en .chest-tip-txt{white-space:normal!important;text-align:center!important;line-height:1.38!important}
 </style>
+<style id="patch1226_en_full_css">
+/* 英文态：旗幡文字改为横排单词竖列，保留竖幅气质且每个单词水平可读 */
+html.i18n-en #menuChapter{
+  font-family:"Times New Roman",Times,serif!important;
+  writing-mode:horizontal-tb!important;
+  display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;
+  top:10%!important;left:50%!important;transform:translateX(-50%)!important;
+  width:78%!important;height:64%!important;justify-content:center!important;
+  font-size:clamp(15px,3.4vh,30px)!important;
+  line-height:1.45!important;letter-spacing:.02em!important;text-align:center!important;
+  color:#6b4034!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.94),0 2px 10px rgba(255,245,225,.92)!important;
+  animation:textBreathe 5.5s ease-in-out infinite;
+}
+html.i18n-en #menuChapter .en-num{
+  position:relative;font-size:1.5em;font-weight:700;letter-spacing:.06em;line-height:1.1;
+  padding-bottom:.2em;margin-bottom:.28em;
+}
+html.i18n-en #menuChapter .en-num::after{
+  content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:1.7em;height:1px;background:linear-gradient(90deg,transparent,#8a5a20,transparent);
+}
+html.i18n-en #menuChapter .en-word{display:block;white-space:nowrap;margin-top:.1em}
+/* 英文态：两处伪元素提示文案英译 */
+html.i18n-en .ch4-drawer-tray-tip::after{content:"Pull to view image";font-size:10px!important;letter-spacing:.04em!important;white-space:nowrap!important}
+html.i18n-en .ch2-screen[data-screen="3"] .lat-q::after{
+  content:"Drag the diamond · compare spring arrival";white-space:normal!important;
+  font-size:11px!important;letter-spacing:.03em!important;text-align:center!important}
+</style>
+<script id="patch1226_en_full_js">
+(function(){
+  var D={};
+  try{D=JSON.parse(document.getElementById('i18nDict').textContent);}catch(e){}
+  var EN=function(){return document.documentElement.classList.contains('i18n-en');};
+  var MAP={'壹 源节序':'I Trace the Origin','贰 感节移':'II Sense the Shift',
+           '叁 探节离':'III Seek the Parting','肆 续节魂':'IV Continue the Soul'};
+  var SHORT={'惊蛰':'Insects','春分':'Equinox','清明':'Clear','谷雨':'Rain','立夏':'Summer'};
+  var el=document.getElementById('menuChapter'),busy=false;
+  var currentZh=(el&&MAP[el.textContent.trim()])?el.textContent.trim():'壹 源节序';
+
+  function fromEn(s){
+    var t=(s||'').trim();
+    for(var k in MAP){if(MAP[k]===t)return k;}
+    return currentZh;
+  }
+  function splitEn(en){
+    var m=en.match(/^(I{1,3}|IV)\s+(.+)$/);
+    return m?{num:m[1],words:m[2].split(/\s+/)}:{num:'',words:en.split(/\s+/)};
+  }
+  function sameEn(p){
+    var n=el.querySelector('.en-num'),w=el.querySelectorAll('.en-word');
+    if(!n||n.textContent!==p.num||w.length!==p.words.length)return false;
+    for(var i=0;i<p.words.length;i++){if(w[i].textContent!==p.words[i])return false;}
+    return true;
+  }
+  function renderMenu(){
+    if(!el)return;
+    if(EN()){
+      var en=MAP[currentZh]||D[currentZh]||currentZh,p=splitEn(en);
+      if(sameEn(p))return;
+      busy=true;
+      try{
+        var frag=document.createDocumentFragment();
+        if(p.num){var n=document.createElement('span');n.className='en-num';n.textContent=p.num;frag.appendChild(n);}
+        for(var i=0;i<p.words.length;i++){
+          var s=document.createElement('span');s.className='en-word';s.textContent=p.words[i];frag.appendChild(s);
+        }
+        el.textContent='';el.appendChild(frag);el.setAttribute('lang','en');
+      }finally{setTimeout(function(){busy=false;},0);}
+    }else{
+      if(el.textContent===currentZh&&!el.querySelector('.en-word'))return;
+      busy=true;
+      try{el.textContent=currentZh;el.removeAttribute('lang');}
+      finally{setTimeout(function(){busy=false;},0);}
+    }
+  }
+  if(el){
+    new MutationObserver(function(){
+      if(busy)return;
+      var t=(el.textContent||'').trim();
+      if(!t)return;
+      if(/[\u3400-\u9fff]/.test(t)){
+        if(MAP[t])currentZh=t;
+        renderMenu();
+      }else if(EN()&&!el.querySelector('.en-num')){
+        currentZh=fromEn(t);renderMenu();
+      }else if(!EN()&&el.querySelector('.en-num')){
+        renderMenu();
+      }
+    }).observe(el,{childList:true,characterData:true,subtree:true});
+    new MutationObserver(function(){renderMenu();}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+    renderMenu();
+  }
+
+  /* SVG 刻度文字：仅处理已知节气刻度，严格幂等避免观察器循环 */
+  var LONG={'Awakening of Insects':'Insects','Vernal Equinox':'Equinox',
+            'Pure Brightness':'Clear','Grain Rain':'Rain','Start of Summer':'Summer'};
+  function patchSvg(){
+    var txts=document.querySelectorAll('svg text');
+    for(var i=0;i<txts.length;i++){
+      var t=txts[i],s=(t.textContent||'').trim();
+      if(!s)continue;
+      if(SHORT[s]&&!t.__zhOrig)t.__zhOrig=s;
+      var target=null,fs=null;
+      if(EN()){
+        if(SHORT[s])target=SHORT[s];
+        else if(LONG[s])target=LONG[s];
+        else if(t.__zhOrig&&SHORT[t.__zhOrig])target=SHORT[t.__zhOrig];
+        if(target)fs='9';
+      }else if(t.__zhOrig){
+        target=t.__zhOrig;fs='11';
+      }
+      if(target&&t.textContent!==target)t.textContent=target;
+      if(fs&&t.getAttribute('font-size')!==fs)t.setAttribute('font-size',fs);
+    }
+  }
+  if(window.MutationObserver){
+    new MutationObserver(patchSvg).observe(document.body,{childList:true,subtree:true});
+    new MutationObserver(patchSvg).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  }
+  setInterval(patchSvg,1800);
+  patchSvg();
+
+  /* Canvas 人格卡：英文态下翻译绘制文字，过长时按比例缩字号避免出界 */
+  var proto=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype;
+  if(proto&&proto.fillText&&!proto.__enPatched){
+    var orig=proto.fillText;
+    proto.__enPatched=true;
+    proto.fillText=function(text,x,y,maxWidth){
+      if(EN()&&typeof text==='string'&&/[\u3400-\u9fff]/.test(text)){
+        var en=D[text],m;
+        if(!en&&(m=text.match(/^·\s*(.+)\s*·$/))&&D[m[1]])en='· '+D[m[1]]+' ·';
+        if(en){
+          var old=this.font,limit=maxWidth||812,w=this.measureText(en).width;
+          if(w>limit){
+            var pm=old.match(/(\d+(?:\.\d+)?)px/);
+            if(pm){var px=parseFloat(pm[1]);if(px>10)this.font=old.replace(pm[0],Math.floor(px*limit/w)+'px');}
+          }
+          var r=orig.call(this,en,x,y,maxWidth);
+          this.font=old;
+          return r;
+        }
+      }
+      return orig.apply(this,arguments);
+    };
+  }
+})();
+</script>
