@@ -8375,7 +8375,7 @@ card.innerHTML='<span class="ch4-persona-eyebrow">从天地，到你</span>'+
   '<p class="ch4-persona-desc">六道关于性情与节奏的小问题，替你在四时里认领一个位置。<br>认领了它，也就认领了这一卷节气里，属于你自己的那一页。</p>'+
   '<button class="ch4-persona-start" id="ch4PersonaStart" type="button">测测我的节气人格</button>'+
   '<div class="ch4-persona-out" id="ch4PersonaOut" hidden></div>';
-if(fl)fl.parentNode.insertBefore(card,fl);else finale.appendChild(card);
+if(fl)fl.parentNode.insertBefore(card,fl.nextSibling);else finale.appendChild(card);
 
 var mask=document.createElement('div');mask.className='ch4-quiz-mask';mask.id='ch4QuizMask';
 mask.innerHTML='<div class="ch4-quiz-panel ch4-glass" id="ch4QuizPanel" role="dialog" aria-modal="true">'+
@@ -9737,10 +9737,10 @@ html.lang-en .ch2-rv-box .ch2-rv-line{font-family:Georgia,"Times New Roman",seri
 .ch4-screen[data-screen="6"] .ch4-inner.sect-shown .ch4-term{animation:finTermIn .55s cubic-bezier(.2,.85,.3,1) both;
   animation-delay:calc(1.05s + var(--ti,0)*.032s)}
 @keyframes finTermIn{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:.88;transform:translateY(0) scale(1)}}
-.ch4-screen[data-screen="6"] .ch4-term.lit{animation:finTermLit .72s cubic-bezier(.18,.9,.3,1.2) both!important}
-@keyframes finTermLit{0%{transform:scale(.9);box-shadow:0 0 0 rgba(240,212,148,0)}
-  42%{transform:scale(1.12) translateY(-5px);box-shadow:0 0 30px rgba(246,223,168,.9),0 0 6px #fff}
-  100%{transform:translateY(-2px) scale(1);box-shadow:0 0 22px rgba(240,212,148,.45),inset 0 1px 0 rgba(255,250,230,.35)}}
+.ch4-screen[data-screen="6"] .ch4-term.lit{animation:finTermLit .72s cubic-bezier(.18,.9,.3,1.2) both!important;opacity:1!important}
+@keyframes finTermLit{0%{opacity:1;transform:scale(.9);box-shadow:0 0 0 rgba(240,212,148,0)}
+  42%{opacity:1;transform:scale(1.12) translateY(-5px);box-shadow:0 0 30px rgba(246,223,168,.9),0 0 6px #fff}
+  100%{opacity:1;transform:translateY(-2px) scale(1);box-shadow:0 0 22px rgba(240,212,148,.45),inset 0 1px 0 rgba(255,250,230,.35)}}
 .ch4-term.lit::after{content:"";position:absolute;inset:-2px;border-radius:11px;pointer-events:none;
   border:1px solid rgba(255,238,190,.75);animation:finRing .8s ease-out both}
 .ch4-term{position:relative}
@@ -9756,6 +9756,8 @@ html.lang-en .ch2-rv-box .ch2-rv-line{font-family:Georgia,"Times New Roman",seri
 .ch4-screen[data-screen="6"].all-lit .ch4-finale-veil{animation:finGlow 2.4s ease-in-out infinite alternate}
 @keyframes finGlow{from{filter:brightness(1)}to{filter:brightness(1.18)}}
 .ch4-finale-line{animation:finLine 1s ease both}
+.ch4-finale-line:empty{display:none}
+.ch4-finale-line{text-shadow:0 2px 14px rgba(6,16,30,.95),0 1px 3px rgba(6,16,30,.9)}
 @keyframes finLine{from{opacity:0;letter-spacing:.32em;transform:translateY(8px)}to{opacity:1;letter-spacing:.12em;transform:translateY(0)}}
 @media (max-width:640px){
   .ch4-screen[data-screen="6"] .ch4-inner.sect-shown .ch4-term{animation-delay:calc(1.05s + var(--ti,0)*.02s)}
