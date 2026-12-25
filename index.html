@@ -10190,3 +10190,89 @@ html.i18n-en #menuChapter{font-family:"STKaiti","KaiTi","HuiwenMing",serif!impor
   }
 })();
 </script>
+
+<!-- 背景音乐预留位：后期在 body 内放入 <audio id="bgmAudio" src="assets/背景音乐.mp3" loop preload="auto"></audio> 即可自动生效；
+     也可手动调用 window.__BGM.setAudio(audioEl) 注册；播放任意视频时自动暂停背景音乐，视频停止后自动恢复。 -->
+<script id="patch1225_video_lifecycle">
+(function(){
+  /* ===== 一、背景音乐预留控制器 =====
+     用法：1) 添加 <audio id="bgmAudio" src="你的音乐路径" loop preload="auto"></audio>
+           2) 或 JS 调用 window.__BGM.setAudio(document.querySelector('audio'))
+     播放视频时自动 __BGM.duck() 暂停，视频暂停/结束/离屏时自动 __BGM.resume() 恢复。 */
+  var B={audio:null,ducked:false,wasPlaying:false};
+  function getAudio(){return B.audio||document.getElementById('bgmAudio');}
+  function duck(){
+    var a=getAudio();
+    if(!B.ducked){B.wasPlaying=!!(a&&!a.paused);B.ducked=true;}
+    if(a&&!a.paused){try{a.pause();}catch(e){}}
+  }
+  function resume(){
+    var a=getAudio();
+    if(!B.ducked)return;
+    B.ducked=false;
+    if(a&&B.wasPlaying){var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}
+    B.wasPlaying=false;
+  }
+  window.__BGM={
+    setAudio:function(a){B.audio=a||null;return this;},
+    duck:duck,resume:resume,
+    get ducked(){return B.ducked;}
+  };
+  /* 仅内容影像触发音乐避让；装饰性自动循环视频不参与 */
+  function isContentVideo(v){
+    return !!(v&&v.tagName==='VIDEO'&&(v.id==='ch4MeanVideo'||v.id==='introVideo'||
+      v.hasAttribute('data-bgm-duck')||v.hasAttribute('controls')));
+  }
+  document.addEventListener('play',function(e){
+    if(isContentVideo(e.target))duck();
+  },true);
+  document.addEventListener('pause',function(e){
+    if(isContentVideo(e.target)){
+      var any=[].slice.call(document.querySelectorAll('video')).some(function(v){return isContentVideo(v)&&!v.paused;});
+      if(!any)resume();
+    }
+  },true);
+  document.addEventListener('ended',function(e){
+    if(isContentVideo(e.target))resume();
+  },true);
+
+  /* ===== 二、离开「节气之重」影像屏自动停止播放 ===== */
+  var scroll=null,app=null,target=null,lastIdx=-1,ready=false;
+  function resolve(){
+    scroll=document.getElementById('ch4Scroll');
+    app=document.getElementById('ch4App');
+    target=document.querySelector('.ch4-screen[data-screen="1"]');
+    ready=!!(scroll&&app&&target);
+    return ready;
+  }
+  function activeIdx(){
+    var ss=[].slice.call(document.querySelectorAll('.ch4-screen'));
+    var mid=scroll.scrollTop+scroll.clientHeight*0.5,idx=0;
+    ss.forEach(function(sc,i){if(sc.offsetTop<=mid+4)idx=i;});
+    return idx;
+  }
+  function sync(){
+    if(!resolve())return;
+    var inChapter=app.classList.contains('on'),idx=activeIdx();
+    var onTarget=inChapter&&(idx===1);
+    if(idx!==lastIdx||!inChapter){
+      lastIdx=idx;
+      if(!onTarget){
+        var v=document.getElementById('ch4MeanVideo');
+        if(v&&!v.paused){try{v.pause();}catch(e){}}
+        resume();
+      }
+    }
+  }
+  if(!resolve()){
+    var tries=0,iv=setInterval(function(){if(resolve()||++tries>80)clearInterval(iv);},100);
+  }
+  scroll&&scroll.addEventListener('scroll',sync,{passive:true});
+  window.addEventListener('resize',sync);
+  setInterval(sync,200);
+  if(window.MutationObserver&&app){
+    new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class']});
+  }
+  sync();
+})();
+</script>
