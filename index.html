@@ -10276,3 +10276,46 @@ html.i18n-en #menuChapter{font-family:"STKaiti","KaiTi","HuiwenMing",serif!impor
   sync();
 })();
 </script>
+<!-- 影像秒开优化：点击四重意义卡片自动起播 + 明确加载反馈（配合 faststart 视频） -->
+<style id="patch1225_video_faststart_css">
+.ch4-mv-shell{position:relative}
+.ch4-mv-busy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;padding:7px 14px;border-radius:999px;background:rgba(18,25,40,.72);color:#f5ead2;font-size:12px;letter-spacing:.06em;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .18s;backdrop-filter:blur(6px)}
+.ch4-mv-shell.mv-busy .ch4-mv-busy{opacity:1}
+</style>
+<script id="patch1225_video_faststart">
+(function(){
+  var grid=null,vid=null,shell=null,tip=null,done=false;
+  function label(){if(tip)tip.textContent=document.documentElement.classList.contains('i18n-en')?'Loading video…':'影像加载中…';}
+  function busy(on){if(shell)shell.classList.toggle('mv-busy',!!on);}
+  function init(){
+    if(done)return true;
+    grid=document.getElementById('ch4MeanGrid');
+    vid=document.getElementById('ch4MeanVideo');
+    shell=vid&&vid.parentNode?vid.parentNode:null;
+    if(!grid||!vid||!shell||!shell.classList.contains('ch4-mv-shell'))return false;
+    done=true;
+    tip=document.createElement('div');tip.className='ch4-mv-busy';
+    tip.setAttribute('data-i18n-skip','');
+    label();shell.appendChild(tip);
+    vid.addEventListener('loadstart',function(){busy(true);});
+    vid.addEventListener('waiting',function(){busy(true);});
+    vid.addEventListener('canplay',function(){busy(false);});
+    vid.addEventListener('playing',function(){busy(false);});
+    vid.addEventListener('error',function(){busy(false);});
+    vid.addEventListener('pause',function(){busy(false);});
+    /* 原卡片监听已完成 src 切换；此处仍在同一次用户手势内直接起播 */
+    grid.addEventListener('click',function(e){
+      var t=e.target,b=t&&t.closest?t.closest('.ch4-mean'):null;
+      if(!b)return;
+      busy(true);
+      var pr=vid.play();
+      if(pr&&pr.catch)pr.catch(function(){busy(false);});
+    });
+    if(window.MutationObserver)new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+    return true;
+  }
+  if(!init()){
+    var tries=0,iv=setInterval(function(){if(init()||++tries>100)clearInterval(iv);},100);
+  }
+})();
+</script>
