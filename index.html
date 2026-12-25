@@ -9807,7 +9807,7 @@ html.lang-en .ch2-rv-box .ch2-rv-line{font-family:Georgia,"Times New Roman",seri
 
 <style id="patch1224_1630b_i18n">
 /* 语言切换胶囊 */
-.i18n-toggle{position:fixed;right:18px;top:16px;z-index:9500;display:flex;align-items:center;gap:6px;
+.i18n-toggle{position:fixed;left:50%;right:auto;top:16px;z-index:9500;display:flex;align-items:center;gap:6px;
   padding:6px 14px;border:1px solid rgba(255,255,255,.45);border-radius:999px;
   background:rgba(244,240,228,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   box-shadow:0 4px 18px rgba(0,0,0,.14);cursor:pointer;font-family:Georgia,"Times New Roman",serif;
@@ -9817,7 +9817,7 @@ html.lang-en .ch2-rv-box .ch2-rv-line{font-family:Georgia,"Times New Roman",seri
 .i18n-toggle span.active{color:#1d2733;font-weight:700;background:rgba(30,42,58,.09)}
 .i18n-toggle i{font-style:normal;opacity:.45;font-size:12px}
 .i18n-toggle .zh-tab{font-family:"HuiwenMing","STSong",serif;font-size:14px}
-@media (max-width:640px){.i18n-toggle{right:12px;top:12px;padding:5px 11px;font-size:12px}}
+@media (max-width:640px){.i18n-toggle{left:56%;right:auto;top:12px;padding:5px 11px;font-size:12px}}
 /* 英文排版收敛，避免长词溢出 */
 html.i18n-en body{letter-spacing:0}
 html.i18n-en .ch-hero-title{font-size:clamp(26px,2.7vw,40px)!important;letter-spacing:.02em!important;line-height:1.25!important}
@@ -10052,11 +10052,11 @@ html.i18n-en .ch2-rv-box .rv-hint,html.i18n-en .ch3-rv-box .rv-hint{
 
 <style id="patch1224_1713_lang">
 /* 语言切换仅在目录页及之后出现，避免与片头「跳过片头 / SKIP」重叠 */
-.i18n-toggle{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px);
+.i18n-toggle{opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,-6px);
   transition:opacity .3s ease,transform .3s ease,visibility .3s ease!important}
 body:not(.i18n-stage) .i18n-toggle{display:none!important}
 body.i18n-stage .i18n-toggle{
-  opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+  opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
 /* 英文态统一使用新罗马字体 Times New Roman */
 html.i18n-en,html.i18n-en body,html.i18n-en body *{
   font-family:"Times New Roman","New Roman",Times,serif!important}
