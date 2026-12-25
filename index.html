@@ -10319,3 +10319,16 @@ html.i18n-en #menuChapter{font-family:"STKaiti","KaiTi","HuiwenMing",serif!impor
   }
 })();
 </script>
+<style id="patch1225_en_directory_fix">
+/* 目录页旗幡：避免顶部被视口裁切，完整显示整面旗 */
+.menu-chapter-frame{top:2vh!important;height:70vh!important}
+/* 英文态目录引导语：收紧中文式宽字距、加深对比，避免与水光花瓣融合看不清 */
+html.i18n-en .menu-person-hint{font-size:14px!important;letter-spacing:.06em!important;
+  color:#fffaf0!important;text-shadow:0 1px 5px rgba(24,18,12,.96),0 0 14px rgba(24,18,12,.82),0 2px 22px rgba(24,18,12,.65)!important}
+html.i18n-en .scene-menu.on .menu-person-hint{opacity:.96!important}
+/* 英文态首章标题与信匣文案：收紧过大字距，允许英文换行，避免溢出左边缘 */
+html.i18n-en .ch1-title{letter-spacing:.1em!important}
+html.i18n-en .chest-title{letter-spacing:.08em!important}
+html.i18n-en .chest-tip-tag{letter-spacing:.06em!important;white-space:normal!important;text-align:center!important}
+html.i18n-en .chest-tip-txt{white-space:normal!important;text-align:center!important;line-height:1.38!important}
+</style>
