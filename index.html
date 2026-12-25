@@ -7711,7 +7711,7 @@ function railUpdate(){
 }
 function onScroll(){
   var max=scroll.scrollHeight-scroll.clientHeight,p=max>0?scroll.scrollTop/max:0;
-  if(down)down.classList.toggle('ch4-down-hide',p>0.02);
+  if(down)down.classList.toggle('ch4-down-hide',p>0.02||(screens.length&&scroll.scrollTop>=screens[screens.length-1].offsetTop-4));
   parallax();revealUpdate();railUpdate();
 }
 scroll.addEventListener('scroll',onScroll,{passive:true});
@@ -9730,8 +9730,8 @@ html.lang-en .ch2-rv-box .ch2-rv-line{font-family:Georgia,"Times New Roman",seri
   border:1px solid rgba(240,212,148,.45);animation:finPulse 2.8s 1.6s infinite;pointer-events:none;z-index:-1}
 .ch4-light-btn.lighting{animation:finBtnBeat .55s ease!important}
 @keyframes finSheen{0%,62%{transform:translateX(-120%)}88%,100%{transform:translateX(120%)}}
-@keyframes finPulse{0%{opacity:.25;transform:scale(1)}50%{opacity:.85;transform:scale(1.055)}100%{opacity:.25;transform:scale(1)}}
-@keyframes finBtnBeat{0%{transform:scale(1)}45%{transform:scale(1.06);box-shadow:0 0 36px rgba(240,212,148,.65)}100%{transform:scale(1)}}
+@keyframes finPulse{0%{opacity:.25}50%{opacity:.8}100%{opacity:.25}}
+@keyframes finBtnBeat{0%{box-shadow:0 10px 28px rgba(3,10,22,.42)}45%{box-shadow:0 10px 28px rgba(3,10,22,.42),0 0 36px rgba(240,212,148,.65)}100%{box-shadow:0 10px 28px rgba(3,10,22,.42)}}
 
 .ch4-screen[data-screen="6"] .ch4-term{opacity:0;transform:translateY(14px) scale(.92)}
 .ch4-screen[data-screen="6"] .ch4-inner.sect-shown .ch4-term{animation:finTermIn .55s cubic-bezier(.2,.85,.3,1) both;
@@ -9798,7 +9798,7 @@ html.lang-en .ch2-rv-box .ch2-rv-line{font-family:Georgia,"Times New Roman",seri
   setInterval(function(){
     if(!scr)return;
     var n=scr.querySelectorAll('.ch4-term.lit').length;
-    if(n>lastLit&&n>1&&n<24)flashBtn();
+    /* 点亮过程中不再反复触发按钮动画，避免「再点亮一次」抽搐 */
     if(n===24)scr.classList.add('all-lit');else scr.classList.remove('all-lit');
     lastLit=n;
   },90);
@@ -10087,5 +10087,106 @@ html.i18n-en #menuChapter{font-family:"STKaiti","KaiTi","HuiwenMing",serif!impor
   }
   syncStage();
   setInterval(syncStage,250);
+})();
+</script>
+
+<style id="patch1225_video_ctrl">
+/* 最后一屏与滚动后彻底隐藏「向下滑动」，解决优先级覆盖 */
+.ch4-app > .ch4-down.ch4-down-hide,.ch4-down.ch4-down-hide{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+/* 自定义影像控制条：底部默认隐藏，鼠标移到下方进度条区域才浮现 */
+.ch4-mv-shell{position:relative;width:100%;background:rgba(5,13,24,.76)}
+.ch4-mv-shell:fullscreen,.ch4-mv-shell:-webkit-full-screen{
+  display:flex;align-items:center;justify-content:center;width:100vw!important;height:100vh!important;max-width:none!important;background:#000}
+.ch4-mv-shell:fullscreen .ch4-mean-video,.ch4-mv-shell:-webkit-full-screen .ch4-mean-video{
+  width:100%;height:100%;max-width:100vw;max-height:100vh;aspect-ratio:auto;object-fit:contain;
+  border:0;border-radius:0;box-shadow:none;background:#000}
+.ch4-mv-hover{position:absolute;left:0;right:0;bottom:0;height:78px;z-index:4}
+.ch4-mv-ctrl{position:absolute;left:0;right:0;bottom:0;z-index:5;height:54px;display:flex;align-items:center;gap:10px;
+  padding:0 12px;box-sizing:border-box;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.28) 70%,transparent);
+  opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease;color:#fff;font-family:inherit}
+.ch4-mv-shell.mv-show .ch4-mv-ctrl{opacity:1;visibility:visible}
+.ch4-mv-btn{border:0;background:transparent;color:#fff;cursor:pointer;font-size:12px;letter-spacing:.04em;
+  padding:5px 7px;border-radius:5px;white-space:nowrap;font-family:inherit;transition:background .2s}
+.ch4-mv-btn:hover{background:rgba(255,255,255,.18)}
+.ch4-mv-time{font-size:11px;color:rgba(255,255,255,.9);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:82px;text-align:center}
+.ch4-mv-seek{-webkit-appearance:none;appearance:none;flex:1;min-width:40px;height:18px;background:transparent;cursor:pointer;margin:0}
+.ch4-mv-seek::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:rgba(255,255,255,.45)}
+.ch4-mv-seek::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;background:#f6dfa8;
+  margin-top:-4px;box-shadow:0 0 6px rgba(246,223,168,.7)}
+.ch4-mv-seek::-moz-range-track{height:3px;border-radius:3px;background:rgba(255,255,255,.45)}
+.ch4-mv-seek::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:#f6dfa8}
+</style>
+<script id="patch1225_video_ctrl_js">
+(function(){
+  var timer=null, shell=null, vid=null, playBtn=null, fsBtn=null, seek=null, timeEl=null;
+  var EN=function(){return document.documentElement.classList.contains('i18n-en');};
+  function label(){
+    if(!playBtn||!fsBtn||!vid)return;
+    playBtn.textContent=EN()?(vid.paused?'Play':'Pause'):(vid.paused?'播放':'暂停');
+    fsBtn.textContent=EN()?(document.fullscreenElement?'Exit Fullscreen':'Fullscreen'):(document.fullscreenElement?'退出全屏':'全屏');
+  }
+  function fmt(t){if(!isFinite(t)||t<0)t=0;var m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+(s<10?'0':'')+s;}
+  function show(){
+    if(!shell)return;
+    shell.classList.add('mv-show');
+    clearTimeout(timer);
+    timer=setTimeout(function(){if(shell&&!shell.matches(':hover'))shell.classList.remove('mv-show');},2200);
+  }
+  function hide(){if(shell)shell.classList.remove('mv-show');}
+  function init(){
+    vid=document.getElementById('ch4MeanVideo');
+    if(!vid)return false;
+    vid.removeAttribute('controls');
+    shell=document.createElement('div');
+    shell.className='ch4-mv-shell';
+    shell.setAttribute('data-i18n-skip','');
+    vid.parentNode.insertBefore(shell,vid);
+    shell.appendChild(vid);
+    var hover=document.createElement('div');hover.className='ch4-mv-hover';
+    var ctrl=document.createElement('div');ctrl.className='ch4-mv-ctrl';
+    playBtn=document.createElement('button');playBtn.className='ch4-mv-btn';playBtn.type='button';
+    timeEl=document.createElement('span');timeEl.className='ch4-mv-time';
+    seek=document.createElement('input');seek.className='ch4-mv-seek';seek.type='range';seek.min='0';seek.max='1000';seek.value='0';
+    fsBtn=document.createElement('button');fsBtn.className='ch4-mv-btn';fsBtn.type='button';
+    ctrl.appendChild(playBtn);ctrl.appendChild(timeEl);ctrl.appendChild(seek);ctrl.appendChild(fsBtn);
+    shell.appendChild(hover);shell.appendChild(ctrl);
+    playBtn.addEventListener('click',function(){if(vid.paused){var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}else vid.pause();});
+    fsBtn.addEventListener('click',function(){
+      var t=shell;
+      if(document.fullscreenElement||document.webkitFullscreenElement){
+        (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+      }else{
+        (t.requestFullscreen||t.webkitRequestFullscreen).call(t);
+      }
+    });
+    seek.addEventListener('input',function(){if(vid.duration)vid.currentTime=vid.duration*(+seek.value/1000);});
+    seek.addEventListener('pointerdown',function(e){e.stopPropagation();});
+    ctrl.addEventListener('mousemove',show);
+    hover.addEventListener('mouseenter',show);
+    hover.addEventListener('mousemove',show);
+    shell.addEventListener('mousemove',function(e){
+      var r=shell.getBoundingClientRect();
+      if(e.clientY-r.top>=r.height-82)show();else hide();
+    });
+    shell.addEventListener('mouseleave',hide);
+    shell.addEventListener('touchstart',function(){shell.classList.toggle('mv-show');}, {passive:true});
+    vid.addEventListener('timeupdate',function(){
+      var d=vid.duration||0;
+      if(d)seek.value=Math.round(vid.currentTime/d*1000);
+      timeEl.textContent=fmt(vid.currentTime)+' / '+fmt(d);
+    });
+    vid.addEventListener('loadedmetadata',function(){timeEl.textContent=fmt(vid.currentTime)+' / '+fmt(vid.duration||0);});
+    vid.addEventListener('play',label);vid.addEventListener('pause',label);
+    document.addEventListener('fullscreenchange',function(){label();if(document.fullscreenElement)show();else hide();});
+    document.addEventListener('webkitfullscreenchange',function(){label();});
+    if(window.MutationObserver){
+      new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+    }
+    label();timeEl.textContent=fmt(vid.currentTime)+' / '+fmt(vid.duration||0);
+    return true;
+  }
+  if(!init()){
+    var tries=0,iv=setInterval(function(){if(init()||++tries>80)clearInterval(iv);},100);
+  }
 })();
 </script>
