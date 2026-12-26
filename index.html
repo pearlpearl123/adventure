@@ -11833,5 +11833,92 @@ btn.addEventListener('click',function(){
 setTimeout(function(){
   if(!videoOk){videoFailed=true;vStage(3);btn.textContent=btnLabel();}
 },22000);
+
+/* 九、权威带宽闸门：旧懒加载的 inRange 把隐藏场景图片误判为可见，167 张图并发 116 个请求，
+   把片头视频挤在队尾拿不到数据。这里暂停所有非当前场景图片，片头就绪后按并发 2 逐个恢复。 */
+(function(){
+  var REAL='data-lz-real';
+  var KEEP=['#menuDisc','#menuScene','.menu-person img','.menu-chapter-frame img','.menu-navbtn .frame'];
+  function isKeep(el){
+    for(var i=0;i<KEEP.length;i++){try{if(el.matches(KEEP[i]))return true;}catch(e){}}
+    return false;
+  }
+  function toWebp(u){return u&&u.indexOf('assets/')===0?u.replace(/\.png(?=$|[?#])/,'.webp'):u;}
+  var all=[].slice.call(D.querySelectorAll('img[src^="assets/"],img[data-lz]'));
+  function hold(im){
+    if(isKeep(im))return;
+    var s=im.getAttribute('data-lz')||im.getAttribute('src');
+    if(!s||s.indexOf('assets/')!==0)return;
+    if(im.complete&&im.naturalWidth>0){im.removeAttribute('data-lz');return;}
+    im.setAttribute(REAL,s);
+    im.removeAttribute('data-lz');
+    /* 用内联透明占位替代移除 src：不发网络请求，也避免旧 bump() 读到 null 报错 */
+    im.setAttribute('src','data:image/gif;base64,R0lGODlhAQABAAAAACw=');
+    if(all.indexOf(im)<0)all.push(im);
+  }
+  function activeId(){var s=D.querySelector('.scene.on');return s?s.id:'';}
+  function inActive(im){
+    var cid=activeId(),p=im,sc=null;
+    while(p&&p!==D.body){if(p.classList&&p.classList.contains('scene')){sc=p;break;}p=p.parentElement;}
+    if(!sc)return cid!=='sceneLoading';
+    if(sc.id===cid)return true;
+    /* 仅同一场景容器内的图片属于当前屏，不跨场景预取 */
+    return false;
+  }
+  all.forEach(hold);
+  var inflight=0,queue=[];
+  function tick(){
+    if(inflight>=2)return;
+    /* 片头未拿到首帧前，除关键集外一律不恢复图片，保证视频独享链路 */
+    if(!videoOk&&V.readyState<2&&!videoFailed)return;
+    while(queue.length){
+      var im=queue.shift(),s=im.getAttribute(REAL);
+      if(!s||!im.isConnected)continue;
+      im.removeAttribute(REAL);
+      im.setAttribute('src',toWebp(s));
+      inflight++;
+      (function(el){
+        var once=false;
+        function done(){if(once)return;once=true;inflight--;setTimeout(tick,80);}
+        if(el.complete)done();
+        else{el.addEventListener('load',done,{once:true});el.addEventListener('error',done,{once:true});setTimeout(done,12000);}
+      })(im);
+      return;
+    }
+  }
+  var lastScene='';
+  function schedule(){
+    var id=activeId();
+    if(id!==lastScene){
+      lastScene=id;
+      /* 切场景时先把不属于当前屏的未完成请求全部撤销 */
+      all.forEach(hold);
+    }
+    queue=[];
+    for(var i=0;i<all.length;i++){
+      var im=all[i];
+      if(im.getAttribute(REAL)&&inActive(im))queue.push(im);
+    }
+    tick();
+  }
+  setInterval(schedule,700);
+  ['scroll','wheel','touchstart','pointerdown','click'].forEach(function(n){
+    B.addEventListener(n,function(){setTimeout(schedule,60);},{passive:true,capture:true});
+  });
+  if(B.MutationObserver){
+    new MutationObserver(function(muts){
+      var changed=false;
+      muts.forEach(function(m){
+        [].slice.call(m.addedNodes).forEach(function(n){
+          if(n.nodeType!==1)return;
+          var list=n.tagName==='IMG'?[n]:[].slice.call(n.querySelectorAll('img'));
+          list.forEach(function(im){hold(im);changed=true;});
+        });
+      });
+      if(changed)schedule();
+    }).observe(D.body,{childList:true,subtree:true});
+  }
+  setTimeout(schedule,400);
+})();
 })();
 </script>
