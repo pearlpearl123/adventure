@@ -11721,8 +11721,14 @@ for(var i=0;i<24;i++){
   ring.appendChild(d);dots.push(d);
 }
 oldRing.parentNode.replaceChild(ring,oldRing);
-var btn=oldBtn.cloneNode(true);btn.classList.remove('show');btn.textContent='点击进入';
+var btn=oldBtn.cloneNode(true);btn.classList.remove('show');
 oldBtn.parentNode.replaceChild(btn,oldBtn);
+function isEn(){return D.documentElement.classList.contains('i18n-en');}
+function btnLabel(){return videoFailed?(isEn()?'Skip Intro':'跳过片头进入'):(isEn()?'Click to Enter':'点击进入');}
+if(B.MutationObserver){
+  new MutationObserver(function(){if(btn)btn.textContent=btnLabel();})
+    .observe(D.documentElement,{attributes:true,attributeFilter:['class']});
+}
 
 /* 四、真实进度：首屏 4 张关键图 + 片头视频真实可播（4 个加载阶段） */
 var CRIT=[
@@ -11744,7 +11750,7 @@ function maybeClose(){
   allReady=true;
   while(shown<24){dots[shown].classList.add('lit');shown++;}
   ring.classList.add('closed');sl.classList.add('show-title');
-  if(videoFailed)btn.textContent='跳过片头进入';
+  btn.textContent=btnLabel();
   setTimeout(function(){btn.classList.add('show');},220);
   restoreCrit();
   setTimeout(restoreCrit,600);
@@ -11760,12 +11766,10 @@ function vStage(n){
 }
 V.addEventListener('loadstart',function(){vStage(1);});
 V.addEventListener('loadeddata',function(){
-  videoOk=true;videoFailed=false;vStage(3);
-  if(btn.textContent!=='点击进入')btn.textContent='点击进入';
+  videoOk=true;videoFailed=false;vStage(3);btn.textContent=btnLabel();
 });
 V.addEventListener('canplay',function(){
-  videoOk=true;videoFailed=false;vStage(3);
-  if(btn.textContent!=='点击进入')btn.textContent='点击进入';
+  videoOk=true;videoFailed=false;vStage(3);btn.textContent=btnLabel();
 });
 V.addEventListener('error',function(){videoFailed=true;vStage(3);});
 if(V.readyState>=2){videoOk=true;vStage(3);}
