@@ -11133,3 +11133,355 @@ body.i18n-lang-folded .i18n-toggle{
   });
 })();
 </script>
+<style id="patch1226f_css">
+/* ===== 1. 语言下拉三角：点击必展开 EN/中，不再被自动折叠吞掉 ===== */
+body.i18n-lang-folded #i18nPull{display:flex!important;z-index:9600!important}
+#i18nPull{pointer-events:auto!important;touch-action:manipulation}
+body.i18n-lang-folded .i18n-toggle{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transform:translate(-50%,calc(-100% - 18px))!important}
+body:not(.i18n-lang-folded) .i18n-toggle{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transform:translate(-50%,0)!important;
+  transition:opacity .2s ease,transform .22s ease!important}
+
+/* ===== 2. 目录封面左右圆盘：第二/三/四章均点亮可点，可返回第一章 ===== */
+.menu-navbtn.prev,.menu-navbtn.next{opacity:1!important;pointer-events:auto!important}
+.menu-navbtn.prev:not([disabled]),.menu-navbtn.next:not([disabled]){
+  opacity:1!important;filter:drop-shadow(0 2px 8px rgba(240,212,148,.42))}
+.menu-navbtn.prev:hover,.menu-navbtn.next:hover{opacity:1!important}
+
+/* ===== 3. 第三章立体旋转木马：相邻卡片可见倾斜纵深；取消卡片内滚动 ===== */
+.ch3-carousel{perspective:1500px!important;transform-style:preserve-3d!important}
+.ch3-car-viewport{overflow:hidden!important;perspective:1500px!important;transform-style:preserve-3d!important}
+.ch3-car-track{position:relative!important;display:block!important;height:auto;min-height:0;
+  transform:none!important;transition:height .35s ease!important;transform-style:preserve-3d!important}
+.ch3-car-slide{position:absolute!important;left:50%!important;top:0!important;
+  width:min(760px,92%)!important;margin:0 0 0 calc(min(760px,92%) / -2)!important;
+  max-height:none!important;overflow:visible!important;transform-style:preserve-3d!important;
+  backface-visibility:hidden;
+  transition:transform .72s cubic-bezier(.2,.78,.28,1),opacity .5s ease,filter .5s ease!important}
+.ch3-car-slide[data-pos="0"]{transform:translateZ(60px) rotateY(0deg) scale(1)!important;
+  opacity:1!important;filter:none!important;z-index:4!important;pointer-events:auto!important}
+.ch3-car-slide[data-pos="1"]{transform:translateX(62%) translateZ(-220px) rotateY(-40deg) scale(.82)!important;
+  opacity:.68!important;filter:brightness(.92) saturate(.9)!important;z-index:2!important;pointer-events:none!important}
+.ch3-car-slide[data-pos="2"]{transform:translateX(-62%) translateZ(-220px) rotateY(40deg) scale(.82)!important;
+  opacity:.68!important;filter:brightness(.92) saturate(.9)!important;z-index:2!important;pointer-events:none!important}
+.ch3-car-slide[data-pos="3"]{transform:translateZ(-420px) scale(.66)!important;
+  opacity:0!important;z-index:1!important;pointer-events:none!important}
+.ch3-car-slide .ch3-warm,.ch3-car-slide .ch3-place-panel,.ch3-car-slide .ch3-cards3,
+.ch3-car-slide .ch3-life,.ch3-car-slide .ch3-glass{max-height:none!important;overflow:visible!important}
+.ch3-car-slide[data-pos="0"] .ch3-inner{background:rgba(255,250,244,.94)!important;box-shadow:0 22px 54px rgba(90,45,25,.22)!important}
+.ch3-car-arrow{touch-action:manipulation}
+@media(max-width:640px){
+  .ch3-car-slide[data-pos="1"]{transform:translateX(72%) translateZ(-140px) rotateY(-30deg) scale(.78)!important;opacity:.42!important}
+  .ch3-car-slide[data-pos="2"]{transform:translateX(-72%) translateZ(-140px) rotateY(30deg) scale(.78)!important;opacity:.42!important}
+}
+
+/* ===== 4. 第四章滚动叙事：去图片预留框、放大图片、重排卡片 ===== */
+.ch4-merge-groups .ch4-narr{gap:20px!important}
+.ch4-narr .ch4-dz-card{
+  grid-template-columns:minmax(0,40%) minmax(0,60%)!important;
+  column-gap:28px!important;padding:22px 26px!important;border-radius:18px!important;
+  align-items:center!important;transition:box-shadow .3s,border-color .3s!important}
+.ch4-narr .ch4-dz-card.ch4-fx-on{border-color:rgba(246,218,158,.92)!important;
+  box-shadow:0 18px 48px rgba(3,10,22,.56),0 0 0 1px rgba(246,218,158,.32),inset 0 1px 0 rgba(255,250,230,.3)!important}
+.ch4-narr .ch4-dz-card .ch4-photos{
+  background:none!important;border:0!important;border-radius:0!important;padding:0!important;
+  box-shadow:none!important;min-height:0!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.ch4-narr .ch4-dz-card .ch4-photo{
+  display:block!important;width:100%!important;max-width:none!important;height:auto!important;
+  aspect-ratio:auto!important;max-height:none!important;border:0!important;padding:0!important;
+  background:none!important;border-radius:12px!important;overflow:hidden!important;
+  box-shadow:0 12px 32px rgba(3,10,22,.48)!important}
+.ch4-narr .ch4-dz-card .ch4-photo img{
+  display:block!important;width:100%!important;max-width:100%!important;height:auto!important;
+  max-height:none!important;object-fit:contain!important;object-position:center!important;
+  border-radius:12px!important}
+/* 覆盖旧竖图展开态的定高/绝对定位，统一为图片自适应铺满左栏 */
+.ch4-narr .ch4-dz-card.ch4-card-exp.ch4-portrait-exp{grid-template-columns:minmax(0,40%) minmax(0,60%)!important}
+.ch4-narr .ch4-dz-card.ch4-card-exp.ch4-portrait-exp .ch4-photos{
+  position:static!important;height:auto!important;min-height:0!important;padding:0!important;border:0!important;
+  border-radius:0!important;background:none!important;align-items:center!important;justify-content:center!important}
+.ch4-narr .ch4-dz-card.ch4-card-exp.ch4-portrait-exp .ch4-photo{
+  position:static!important;top:auto!important;left:auto!important;transform:none!important;
+  height:auto!important;width:100%!important;max-width:none!important;aspect-ratio:auto!important;
+  border-radius:12px!important;box-shadow:0 12px 32px rgba(3,10,22,.48)!important}
+.ch4-narr .ch4-dz-card.ch4-card-exp.ch4-portrait-exp .ch4-photo img{
+  height:auto!important;width:100%!important;max-width:100%!important;max-height:none!important;
+  object-fit:contain!important;border-radius:12px!important}
+.ch4-narr .ch4-dz-card .ch4-dz-ic{cursor:pointer!important;transition:transform .25s,box-shadow .25s,background .25s!important}
+.ch4-narr .ch4-dz-card .ch4-dz-ic:hover{transform:scale(1.08)!important;box-shadow:0 0 22px rgba(240,212,148,.45)!important}
+.ch4-narr .ch4-dz-card.ch4-fx-on .ch4-dz-ic{background:rgba(240,212,148,.28)!important;box-shadow:0 0 26px rgba(240,212,148,.55)!important}
+.ch4-narr .ch4-dz-card .ch4-dz-t{font-size:clamp(19px,1.7vw,24px)!important;letter-spacing:.06em}
+.ch4-narr .ch4-dz-card .ch4-dz-d{font-size:clamp(13.5px,1.12vw,15.5px)!important;line-height:1.95!important}
+.ch4-narr .ch4-dz-card .ch4-lead{font-size:clamp(13.5px,1.12vw,15px)!important;color:#f5dea8!important}
+.ch4-narr .ch4-dz-card .ch4-dz-d{align-self:start!important}
+@media(max-width:640px){
+  .ch4-narr .ch4-dz-card{grid-template-columns:1fr!important;row-gap:10px!important;padding:18px 16px!important}
+  .ch4-narr .ch4-dz-card .ch4-photos{grid-column:1!important;grid-row:1!important}
+  .ch4-narr .ch4-dz-card .ch4-photo{width:100%!important;max-width:none!important}
+  .ch4-narr .ch4-dz-card .ch4-photo img{max-height:none!important;max-width:100%!important}
+  .ch4-narr .ch4-dz-card .ch4-dz-ic{grid-column:1!important;grid-row:2!important;margin:0!important}
+  .ch4-narr .ch4-dz-card .ch4-dz-t{grid-column:1!important;grid-row:3!important;text-align:center!important}
+  .ch4-narr .ch4-dz-card .ch4-dz-d{grid-column:1!important;grid-row:4!important}
+}
+
+/* ===== 4b. 第四章每组专属交互条 ===== */
+.ch4-fx-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;
+  width:min(760px,100%);margin:14px auto 2px;padding:10px 16px;box-sizing:border-box;
+  border:1px solid rgba(240,212,148,.36);border-radius:999px;
+  background:linear-gradient(135deg,rgba(11,24,44,.72),rgba(18,36,60,.62));
+  box-shadow:0 8px 26px rgba(3,10,22,.32);color:#f3e2b8;
+  font-family:"Songti SC","STSong","SimSun",serif;font-size:13px;letter-spacing:.06em}
+.ch4-fx-label{color:#d9c79b;font-size:12.5px;letter-spacing:.12em;white-space:nowrap}
+.ch4-fx-val{color:#f9e6b6;font-size:13px;font-weight:700;min-width:128px;text-align:center;white-space:nowrap}
+.ch4-fx-range{width:min(210px,44vw);height:4px;appearance:none;-webkit-appearance:none;border-radius:999px;
+  background:linear-gradient(90deg,rgba(240,212,148,.85),rgba(150,205,196,.85));outline:none;cursor:pointer}
+.ch4-fx-range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:#fbe8bc;border:2px solid #8a5a20;box-shadow:0 0 10px rgba(246,218,158,.6);cursor:pointer}
+.ch4-fx-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;
+  background:#fbe8bc;border:2px solid #8a5a20;cursor:pointer}
+.ch4-fx-seg,.ch4-fx-chip{cursor:pointer;font-family:inherit;font-size:12.5px;letter-spacing:.08em;
+  color:#e6d8b4;padding:6px 14px;border-radius:999px;border:1px solid rgba(240,212,148,.38);
+  background:rgba(240,212,148,.08);transition:background .22s,color .22s,box-shadow .22s}
+.ch4-fx-seg.on,.ch4-fx-chip.on{background:linear-gradient(135deg,rgba(242,214,152,.32),rgba(242,214,152,.14));
+  color:#fff3d1;border-color:rgba(246,218,158,.85);box-shadow:0 0 14px rgba(240,212,148,.24)}
+.ch4-fx-bar.ch4-fx-flips{border-radius:18px;gap:16px}
+.ch4-flip{perspective:700px;width:210px;height:56px;border:0;background:transparent;padding:0;cursor:pointer}
+.ch4-flip-in{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;
+  transition:transform .6s cubic-bezier(.22,.8,.3,1)}
+.ch4-flip.flipped .ch4-flip-in{transform:rotateY(180deg)}
+.ch4-flip-f,.ch4-flip-b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:0 10px;box-sizing:border-box;border-radius:12px;backface-visibility:hidden;
+  border:1px solid rgba(240,212,148,.5);background:rgba(15,30,52,.88);
+  color:#f6e4b8;font-family:"Songti SC","STSong","SimSun",serif;font-size:13px;letter-spacing:.06em;
+  text-align:center;line-height:1.4}
+.ch4-flip-b{transform:rotateY(180deg);background:rgba(26,52,78,.92);color:#d7f0ea;border-color:rgba(158,214,204,.6)}
+.ch4-merge-group.ch4-fx-cool .ch4-narr .ch4-dz-card{border-color:rgba(150,210,200,.55)!important}
+.ch4-merge-group.ch4-fx-cool .ch4-narr .ch4-dz-card .ch4-photo img{filter:saturate(1.04) hue-rotate(-8deg)}
+@media(max-width:640px){
+  .ch4-fx-bar{border-radius:16px;padding:10px 12px;gap:8px}
+  .ch4-fx-label{white-space:normal;width:100%;text-align:center}
+  .ch4-fx-val{min-width:110px}
+  .ch4-flip{width:min(100%,240px)}
+}
+
+/* ===== 6. 全章尾声：去框去文本框，文字融入背景并重新排版 ===== */
+.ch4-screen[data-screen="6"] .ch4-inner::before{display:none!important}
+.ch4-screen[data-screen="6"] .ch4-inner{padding-top:4vh!important;padding-bottom:3vh!important}
+.ch4-screen[data-screen="6"] .ch4-eyebrow{font-size:13px!important;letter-spacing:.34em!important;
+  color:#f3dfae!important;margin-bottom:12px!important;text-shadow:0 2px 10px rgba(0,0,0,.7)!important}
+.ch4-screen[data-screen="6"] .ch4-h2{font-size:clamp(26px,2.7vw,38px)!important;color:#fcebc2!important;
+  margin-bottom:16px!important;text-shadow:0 3px 16px rgba(0,0,0,.8)!important}
+.ch4-screen[data-screen="6"] .ch4-finale-p{max-width:760px!important;margin:0 auto!important;
+  font-size:clamp(14px,1.25vw,17px)!important;line-height:2!important;color:#f5efe2!important;
+  text-align:center!important;text-shadow:0 2px 12px rgba(0,0,0,.88),0 0 3px rgba(0,0,0,.9)!important}
+.ch4-screen[data-screen="6"] .ch4-finale-p .ch4-break{display:block!important;margin-top:4px}
+.ch4-screen[data-screen="6"] .ch4-light-btn{margin-top:20px!important}
+.ch4-screen[data-screen="6"] .ch4-term-grid{margin-top:22px!important;max-width:760px!important;gap:6px 8px!important}
+.ch4-screen[data-screen="6"] .ch4-term{background:rgba(10,22,40,.62)!important;
+  border-color:rgba(244,218,162,.32)!important;border-radius:8px!important;font-size:14px!important}
+
+/* ===== 7. 人格结果弹窗：去预留图片框，放大画作 ===== */
+.ch4-result-panel .ch4-po-visual{display:flex;flex-direction:column;align-items:center;background:none!important;border:0!important;padding:0!important}
+.ch4-result-panel .ch4-po-pic{display:block!important;width:auto!important;max-width:100%!important;
+  height:auto!important;max-height:min(44vh,380px)!important;object-fit:contain!important;
+  border:0!important;background:transparent!important;border-radius:8px!important;
+  box-shadow:0 12px 32px rgba(3,10,22,.5)!important}
+@media(max-width:640px){
+  .ch4-result-panel .ch4-po-visual{width:min(100%,260px)!important}
+  .ch4-result-panel .ch4-po-pic{max-height:32vh!important}
+}
+</style>
+<script id="patch1226f_js">
+(function(){
+  function ready(fn){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fn);else fn();}
+  function sound(i){try{if(window.uiChime)window.uiChime(i);else if(window.ch4Chime)window.ch4Chime(i);}catch(e){}}
+
+  ready(function(){
+    /* 1. 语言下拉三角：屏蔽旧的 mouseleave 自动折叠，点击必展开 */
+    var toggle=document.getElementById('i18nToggle');
+    if(toggle){
+      toggle.addEventListener('mouseleave',function(e){e.stopImmediatePropagation();},true);
+      var pull=document.getElementById('i18nPull');
+      if(pull){
+        var np=pull.cloneNode(true);np.setAttribute('data-pullfix','1');
+        pull.parentNode.replaceChild(np,pull);
+        np.addEventListener('click',function(e){
+          e.stopPropagation();
+          document.body.classList.remove('i18n-lang-folded');
+          sound(1);
+        });
+        document.addEventListener('click',function(e){
+          if(!document.body.classList.contains('i18n-stage'))return;
+          if(document.body.classList.contains('i18n-lang-folded'))return;
+          if(e.target&&e.target.closest&&e.target.closest('#i18nToggle,#i18nPull'))return;
+          setTimeout(function(){
+            var t=document.getElementById('i18nToggle');
+            if(t&&!t.matches(':hover'))document.body.classList.add('i18n-lang-folded');
+          },1200);
+        },true);
+      }
+    }
+
+    /* 2. 目录封面圆盘：替换克隆去掉旧 disabled 锁，按当前背景实时判断，补音效 */
+    ['menuPrev','menuNext'].forEach(function(id){
+      var old=document.getElementById(id);if(!old)return;
+      var nb=old.cloneNode(true);nb.removeAttribute('disabled');nb.disabled=false;
+      nb.setAttribute('data-arrow-live','1');
+      old.parentNode.replaceChild(nb,old);
+      nb.addEventListener('click',function(e){
+        e.stopPropagation();
+        var bg=document.querySelector('.menu-bg.on');
+        var i=bg?(+bg.getAttribute('data-bg')||0):0;
+        var d=id==='menuPrev'?-1:1,t=i+d;
+        if(t<0||t>=4)return;
+        sound(d>0?2:1);
+        if(window.jumpToChapterCover)window.jumpToChapterCover(t);
+      });
+    });
+
+    /* 3. 第三章轮播：箭头音效 + 轨道高度自适应（取消卡片内滚动） */
+    var car=document.querySelector('.ch3-carousel'),track=car&&car.querySelector('.ch3-car-track');
+    if(car&&track){
+      var tone=0;
+      car.addEventListener('click',function(e){
+        var a=e.target&&e.target.closest?e.target.closest('.ch3-car-arrow'):null;
+        if(a&&!a.disabled){sound((tone++)%5);}
+      },true);
+      function fitTrack(){
+        var on=car.querySelector('.ch3-car-slide[data-pos="0"]')||car.querySelector('.ch3-car-slide');
+        if(on&&on.offsetHeight>0)track.style.height=Math.ceil(on.offsetHeight)+'px';
+      }
+      if(window.MutationObserver){
+        new MutationObserver(fitTrack).observe(car,{subtree:true,attributes:true,attributeFilter:['data-pos','class']});
+        var app=document.getElementById('ch3App');
+        if(app)new MutationObserver(fitTrack).observe(app,{attributes:true,attributeFilter:['class']});
+      }
+      if(window.ResizeObserver){
+        var ro=new ResizeObserver(fitTrack);
+        [].slice.call(car.querySelectorAll('.ch3-car-slide')).forEach(function(s){ro.observe(s);});
+      }
+      window.addEventListener('resize',fitTrack);
+      setInterval(fitTrack,900);
+    }
+
+    /* 4. 第四章滚动叙事：每一组专属交互 + 每张卡图标点亮 */
+    var groups=[].slice.call(document.querySelectorAll('.ch4-merge-groups .ch4-merge-group'));
+    function txt(el,zh,en){
+      el.setAttribute('data-zh',zh);el.setAttribute('data-en',en);
+      var isEn=document.documentElement.classList.contains('i18n-en');
+      el.textContent=isEn?en:zh;
+    }
+    function syncFxLang(){
+      [].slice.call(document.querySelectorAll('.ch4-fx-bar [data-zh]')).forEach(function(el){
+        el.textContent=document.documentElement.classList.contains('i18n-en')
+          ?(el.getAttribute('data-en')||el.getAttribute('data-zh')):el.getAttribute('data-zh');
+      });
+    }
+    function markCard(card,on){
+      if(!card)return;
+      card.classList.toggle('ch4-fx-on',!!on);
+    }
+    groups.forEach(function(g,gi){
+      if(g.getAttribute('data-fx-ready'))return;
+      g.setAttribute('data-fx-ready','1');
+      var cards=[].slice.call(g.querySelectorAll('.ch4-narr .ch4-dz-card'));
+      /* 每张卡图标可点亮 */
+      cards.forEach(function(c,ci){
+        var ic=c.querySelector('.ch4-dz-ic');if(!ic)return;
+        ic.setAttribute('title','点亮 / Highlight');
+        ic.addEventListener('click',function(e){
+          e.stopPropagation();
+          var on=!c.classList.contains('ch4-fx-on');
+          markCard(c,on);sound((ci+1)%5);
+        },true);
+      });
+
+      var bar=document.createElement('div');
+      bar.className='ch4-fx-bar';bar.setAttribute('data-i18n-skip','');bar.setAttribute('data-fx','1');
+
+      if(gi===0){
+        /* 分组一：物候时钟滑块 */
+        var lab=document.createElement('span');lab.className='ch4-fx-label';
+        lab.setAttribute('data-zh','物候时钟 · 拖动看花期提前');lab.setAttribute('data-en','Phenology clock · drag to shift bloom');
+        var rng=document.createElement('input');rng.type='range';rng.className='ch4-fx-range';
+        rng.min='0';rng.max='24';rng.value='0';rng.setAttribute('aria-label','Phenology clock');
+        var val=document.createElement('span');val.className='ch4-fx-val';val.setAttribute('data-fmt','warm');
+        bar.appendChild(lab);bar.appendChild(rng);bar.appendChild(val);
+        function warmOut(){
+          var v=+rng.value,deg=(v/10).toFixed(1),days=Math.round(v*1.8);
+          txt(val,'升温 +'+deg+'℃ · 花期提前 '+days+' 天','Warming +'+deg+'°C · bloom '+days+' days earlier');
+        }
+        rng.addEventListener('input',warmOut);
+        rng.addEventListener('change',function(){sound(2);});
+        warmOut();
+      }else if(gi===1){
+        /* 分组二：热岛 / 凉岛一键切换 */
+        var lab2=document.createElement('span');lab2.className='ch4-fx-label';
+        lab2.setAttribute('data-zh','城市微气候 · 点一下切换');lab2.setAttribute('data-en','Urban microclimate · tap to switch');
+        var b1=document.createElement('button');b1.type='button';b1.className='ch4-fx-seg on';
+        b1.setAttribute('data-zh','热岛 · 改造前');b1.setAttribute('data-en','Heat island · Before');
+        var b2=document.createElement('button');b2.type='button';b2.className='ch4-fx-seg';
+        b2.setAttribute('data-zh','凉岛 · 改造后');b2.setAttribute('data-en','Cool island · After');
+        var val2=document.createElement('span');val2.className='ch4-fx-val';val2.setAttribute('data-fmt','cool');
+        bar.appendChild(lab2);bar.appendChild(b1);bar.appendChild(b2);bar.appendChild(val2);
+        function coolState(on){
+          g.classList.toggle('ch4-fx-cool',on);
+          b1.classList.toggle('on',!on);b2.classList.toggle('on',on);
+          txt(val2,on?'34.1℃ · 凉了 4.5℃':'38.6℃ · 热岛基准',on?'34.1°C · 4.5°C cooler':'38.6°C · heat baseline');
+          sound(on?4:0);
+        }
+        b1.addEventListener('click',function(){coolState(false);});
+        b2.addEventListener('click',function(){coolState(true);});
+        coolState(false);
+      }else if(gi===2){
+        /* 分组三：点亮两项守护行动 */
+        var lab3=document.createElement('span');lab3.className='ch4-fx-label';
+        lab3.setAttribute('data-zh','点亮两项守护行动');lab3.setAttribute('data-en','Light up both actions');
+        var c1=document.createElement('button');c1.type='button';c1.className='ch4-fx-chip';
+        c1.setAttribute('data-zh','守护节气知识');c1.setAttribute('data-en','Safeguard lore');
+        var c2=document.createElement('button');c2.type='button';c2.className='ch4-fx-chip';
+        c2.setAttribute('data-zh','守护田间生灵');c2.setAttribute('data-en','Protect field life');
+        var val3=document.createElement('span');val3.className='ch4-fx-val';val3.setAttribute('data-fmt','guard');
+        bar.appendChild(lab3);bar.appendChild(c1);bar.appendChild(c2);bar.appendChild(val3);
+        function guardOut(){
+          var n=(c1.classList.contains('on')?1:0)+(c2.classList.contains('on')?1:0);
+          txt(val3,n===2?'四时有人守 · 2/2':'已点亮 '+n+' / 2 项',n===2?'Seasons protected · 2/2':n+' / 2 lit');
+          markCard(cards[0],c1.classList.contains('on'));
+          markCard(cards[1],c2.classList.contains('on'));
+        }
+        c1.addEventListener('click',function(){c1.classList.toggle('on');sound(1);guardOut();});
+        c2.addEventListener('click',function(){c2.classList.toggle('on');sound(3);guardOut();});
+        guardOut();
+      }else if(gi===3){
+        /* 分组四：节气档案 3D 翻牌 */
+        var lab4=document.createElement('span');lab4.className='ch4-fx-label';
+        lab4.setAttribute('data-zh','翻一翻 · 看见节气如何被记住');lab4.setAttribute('data-en','Flip · see how the seasons are remembered');
+        bar.appendChild(lab4);
+        var flipData=[
+          ['调查与建档','数字档案 · 文化基因库','Survey & archive','Digital archive & gene bank'],
+          ['传播与应用','2022 冬奥 · 二十四节气倒计时','Share & apply','Beijing 2022 · 24-term countdown']
+        ];
+        flipData.forEach(function(fd,ci){
+          var f=document.createElement('button');f.type='button';f.className='ch4-flip';
+          var inn=document.createElement('span');inn.className='ch4-flip-in';
+          var fr=document.createElement('span');fr.className='ch4-flip-f';fr.setAttribute('data-zh',fd[0]);fr.setAttribute('data-en',fd[2]);
+          var bk=document.createElement('span');bk.className='ch4-flip-b';bk.setAttribute('data-zh',fd[1]);bk.setAttribute('data-en',fd[3]);
+          inn.appendChild(fr);inn.appendChild(bk);f.appendChild(inn);
+          f.addEventListener('click',function(){
+            var on=f.classList.toggle('flipped');markCard(cards[ci],on);sound(on?3:1);
+          });
+          bar.appendChild(f);
+        });
+      }
+      if(bar.childNodes.length)g.appendChild(bar);
+    });
+    syncFxLang();
+    if(window.MutationObserver){
+      new MutationObserver(syncFxLang).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+    }
+  });
+})();
+</script>
