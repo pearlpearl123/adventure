@@ -10760,3 +10760,254 @@ html.i18n-en #g3WrongToast{font-family:"Times New Roman",Times,serif!important;l
   .ch3-car-slide .ch3-hou-scratch{max-width:100%!important}
 }
 </style>
+<style id="patch1226_asset_warm_css">
+/* 压缩后的长卷与叠层素材命中新版本号，避免旧缓存 */
+</style>
+<script id="patch1226_asset_warm_js">
+(function(){
+  function bump(){
+    var sc=document.querySelector('.ch1-seasons-screen > img');
+    if(sc&&sc.getAttribute('src').indexOf('20261226webp')<0){
+      sc.src='assets/四季长卷-底.png?v=20261226webp';
+      sc.setAttribute('data-i18n-skip','');
+    }
+    [].slice.call(document.querySelectorAll('#ch1SceneLife img')).forEach(function(im){
+      if(im.src.indexOf('20261226webp')<0)im.src=im.src.replace(/v=[^&]*/,'v=20261226webp');
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bump);else bump();
+})();
+</script>
+<style id="patch1226_match_sel">
+/* 配对题：点选瞬间即呈现该组专属色，配对成功后保持同色；错题红闪优先级最高 */
+#sceneGame #g3 .match-item.sel:not(.wrong)[data-id="cn"]{background:#fbe4e0!important;border-color:#c96b5c!important;color:#8f3026!important;box-shadow:inset 4px 0 0 #b94a3e,0 0 0 2px rgba(185,74,62,.42),0 6px 18px rgba(185,74,62,.2)!important;font-weight:600}
+#sceneGame #g3 .match-item.sel:not(.wrong)[data-id="jp"]{background:#e3eef9!important;border-color:#5c8ec2!important;color:#264f7d!important;box-shadow:inset 4px 0 0 #3a6ea5,0 0 0 2px rgba(58,110,165,.42),0 6px 18px rgba(58,110,165,.2)!important;font-weight:600}
+#sceneGame #g3 .match-item.sel:not(.wrong)[data-id="kr"]{background:#e2f3ea!important;border-color:#5da886!important;color:#255e45!important;box-shadow:inset 4px 0 0 #3f8b6b,0 0 0 2px rgba(63,139,107,.42),0 6px 18px rgba(63,139,107,.2)!important;font-weight:600}
+#sceneGame #g3 .match-item.sel:not(.wrong)[data-id="au"]{background:#fbf0d8!important;border-color:#c6963e!important;color:#7d5311!important;box-shadow:inset 4px 0 0 #a8741c,0 0 0 2px rgba(168,116,28,.42),0 6px 18px rgba(168,116,28,.2)!important;font-weight:600}
+#sceneGame #g3 .match-item.sel:not(.wrong)[data-id="pe"]{background:#efe8f8!important;border-color:#9a7cc0!important;color:#563880!important;box-shadow:inset 4px 0 0 #7c5aa3,0 0 0 2px rgba(124,90,163,.42),0 6px 18px rgba(124,90,163,.2)!important;font-weight:600}
+#sceneGame #g3 .match-item.sel.wrong,#sceneGame #g3 .match-item.wrong-partner{
+  background:#ffd8d2!important;border-color:#c92a2a!important;color:#8b1414!important;
+  box-shadow:0 0 0 3px rgba(201,42,42,.38),0 8px 22px rgba(201,42,42,.26)!important}
+</style>
+<style id="patch1226_ch3_3d_css">
+/* ===== 第三章四原因：与第二、四章一致的 3D 透视旋转木马 ===== */
+.ch3-carousel{perspective:1400px;transform-style:preserve-3d;overflow:visible}
+.ch3-car-viewport{overflow:hidden;perspective:none;transform-style:flat;padding:8px 0 10px}
+.ch3-car-track{position:relative!important;display:block!important;height:clamp(430px,72vh,610px);
+  transform:none!important;transition:none!important;transform-style:preserve-3d}
+.ch3-car-slide{position:absolute!important;left:50%!important;top:0!important;
+  width:min(940px,100%)!important;margin:0 0 0 calc(min(940px,100%) / -2)!important;
+  max-height:100%!important;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+  transform-style:preserve-3d;backface-visibility:hidden;
+  transition:transform .74s cubic-bezier(.22,.8,.3,1),opacity .56s ease,filter .56s ease}
+.ch3-car-slide::-webkit-scrollbar{display:none}
+.ch3-car-slide[data-pos="0"]{transform:translateZ(70px) rotateY(0deg) scale(1);opacity:1;filter:none;z-index:4;pointer-events:auto}
+.ch3-car-slide[data-pos="1"]{transform:translateX(98%) translateZ(-190px) rotateY(-34deg) scale(.84);opacity:.46;filter:brightness(.88);z-index:2;pointer-events:none}
+.ch3-car-slide[data-pos="2"]{transform:translateX(-98%) translateZ(-190px) rotateY(34deg) scale(.84);opacity:.46;filter:brightness(.88);z-index:2;pointer-events:none}
+.ch3-car-slide[data-pos="3"]{transform:translateZ(-380px) scale(.72);opacity:0;z-index:1;pointer-events:none}
+.ch3-car-slide .ch3-inner{width:100%;padding:0 6px;box-sizing:border-box}
+.ch3-car-nav{position:relative;z-index:6;margin-top:10px}
+.ch3-car-arrow:hover:not(:disabled){background:rgba(255,250,240,.98);transform:scale(1.08)}
+.ch3-car-arrow{transition:transform .2s,background .2s,box-shadow .2s}
+.ch3-car-arrow:active:not(:disabled){transform:scale(.94)}
+
+/* 图6 对齐图7：「生产与生活变迁」补上与其他原因一致的顶部呼吸位，卡片与地域面板同高同线 */
+.ch3-car-slide[data-idx="2"] .ch3-cards3{margin-top:76px!important}
+.ch3-car-slide .ch3-place-panel{min-height:clamp(245px,32vh,295px)!important;
+  height:clamp(245px,32vh,295px);box-sizing:border-box;overflow:hidden}
+.ch3-car-slide .ch3-hou-scratch .ch3-scratch{max-height:24vh!important}
+.ch3-car-slide .ch3-place-grid{height:100%}
+.ch3-car-slide .ch3-place-copy{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.ch3-car-slide .ch3-place-visual,.ch3-car-slide .ch3-place-visual.city{height:100%!important;max-height:none}
+.ch3-car-slide .ch3-place-title{min-height:1.45em}
+.ch3-car-slide .ch3-place-text{min-height:3.9em}
+.ch3-car-slide .ch3-cards3{align-items:stretch;min-height:clamp(245px,32vh,295px)}
+.ch3-car-slide .ch3-life{display:flex;flex-direction:column;min-height:clamp(245px,32vh,295px)!important;
+  box-sizing:border-box;padding:16px 18px!important}
+.ch3-car-slide .ch3-life.open{min-height:0!important}
+
+/* 图8：地域与热岛四个按钮及面板统一尺寸，切换不再忽大忽小 */
+.ch3-car-slide .ch3-places{gap:10px;margin-bottom:14px}
+.ch3-car-slide .ch3-place{display:inline-flex;align-items:center;justify-content:center;
+  min-width:clamp(108px,10.5vw,142px);padding:10px 14px;box-sizing:border-box;text-align:center}
+
+/* 图9：去掉照片左下角角标 */
+.ch3-photo-badge{display:none!important}
+
+/* 图10：生产与生活变迁三张卡做高斯模糊磨砂玻璃拟态 */
+.ch3-car-slide .ch3-life{
+  background:linear-gradient(145deg,rgba(255,252,248,.64),rgba(255,242,236,.46))!important;
+  border:1px solid rgba(255,255,255,.82)!important;
+  backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);
+  box-shadow:0 14px 38px rgba(128,48,38,.13),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.28)!important}
+.ch3-car-slide .ch3-life.open{
+  background:linear-gradient(145deg,rgba(255,252,248,.62),rgba(255,242,236,.44))!important}
+
+@media (max-width:640px){
+  .ch3-car-track{height:clamp(340px,60vh,600px)}
+  .ch3-car-slide{width:96%!important;margin-left:-48%!important}
+  .ch3-car-slide[data-pos="1"]{transform:translateX(98%) translateZ(-150px) rotateY(-26deg) scale(.82);opacity:.28}
+  .ch3-car-slide[data-pos="2"]{transform:translateX(-98%) translateZ(-150px) rotateY(26deg) scale(.82);opacity:.28}
+  .ch3-car-slide[data-idx="2"] .ch3-cards3{margin-top:0!important}
+  .ch3-car-slide .ch3-place-panel{height:auto!important;min-height:0!important}
+  .ch3-car-slide .ch3-cards3,.ch3-car-slide .ch3-life{min-height:0!important}
+  .ch3-car-slide .ch3-place-visual,.ch3-car-slide .ch3-place-visual.city{height:200px!important}
+  .ch3-car-slide .ch3-place{min-width:calc(50% - 6px);flex:0 0 calc(50% - 6px)}
+}
+</style>
+<script id="patch1226_ch3_3d_js">
+(function(){
+  var car=document.querySelector('.ch3-carousel');if(!car)return;
+  var dots=car.querySelector('.ch3-car-dots'),slides=[].slice.call(car.querySelectorAll('.ch3-car-slide'));
+  if(!dots||slides.length!==4)return;
+  slides.forEach(function(s,i){s.setAttribute('data-idx',i);});
+  function sync(){
+    var ds=[].slice.call(dots.querySelectorAll('.ch3-car-dot'));
+    var cur=0;for(var i=0;i<ds.length;i++){if(ds[i].classList.contains('on')){cur=i;break;}}
+    slides.forEach(function(s,i){
+      var pos=i===cur?0:(i===(cur+1)%4?1:(i===(cur+3)%4?2:3));
+      s.setAttribute('data-pos',pos);
+    });
+  }
+  if(window.MutationObserver)new MutationObserver(sync).observe(dots,{subtree:true,attributes:true,attributeFilter:['class']});
+  sync();
+  /* 图11：左右切换按键加入五声玉磬交互音效（方向不同音高递进） */
+  var step=0;
+  car.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('.ch3-car-arrow'):null;
+    if(!a||a.disabled)return;
+    var dir=+a.getAttribute('data-dir');
+    var s=(dir>0?step++:(4-(step++%5)+5)%5);
+    try{if(window.ch4Chime)window.ch4Chime(s%5);else if(window.ch2Chime)window.ch2Chime(s%5);}catch(err){}
+  },true);
+})();
+</script>
+<style id="patch1226_ch4_scroll_narr">
+/* ===== 第四章「节气的应用 / 回应四因」：全部常驻展开，随滚动叙事，无需点击 ===== */
+.ch4-merge-groups .ch4-narr{grid-template-columns:1fr!important;gap:16px}
+.ch4-narr .ch4-dz-card{cursor:default!important;overflow:visible!important;
+  display:grid!important;grid-template-columns:minmax(0,42%) minmax(0,58%);
+  grid-template-rows:auto auto 1fr;column-gap:26px;align-content:start;text-align:left;
+  padding:22px 26px!important;
+  border-color:rgba(240,212,148,.5)!important;
+  box-shadow:0 18px 46px rgba(3,10,22,.46),inset 0 1px 0 rgba(255,248,225,.2)!important}
+.ch4-narr .ch4-dz-card:hover{transform:none!important}
+.ch4-narr .ch4-dz-card .ch4-dz-teaser,.ch4-narr .ch4-dz-card .ch4-exp-close{display:none!important}
+.ch4-narr .ch4-dz-card .ch4-dz-d,.ch4-narr .ch4-dz-card .ch4-photos{
+  opacity:1!important;max-height:none!important;overflow:visible!important;
+  pointer-events:auto!important;visibility:visible!important;transform:none!important}
+.ch4-narr .ch4-dz-card .ch4-photos{grid-column:1;grid-row:1/4;margin:0!important;min-height:0!important;
+  align-items:center;justify-content:center;background:rgba(6,16,32,.28);
+  border:1px solid rgba(232,201,138,.22);border-radius:12px;padding:8px;box-sizing:border-box}
+.ch4-narr .ch4-dz-card .ch4-photo{width:min(100%,calc(250px * var(--pr,1.5)))!important;
+  max-width:100%!important;height:auto!important;aspect-ratio:var(--pr,1.5);max-height:none!important}
+.ch4-narr .ch4-dz-card .ch4-dz-ic{grid-column:2;grid-row:1;width:46px;height:46px;font-size:21px;margin:0 0 8px}
+.ch4-narr .ch4-dz-card .ch4-dz-t{grid-column:2;grid-row:2;text-align:left;font-size:clamp(18px,1.55vw,22px);margin:0 0 8px}
+.ch4-narr .ch4-dz-card .ch4-dz-d{grid-column:2;grid-row:3;text-align:left;margin:0!important;
+  font-size:clamp(13px,1.1vw,15px);line-height:1.9;max-width:none!important}
+.ch4-narr .ch4-dz-card .ch4-lead{font-size:clamp(12.5px,1vw,14px)!important;line-height:1.8!important;
+  color:#f0d494!important;margin-bottom:7px}
+@media(max-width:640px){
+  .ch4-narr .ch4-dz-card{grid-template-columns:1fr!important;grid-template-rows:auto auto auto auto;
+    row-gap:6px;padding:18px 16px!important}
+  .ch4-narr .ch4-dz-card .ch4-photos{grid-column:1;grid-row:1;max-height:34vh!important;padding:6px}
+  .ch4-narr .ch4-dz-card .ch4-photo{width:min(100%,calc(210px * var(--pr,1.5)))!important;max-height:32vh!important}
+  .ch4-narr .ch4-dz-card .ch4-dz-ic{grid-column:1;grid-row:2;margin:4px 0 0}
+  .ch4-narr .ch4-dz-card .ch4-dz-t{grid-column:1;grid-row:3;text-align:center}
+  .ch4-narr .ch4-dz-card .ch4-dz-d{grid-column:1;grid-row:4}
+}
+</style>
+<script id="patch1226_ch4_scroll_narr_js">
+(function(){
+  function lockOpen(){
+    [].slice.call(document.querySelectorAll('.ch4-narr .ch4-dz-card')).forEach(function(c){
+      if(!c.classList.contains('ch4-card-exp'))c.classList.add('ch4-card-exp');
+      if(c.style.position){c.style.position='';c.style.left='';c.style.top='';c.style.width='';c.style.height='';c.style.transition='';}
+      ['ch4-measuring','ch4-sib-out','ch4-portrait-exp'].forEach(function(k){if(c.classList.contains(k))c.classList.remove(k);});
+      var n=c.closest('.ch4-narr');if(n&&n.classList.contains('ch4-narr-exp'))n.classList.remove('ch4-narr-exp');
+    });
+  }
+  /* 点击卡片不再触发展开/收起动画；但配图灯箱照常可点 */
+  document.addEventListener('click',function(e){
+    var c=e.target&&e.target.closest?e.target.closest('.ch4-narr .ch4-dz-card'):null;
+    if(!c)return;
+    if(e.target.closest('.ch4-photo,.ch4-photos,.ch4-exp-close'))return;
+    e.stopPropagation();
+  },true);
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Enter'&&e.key!==' ')return;
+    var c=e.target&&e.target.closest?e.target.closest('.ch4-narr .ch4-dz-card'):null;
+    if(c)e.stopPropagation();
+  },true);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lockOpen);else lockOpen();
+  if(window.MutationObserver){
+    var narrWrap=document.querySelector('.ch4-merge-groups');
+    if(narrWrap)new MutationObserver(function(){lockOpen();}).observe(narrWrap,{subtree:true,childList:true});
+  }
+})();
+</script>
+<style id="patch1226_finale_layout_css">
+/* ===== 全章尾声：信笺标题区 + 大气鎏金人格引导区 + 舒适间距 ===== */
+.ch4-screen[data-screen="6"] .ch4-inner{padding-top:2vh}
+.ch4-screen[data-screen="6"] .ch4-inner::before{
+  content:"";position:absolute;z-index:-1;left:50%;top:-18px;transform:translateX(-50%);
+  width:min(900px,100%);height:clamp(240px,34vh,320px);border-radius:18px;
+  background:
+    linear-gradient(135deg,rgba(11,24,44,.78),rgba(16,34,58,.68)),
+    url("assets/信纸-残简-鎏金.png") center/cover no-repeat;
+  border:1px solid rgba(244,218,162,.48);
+  box-shadow:0 18px 52px rgba(3,10,22,.48),inset 0 0 0 6px rgba(244,218,162,.08),inset 0 1px 0 rgba(255,248,225,.25)}
+.ch4-screen[data-screen="6"] .ch4-eyebrow{margin-bottom:.7em}
+.ch4-screen[data-screen="6"] .ch4-h2{margin-bottom:.55em;font-size:clamp(23px,2.3vw,33px)}
+.ch4-screen[data-screen="6"] .ch4-finale-p{max-width:780px;line-height:1.85;margin-bottom:.5em}
+.ch4-screen[data-screen="6"] .ch4-light-btn{margin-top:24px}
+.ch4-screen[data-screen="6"] .ch4-term-grid{margin-top:26px}
+.ch4-screen[data-screen="6"] .ch4-persona-card{
+  margin:30px auto 10px;padding:24px 34px 22px;width:min(860px,100%);
+  background:
+    linear-gradient(135deg,rgba(10,22,42,.90),rgba(20,40,68,.84)),
+    url("assets/第四章-封面-金云花框.webp") center/100% 100% no-repeat;
+  border:1px solid rgba(244,218,162,.62);border-radius:20px;
+  box-shadow:0 22px 60px rgba(3,10,22,.62),inset 0 1px 0 rgba(255,248,225,.30),inset 0 0 0 5px rgba(244,218,162,.07)}
+.ch4-screen[data-screen="6"] .ch4-persona-title{margin-bottom:10px}
+.ch4-screen[data-screen="6"] .ch4-persona-desc{margin-bottom:14px}
+@media(max-width:640px){
+  .ch4-screen[data-screen="6"] .ch4-inner::before{height:clamp(230px,36vh,300px);top:-10px}
+  .ch4-screen[data-screen="6"] .ch4-persona-card{padding:20px 16px 18px}
+}
+
+/* ===== 人格结果卡：文字在左，图片+注释成组占约一半并整体右移 ===== */
+.ch4-result-panel{width:min(760px,100%)!important}
+.ch4-result-panel .ch4-po-head{display:flex;flex-direction:row-reverse;align-items:center;gap:26px;margin-top:12px}
+.ch4-result-panel .ch4-po-visual{flex:0 0 48%;width:48%;max-width:48%;text-align:center;box-sizing:border-box}
+.ch4-result-panel .ch4-po-pic{display:block;width:100%;height:auto;max-height:38vh;object-fit:contain;
+  border-radius:12px;border:1px solid rgba(244,218,162,.5);box-shadow:0 10px 26px rgba(3,10,22,.4);
+  background:rgba(6,16,32,.25)}
+.ch4-result-panel .ch4-po-book{text-align:center;margin:10px 0 0;font-size:12px;letter-spacing:.08em;line-height:1.5}
+.ch4-result-panel .ch4-po-main{flex:1;min-width:0;text-align:left}
+.ch4-result-panel .ch4-po-name{font-size:clamp(24px,2.4vw,34px)}
+@media(max-width:640px){
+  .ch4-result-panel .ch4-po-head{flex-direction:column;gap:14px}
+  .ch4-result-panel .ch4-po-visual{flex:0 0 auto;width:min(100%,280px);max-width:100%}
+  .ch4-result-panel .ch4-po-main{text-align:center}
+}
+</style>
+<script id="patch1226_persona_result_js">
+(function(){
+  function arrange(){
+    var rp=document.getElementById('ch4ResultPanel');if(!rp)return;
+    var head=rp.querySelector('.ch4-po-head');if(!head||head.getAttribute('data-arranged'))return;
+    var pic=head.querySelector('.ch4-po-pic'),book=rp.querySelector('.ch4-po-book'),main=head.querySelector('.ch4-po-main');
+    if(!pic||!book||!main)return;
+    var vis=document.createElement('div');vis.className='ch4-po-visual';
+    head.insertBefore(vis,pic);vis.appendChild(pic);vis.appendChild(book);
+    head.setAttribute('data-arranged','1');
+  }
+  function ready(fn){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fn);else fn();}
+  ready(function(){
+    var rp=document.getElementById('ch4ResultPanel');if(!rp||!window.MutationObserver)return;
+    new MutationObserver(arrange).observe(rp,{childList:true,subtree:true});
+    arrange();
+  });
+})();
+</script>
