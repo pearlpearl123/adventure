@@ -11485,3 +11485,225 @@ body:not(.i18n-lang-folded) .i18n-toggle{
   });
 })();
 </script>
+
+<style id="patch1227_ch3_full_glass">
+/* 第三章：解除轮播卡片裁切，全部内容完整显示；卡片改为圆角玻璃拟态 */
+.ch3-car-viewport{overflow:visible!important}
+.ch3-car-slide{max-height:none!important;height:auto!important;
+  overflow:visible!important;overflow-y:visible!important}
+/* 圆角玻璃拟态：通透、圆润、不裁内容 */
+.ch3-glass,.ch3-car-slide .ch3-glass,.ch3-car-slide .ch3-inner > .ch3-glass{
+  border-radius:26px!important;
+  overflow:visible!important;
+  height:auto!important;max-height:none!important;
+  background:linear-gradient(145deg,rgba(255,253,250,.84),rgba(255,243,237,.64))!important;
+  border:1px solid rgba(255,255,255,.92)!important;
+  box-shadow:0 22px 52px rgba(128,48,38,.18),inset 0 1px 0 rgba(255,255,255,.96)!important;
+  backdrop-filter:blur(14px) saturate(1.12)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.12)!important}
+.ch3-car-slide .ch3-warm,.ch3-car-slide .ch3-place-panel,.ch3-car-slide .ch3-decl{
+  max-width:100%!important;box-sizing:border-box!important}
+/* 卡片内被固定高度压住的模块：改为内容自适应 */
+.ch3-car-slide .ch3-scale{height:auto!important;min-height:112px!important}
+.ch3-car-slide .ch3-hou-panel{max-height:none!important;overflow:visible!important}
+.ch3-car-slide .ch3-hou-scratch{max-height:none!important;overflow:visible!important}
+@media (max-width:640px){
+  .ch3-glass,.ch3-car-slide .ch3-glass{border-radius:20px!important}
+}
+</style>
+<style id="patch1227_ch1_cover_en">
+/* 第一章封面英文态：标题缩小上移并允许换行，不再横压器物 */
+html.i18n-en .ch1-head{top:11vh!important;left:8vw!important;max-width:16vw!important}
+html.i18n-en .ch1-title{
+  font-size:clamp(19px,2.1vw,32px)!important;
+  letter-spacing:.06em!important;
+  line-height:1.32!important;
+  max-width:15vw!important;
+  white-space:normal!important;
+  overflow-wrap:break-word!important;
+  text-wrap:balance}
+/* 题签英文：收进题签框可见区（图片透明边 上18% 下20.4% 左14.2% 右14.2%），超长自动折列 */
+html.i18n-en .ch1-text{
+  max-height:72%!important;
+  font-size:clamp(9px,.9vw,14px)!important;
+  letter-spacing:.03em!important;
+  line-height:1.12!important;
+  white-space:normal!important;
+  writing-mode:vertical-rl!important;
+  text-orientation:mixed!important;
+  overflow:visible!important}
+html.i18n-en .ch1-item:hover .ch1-text{color:#8a5a1e!important}
+</style>
+<script id="patch1227_ch1_cover_en_js">
+/* 第一章封面题签：英文改用短译文，保证竖排收进题签框 */
+(function(){
+  var SHORT=['Sky \u00b7 Dawn','Order \u00b7 Form','Heaven \u00b7 Method','Lineage \u00b7 Legacy'];
+  function apply(){
+    var en=document.documentElement.classList.contains('i18n-en');
+    var items=document.querySelectorAll('#ch1ScreenFirst .ch1-item');
+    for(var i=0;i<items.length;i++){
+      var sp=items[i].querySelector('.ch1-text');
+      if(!sp)continue;
+      if(!sp.getAttribute('data-zh-orig'))sp.setAttribute('data-zh-orig',sp.textContent);
+      var target=en?(SHORT[i]||sp.getAttribute('data-zh-orig')):sp.getAttribute('data-zh-orig');
+      if(sp.textContent!==target)sp.textContent=target;
+    }
+  }
+  apply();
+  if(window.MutationObserver){
+    new MutationObserver(apply).observe(document.documentElement,
+      {attributes:true,attributeFilter:['class']});
+  }
+  document.addEventListener('DOMContentLoaded',apply);
+  window.addEventListener('load',apply);
+})();
+</script>
+
+<style id="patch1227b_ch3_track_auto">
+/* 第三章轮播：解除 3D 轨道的固定高度与卡片内滚动，全部内容完整显示 */
+.ch3-car-track{height:auto!important;min-height:0!important;
+  transition:height .5s cubic-bezier(.22,.8,.3,1)}
+.ch3-car-viewport{overflow:visible!important}
+.ch3-car-slide{max-height:none!important;height:auto!important;
+  overflow:visible!important;overflow-y:visible!important;overflow-x:visible!important}
+/* 面板与刮刮卡：改为内容自适应，不再被固定高度压住 */
+.ch3-car-slide .ch3-place-panel{height:auto!important;min-height:clamp(245px,32vh,295px)!important;
+  overflow:visible!important;box-sizing:border-box}
+.ch3-car-slide .ch3-place-grid{height:auto!important}
+.ch3-car-slide .ch3-place-visual,.ch3-car-slide .ch3-place-visual.city{
+  height:clamp(180px,24vh,260px)!important;max-height:none!important}
+.ch3-car-slide .ch3-hou-scratch,.ch3-car-slide .ch3-hou-scratch .ch3-scratch{
+  max-height:none!important;height:auto!important;min-height:clamp(170px,22vh,240px)!important}
+.ch3-car-slide .ch3-hou-panel{max-height:none!important;overflow:visible!important;height:auto!important}
+/* 生活变迁卡片：保留折叠交互，展开时不再被 260px 截断 */
+.ch3-car-slide .ch3-life{height:auto!important;overflow:visible!important}
+.ch3-car-slide .ch3-life.open .ch3-life-body,
+.ch3-car-slide .ch3-life.open .ch3-life-photo{max-height:none!important;overflow:visible!important}
+/* 顶部留出固定按钮条的位置，小标题不再被遮挡 */
+.ch3-screen[data-screen="2"]{padding:11vh 5vw 4vh!important}
+.ch3-car-nav{margin-top:14px!important}
+</style>
+<script id="patch1227b_ch3_track_js">
+/* 第三章轮播：轨道高度跟随当前卡片实际内容高度，保证内容完整且不被裁切 */
+(function(){
+  var track=document.querySelector('.ch3-car-track');
+  if(!track||track.getAttribute('data-auto-h')==='1')return;
+  track.setAttribute('data-auto-h','1');
+  function active(){
+    return track.querySelector('.ch3-car-slide[data-pos="0"]')||track.querySelector('.ch3-car-slide');
+  }
+  function sync(){
+    var a=active();
+    if(!a)return;
+    var h=Math.ceil(a.scrollHeight);
+    if(h<200)return;
+    track.style.setProperty('height',h+'px','important');
+  }
+  var slides=[].slice.call(track.querySelectorAll('.ch3-car-slide'));
+  if(window.MutationObserver&&slides.length){
+    var mo=new MutationObserver(function(){sync();setTimeout(sync,420);});
+    slides.forEach(function(s){mo.observe(s,{attributes:true,attributeFilter:['data-pos']});});
+  }
+  window.addEventListener('resize',function(){setTimeout(sync,80);});
+  [200,700,1500,2600].forEach(function(t){setTimeout(sync,t);});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sync);
+  /* 卡片内部展开/折叠、按钮切换会改变高度 */
+  track.addEventListener('click',function(){setTimeout(sync,120);setTimeout(sync,520);});
+})();
+</script>
+<style id="patch1227b_ch1_cover_all">
+/* 第一章封面：标题上移并略收字号，任何语言都不再横压器物 */
+.ch1-head{top:23vh!important;left:7vw!important}
+.ch1-title{font-size:clamp(28px,3.1vw,44px)!important;letter-spacing:.26em!important}
+/* 题签文字加深，在金色题签框上更清晰 */
+.ch1-text{color:#3d2a18!important;text-shadow:0 0 6px rgba(255,248,230,.92),0 1px 0 rgba(255,248,230,.7)}
+/* 英文态：标题更靠上、字号更小并允许换行；题签字号放大到题签框可容纳的上限 */
+html.i18n-en .ch1-head{top:11vh!important;left:8vw!important;max-width:16vw!important}
+html.i18n-en .ch1-title{
+  font-size:clamp(19px,2.1vw,32px)!important;
+  letter-spacing:.06em!important;
+  line-height:1.32!important;
+  max-width:15vw!important;
+  white-space:normal!important;
+  overflow-wrap:break-word!important;
+  text-wrap:balance}
+html.i18n-en .ch1-text{
+  max-height:72%!important;
+  font-size:clamp(11px,1.12vw,18px)!important;
+  letter-spacing:.02em!important;
+  line-height:1.12!important;
+  white-space:normal!important;
+  writing-mode:vertical-rl!important;
+  text-orientation:mixed!important;
+  overflow:visible!important}
+</style>
+
+<style id="patch1227c_ch3_slide_glass">
+/* 第三章轮播：整张幻灯片改为圆角玻璃拟态容器，取代原先的硬边白底 */
+.ch3-car-slide .ch3-inner,.ch3-car-slide .ch3-inner.sect-shown{
+  background:linear-gradient(145deg,rgba(255,253,250,.80),rgba(255,243,237,.60))!important;
+  border:1px solid rgba(255,255,255,.9)!important;
+  border-radius:30px!important;
+  box-shadow:0 24px 56px rgba(128,48,38,.18),inset 0 1px 0 rgba(255,255,255,.96)!important;
+  backdrop-filter:blur(16px) saturate(1.14)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.14)!important;
+  padding:26px 30px 28px!important;
+  box-sizing:border-box!important;
+  overflow:visible!important;
+  height:auto!important;max-height:none!important}
+/* 外层已是玻璃容器，内部卡片改为更轻的描边玻璃，避免层层发白 */
+.ch3-car-slide .ch3-glass{
+  background:linear-gradient(145deg,rgba(255,255,255,.66),rgba(255,248,243,.44))!important;
+  border:1px solid rgba(255,255,255,.86)!important;
+  border-radius:22px!important;
+  box-shadow:0 10px 28px rgba(128,48,38,.10),inset 0 1px 0 rgba(255,255,255,.92)!important;
+  backdrop-filter:blur(8px)!important;
+  -webkit-backdrop-filter:blur(8px)!important}
+/* 小标题与大标题在外层玻璃上保持清晰 */
+.ch3-car-slide .ch3-eyebrow,.ch3-car-slide .ch3-h2{
+  text-shadow:0 1px 0 rgba(255,255,255,.96),0 0 14px rgba(255,250,244,.9)!important}
+@media (max-width:640px){
+  .ch3-car-slide .ch3-inner,.ch3-car-slide .ch3-inner.sect-shown{
+    border-radius:22px!important;padding:18px 16px 20px!important}
+}
+</style>
+<script id="patch1227c_ch3_track_js">
+/* 第三章轮播：轮播创建后接管轨道高度，跟随当前卡片实际内容高度 */
+(function(){
+  function boot(){
+    var track=document.querySelector('.ch3-car-track');
+    if(!track||track.getAttribute('data-auto-h')==='1')return false;
+    track.setAttribute('data-auto-h','1');
+    function active(){
+      return track.querySelector('.ch3-car-slide[data-pos="0"]')||track.querySelector('.ch3-car-slide');
+    }
+    function sync(){
+      var a=active();
+      if(!a)return;
+      var h=Math.ceil(a.scrollHeight);
+      if(h<200)return;
+      track.style.setProperty('height',h+'px','important');
+    }
+    var slides=[].slice.call(track.querySelectorAll('.ch3-car-slide'));
+    if(window.MutationObserver&&slides.length){
+      var mo=new MutationObserver(function(){sync();setTimeout(sync,420);setTimeout(sync,900);});
+      slides.forEach(function(s){mo.observe(s,{attributes:true,attributeFilter:['data-pos']});});
+    }
+    window.addEventListener('resize',function(){setTimeout(sync,80);});
+    track.addEventListener('click',function(){setTimeout(sync,120);setTimeout(sync,520);});
+    [0,300,900,1800,3000,5000].forEach(function(t){setTimeout(sync,t);});
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sync);
+    sync();
+    return true;
+  }
+  if(!boot()){
+    var tries=0;
+    var iv=setInterval(function(){tries++;if(boot()||tries>60)clearInterval(iv);},250);
+  }
+})();
+</script>
+<style id="patch1227c_ch1_title_legible">
+/* 第一章封面标题：落在金色墨带上时保持清晰可读 */
+.ch1-title{color:#3a2618!important;
+  text-shadow:0 0 12px rgba(255,250,238,.96),0 0 4px rgba(255,250,238,.92),0 1px 0 rgba(255,255,255,.92)!important}
+</style>
