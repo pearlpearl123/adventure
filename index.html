@@ -11695,10 +11695,17 @@ if(B.MutationObserver){
   new MutationObserver(freezeAll).observe(D.body,{childList:true,subtree:true});
 }
 
-/* 二、绝不改动片头 <source> 地址，也不再调用 video.load()：
-   HTML 原生预加载本身能在数秒内流式拿到首帧；换版本号 + _origVLoad() 会中止已就绪的片头并重置解码器，
-   在 GitHub Pages/Fastly 上触发「206 有响应头却无数据体」的挂起请求，反而把视频卡死。 */
+/* 二、停用片头原生 Range 预加载，改由 fetch → Blob 通道送入播放器：
+   实测本机链路下 <video> 的 206 请求有响应头却长期 0 字节数据，而 fetch 能完整取回文件。 */
+var _origVLoad=V.load.bind(V);
 V.load=function(){};
+var VURL='assets/头头_有声.webm?v=20261214';
+var _srcs=V.querySelectorAll('source[src]');
+for(var _i=0;_i<_srcs.length;_i++){
+  _srcs[_i].setAttribute('data-fb-src',_srcs[_i].getAttribute('src'));
+  _srcs[_i].removeAttribute('src');
+}
+V.preload='none';
 
 /* 三、替换圆环与按钮节点，彻底断开旧加载器的假定时器与 12 秒超时放行 */
 var ring=D.createElement('div');ring.className='load-ring';ring.id='loadRing';
@@ -11919,6 +11926,39 @@ setTimeout(function(){
     }).observe(D.body,{childList:true,subtree:true});
   }
   setTimeout(schedule,400);
+})();
+
+/* 十、片头 Blob 通道：fetch 流式取回后交给 video，彻底绕开媒体管道 206 挂起 */
+(function(){
+  var fetched=0,fstage=0;
+  function fprog(frac){
+    var want=Math.min(2,Math.floor(frac*2.6));
+    while(fstage<want){fstage++;vStage(fstage);}
+  }
+  fetch(VURL,{cache:'default'}).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var cl=parseInt(r.headers.get('Content-Length')||'921361',10)||921361;
+    if(!r.body||!r.body.getReader)return r.blob();
+    var reader=r.body.getReader(),chunks=[];
+    function step(){
+      return reader.read().then(function(d){
+        if(d.done)return new Blob(chunks,{type:'video/webm'});
+        chunks.push(d.value);fetched+=d.value.length;fprog(fetched/cl);
+        return step();
+      });
+    }
+    return step();
+  }).then(function(blob){
+    V.src=URL.createObjectURL(blob);
+    V.preload='auto';
+    try{_origVLoad();}catch(e){}
+  }).catch(function(){
+    /* 兜底：恢复原生 <source> 播放 */
+    var ss=V.querySelectorAll('source[data-fb-src]');
+    for(var i=0;i<ss.length;i++){ss[i].setAttribute('src',ss[i].getAttribute('data-fb-src'));}
+    V.preload='metadata';
+    try{_origVLoad();}catch(e){}
+  });
 })();
 })();
 </script>
