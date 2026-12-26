@@ -11706,6 +11706,7 @@ for(var _i=0;_i<_srcs.length;_i++){
   _srcs[_i].removeAttribute('src');
 }
 V.preload='none';
+try{_origVLoad();}catch(e){}   /* 中止 HTML 解析时已发起的挂起 Range 请求 */
 
 /* 三、替换圆环与按钮节点，彻底断开旧加载器的假定时器与 12 秒超时放行 */
 var ring=D.createElement('div');ring.className='load-ring';ring.id='loadRing';
