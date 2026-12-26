@@ -11730,10 +11730,7 @@ if(B.MutationObserver){
 
 /* 四、真实进度：首屏 4 张关键图 + 片头视频真实可播（4 个加载阶段） */
 var CRIT=[
-  'assets/片头封面.jpg?v=20261213',
-  'assets/目录-背景-春.webp',
-  'assets/目录-四季圆盘-新.webp',
-  'assets/目录-春人物.webp'
+  'assets/片头封面.jpg?v=20261213'
 ];
 var TOTAL=CRIT.length+3;
 var done=0,shown=0,allReady=false,videoOk=false,videoFailed=false,vst=0;
@@ -11787,6 +11784,7 @@ function restoreCrit(){
 
 /* 六、闭环后仅预热装饰图片；装饰视频只按当前场景逐个恢复，绝不并发抢带宽 */
 var PRE=[
+  'assets/目录-背景-春.webp','assets/目录-四季圆盘-新.webp','assets/目录-春人物.webp',
   'assets/目录-章节旗-新.webp','assets/目录-方向键-金环.webp','assets/目录-按键框-透明.webp',
   'assets/目录-景物-春柳.webp',
   'assets/目录-背景-夏.webp','assets/目录-背景-秋.webp','assets/目录-背景-冬.webp',
