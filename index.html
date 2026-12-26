@@ -10767,12 +10767,12 @@ html.i18n-en #g3WrongToast{font-family:"Times New Roman",Times,serif!important;l
 (function(){
   function bump(){
     var sc=document.querySelector('.ch1-seasons-screen > img');
-    if(sc&&sc.getAttribute('src').indexOf('20261226webp')<0){
-      sc.src='assets/四季长卷-底.png?v=20261226webp';
+    if(sc&&sc.getAttribute('src').indexOf('20261226png')<0){
+      sc.src='assets/四季长卷-底.png?v=20261226png';
       sc.setAttribute('data-i18n-skip','');
     }
     [].slice.call(document.querySelectorAll('#ch1SceneLife img')).forEach(function(im){
-      if(im.src.indexOf('20261226webp')<0)im.src=im.src.replace(/v=[^&]*/,'v=20261226webp');
+      if(im.src.indexOf('20261226png')<0)im.src=im.src.replace(/v=[^&]*/,'v=20261226png');
     });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bump);else bump();
@@ -11008,6 +11008,128 @@ html.i18n-en #g3WrongToast{font-family:"Times New Roman",Times,serif!important;l
     var rp=document.getElementById('ch4ResultPanel');if(!rp||!window.MutationObserver)return;
     new MutationObserver(arrange).observe(rp,{childList:true,subtree:true});
     arrange();
+  });
+})();
+</script>
+<style id="patch1226e_polish_css">
+/* ===== 1. 语言下拉三角：去掉模糊与来回抖动，纯淡入淡出 ===== */
+#i18nPull{transition:none!important;box-shadow:0 2px 8px rgba(0,0,0,.12)!important;
+  background:rgba(255,252,244,.96)!important}
+#i18nPull::after{border-top-color:#8a5a20!important}
+body.i18n-lang-folded .i18n-toggle{
+  visibility:visible!important;opacity:0!important;
+  transform:translate(-50%,calc(-100% - 18px))!important;
+  transition:opacity .16s ease,transform .16s ease!important}
+.i18n-toggle{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  transition:opacity .16s ease,transform .16s ease!important;
+  box-shadow:0 6px 22px rgba(40,30,20,.16)!important}
+
+/* ===== 2. 配对题：素雅宣纸卡片，去掉重模糊、发光阴影与剧烈抖动 ===== */
+#sceneGame #g3{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  background:rgba(250,246,238,.97)!important;border:1px solid rgba(196,176,146,.55)!important;
+  box-shadow:0 14px 42px rgba(20,16,12,.16)!important}
+@keyframes g3WrongShake{0%,100%{transform:none}50%{transform:translateX(-3px)}}
+#sceneGame #g3 .match-item{
+  background:#fcfaf5!important;border:1px solid #ddd2bf!important;color:#3a3128!important;
+  box-shadow:none!important;border-radius:9px!important;
+  transition:background .14s ease,border-color .14s ease,color .14s ease!important;
+  animation:none!important}
+/* 五组专属色：点选即显、配对同色，低饱和雅致 + 左侧细色条 */
+#sceneGame #g3 .match-item.sel:not(.wrong)[data-id="cn"],
+#sceneGame #g3 .match-item.paired:not(.wrong)[data-id="cn"]{
+  background:#faeee9!important;border-color:#c98a7d!important;color:#7b3d2f!important;
+  box-shadow:inset 3px 0 0 #b96c5b!important;font-weight:600!important}
+#sceneGame #g3 .match-item.sel:not(.wrong)[data-id="jp"],
+#sceneGame #g3 .match-item.paired:not(.wrong)[data-id="jp"]{
+  background:#eaf1f8!important;border-color:#6b93bb!important;color:#2e5278!important;
+  box-shadow:inset 3px 0 0 #5880aa!important;font-weight:600!important}
+#sceneGame #g3 .match-item.sel:not(.wrong)[data-id="kr"],
+#sceneGame #g3 .match-item.paired:not(.wrong)[data-id="kr"]{
+  background:#e8f3ec!important;border-color:#6aa385!important;color:#2d5c45!important;
+  box-shadow:inset 3px 0 0 #4f8e6f!important;font-weight:600!important}
+#sceneGame #g3 .match-item.sel:not(.wrong)[data-id="au"],
+#sceneGame #g3 .match-item.paired:not(.wrong)[data-id="au"]{
+  background:#faf2e0!important;border-color:#c69a4c!important;color:#765414!important;
+  box-shadow:inset 3px 0 0 #b28235!important;font-weight:600!important}
+#sceneGame #g3 .match-item.sel:not(.wrong)[data-id="pe"],
+#sceneGame #g3 .match-item.paired:not(.wrong)[data-id="pe"]{
+  background:#f1ecf7!important;border-color:#9578b8!important;color:#553b78!important;
+  box-shadow:inset 3px 0 0 #7d5fa2!important;font-weight:600!important}
+/* 错题：清晰但克制的红框，不遮挡题目 */
+#sceneGame #g3 .match-item.wrong,#sceneGame #g3 .match-item.wrong-partner{
+  background:#fdecea!important;border-color:#cc5c54!important;color:#8b2f28!important;
+  box-shadow:inset 3px 0 0 #c74c44!important;animation:none!important}
+#sceneGame #g3 .match-fb.g3-fb-wrong{
+  background:#fceae6!important;border:1px solid #d68b82!important;color:#8b3a32!important;
+  font-size:13px!important;font-weight:500!important;padding:6px 16px!important;
+  box-shadow:none!important;animation:none!important}
+#g3WrongToast{
+  top:auto!important;bottom:34px;transform:translate(-50%,8px)!important;
+  padding:8px 18px!important;border-radius:999px!important;
+  background:rgba(138,56,46,.92)!important;color:#fff8f4!important;
+  font-size:13px!important;font-weight:500!important;letter-spacing:.03em!important;
+  box-shadow:0 6px 18px rgba(80,30,24,.18)!important;animation:none!important}
+#g3WrongToast.on{transform:translate(-50%,0)!important;animation:none!important}
+/* 只保留题内一处错误提示，避免两条横幅重复 */
+#g3WrongToast{display:none!important}
+
+/* ===== 3. 第三章磨砂卡：降模糊半径，保留玻璃质感但不再拖慢滚动 ===== */
+.ch3-car-slide .ch3-life{
+  backdrop-filter:blur(8px) saturate(125%)!important;-webkit-backdrop-filter:blur(8px) saturate(125%)!important;
+  background:linear-gradient(145deg,rgba(255,252,248,.74),rgba(255,244,238,.60))!important;
+  transition:none!important}
+.ch3-car-slide .ch3-life.open{
+  background:linear-gradient(145deg,rgba(255,252,248,.84),rgba(255,244,238,.72))!important}
+
+/* ===== 4. 目录封面圆盘箭头：提高层级、即时反馈 ===== */
+.menu-nav{z-index:20!important}
+.menu-navbtn{will-change:transform;touch-action:manipulation}
+.menu-navbtn:disabled{opacity:.28!important}
+</style>
+<script id="patch1226e_polish_js">
+(function(){
+  function ready(fn){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fn);else fn();}
+  ready(function(){
+    /* 1. 语言下拉三角：替换节点去掉旧 mouseenter 自动展开，改为点击切换 */
+    var pull=document.getElementById('i18nPull');
+    if(pull&&!pull.getAttribute('data-fast')){
+      var np=pull.cloneNode(true);
+      np.setAttribute('data-fast','1');
+      pull.parentNode.replaceChild(np,pull);
+      np.addEventListener('click',function(e){
+        e.stopPropagation();
+        document.body.classList.toggle('i18n-lang-folded');
+      });
+    }
+
+    /* 2. 第二章抽屉配图：加版本号绕过旧缓存（含韩国首尔夜景） */
+    [].slice.call(document.querySelectorAll('.drawer-face img,.drawer-img img')).forEach(function(im){
+      if(!im.src||im.src.indexOf('v=20261226k')>=0)return;
+      var clean=im.src.split('?')[0];
+      im.setAttribute('data-i18n-skip','');
+      im.src=clean+'?v=20261226k';
+    });
+
+    /* 3. 目录章节封面左右圆盘：接管点击，400ms 内即时响应，不再被旧 1300ms 锁吞掉 */
+    var p=document.getElementById('menuPrev'),n=document.getElementById('menuNext');
+    if(p&&n&&!p.getAttribute('data-fastnav')&&window.jumpToChapterCover){
+      var np2=p.cloneNode(true),nn2=n.cloneNode(true);
+      np2.setAttribute('data-fastnav','1');nn2.setAttribute('data-fastnav','1');
+      p.parentNode.replaceChild(np2,p);n.parentNode.replaceChild(nn2,n);
+      var last=0;
+      function curIdx(){var bg=document.querySelector('.menu-bg.on');return bg?(+bg.getAttribute('data-bg')||0):0;}
+      function syncBtns(){var i=curIdx();np2.disabled=(i<=0);nn2.disabled=(i>=3);}
+      function go(d){
+        var now=Date.now();if(now-last<260)return;
+        var t=curIdx()+d;if(t<0||t>=4)return;
+        last=now;
+        window.jumpToChapterCover(t);
+        syncBtns();
+      }
+      np2.addEventListener('click',function(e){e.stopPropagation();go(-1);});
+      nn2.addEventListener('click',function(e){e.stopPropagation();go(1);});
+      syncBtns();
+    }
   });
 })();
 </script>
