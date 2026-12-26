@@ -11647,5 +11647,18 @@ setInterval(function(){
     try{v.load();var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
   }
 },500);
+/* 动态赋值的 .png 即时升级到清晰 WebP（锁定区内联小 PNG 仅作首屏兜底） */
+if(D.body&&'MutationObserver' in window){
+  new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      var m=muts[i];
+      if(m.type!=='attributes'||m.attributeName!=='src')continue;
+      var el=m.target,u=el.getAttribute&&el.getAttribute('src');
+      if(u&&u.indexOf('assets/')>=0&&/\.png(?=$|[?#])/.test(u)){
+        el.setAttribute('src',u.replace(/\.png(?=$|[?#])/,'.webp'));
+      }
+    }
+  }).observe(D.body,{subtree:true,attributes:true,attributeFilter:['src']});
+}
 })();
 </script>
