@@ -11662,3 +11662,164 @@ if(D.body&&'MutationObserver' in window){
 }
 })();
 </script>
+<style id="patch1226l_css">
+/* 片头未就绪前，所有装饰视频一律隐藏且禁止预加载，避免抢走片头带宽 */
+video[data-vlz="1"]{display:none!important}
+</style>
+<script id="patch1226l_js">
+(function(){
+'use strict';
+var D=document,B=window;
+var sl=D.getElementById('sceneLoading'),V=D.getElementById('introVideo');
+var oldRing=D.getElementById('loadRing'),oldBtn=D.getElementById('enterBtn');
+if(!sl||!V||!oldRing||!oldBtn)return;
+
+/* 一、立刻冻结所有非片头视频（含 video[src] 直接属性形式，旧补丁只处理 <source> 子元素而漏掉了它们） */
+function freezeVideo(v){
+  if(v===V||v.getAttribute('data-vlz')==='1')return;
+  v.setAttribute('data-vlz','1');
+  var s=v.getAttribute('src');
+  if(s&&s.indexOf('assets/')===0){v.setAttribute('data-vlz-src',s);v.removeAttribute('src');}
+  var srcs=v.querySelectorAll('source[src]');
+  for(var i=0;i<srcs.length;i++){
+    srcs[i].setAttribute('data-vlz-src',srcs[i].getAttribute('src'));
+    srcs[i].removeAttribute('src');
+  }
+  v.preload='none';
+  try{v.pause();}catch(e){}
+  try{v.load();}catch(e){}
+}
+function freezeAll(){var vs=D.querySelectorAll('video');for(var i=0;i<vs.length;i++)freezeVideo(vs[i]);}
+freezeAll();
+if(B.MutationObserver){
+  new MutationObserver(freezeAll).observe(D.body,{childList:true,subtree:true});
+}
+
+/* 二、屏蔽 bootVideo 里重复的 video.load()：它与 HTML 初始请求撞车会产生 ERR_ABORTED 并让缓冲重新排队 */
+V.load=function(){};
+
+/* 三、替换圆环与按钮节点，彻底断开旧加载器的假定时器与 12 秒超时放行 */
+var ring=D.createElement('div');ring.className='load-ring';ring.id='loadRing';
+var dots=[];
+for(var i=0;i<24;i++){
+  var d=D.createElement('i');d.className='load-dot';
+  var a=i/24*Math.PI*2-Math.PI/2,r=70;
+  d.style.marginLeft=(Math.cos(a)*r-2.5).toFixed(1)+'px';
+  d.style.marginTop=(Math.sin(a)*r-2.5).toFixed(1)+'px';
+  ring.appendChild(d);dots.push(d);
+}
+oldRing.parentNode.replaceChild(ring,oldRing);
+var btn=oldBtn.cloneNode(true);btn.classList.remove('show');btn.textContent='点击进入';
+oldBtn.parentNode.replaceChild(btn,oldBtn);
+
+/* 四、真实进度：首屏 4 张关键图 + 片头视频真实可播（4 个加载阶段） */
+var CRIT=[
+  'assets/片头封面.jpg?v=20261213',
+  'assets/目录-背景-春.webp',
+  'assets/目录-四季圆盘-新.webp',
+  'assets/目录-春人物.webp'
+];
+var TOTAL=CRIT.length+4;
+var done=0,shown=0,allReady=false,videoOk=false,videoFailed=false,vst=0;
+function paint(){
+  var target=allReady?24:Math.min(24,Math.floor(done/TOTAL*24));
+  while(shown<target){dots[shown].classList.add('lit');shown++;}
+  if(shown>=12)sl.classList.add('show-title');
+}
+function settle(){done++;paint();maybeClose();}
+function maybeClose(){
+  if(allReady||done<TOTAL)return;
+  allReady=true;
+  while(shown<24){dots[shown].classList.add('lit');shown++;}
+  ring.classList.add('closed');sl.classList.add('show-title');
+  if(videoFailed)btn.textContent='跳过片头进入';
+  setTimeout(function(){btn.classList.add('show');},220);
+  restoreCrit();
+  setTimeout(restoreCrit,600);
+  startPrewarm();
+}
+CRIT.forEach(function(u){
+  var im=new Image(),fin=false;
+  function ok(){if(fin)return;fin=true;settle();}
+  im.onload=ok;im.onerror=ok;im.src=u;if(im.complete)ok();
+});
+function vStage(n){
+  while(vst<n&&vst<4){vst++;settle();}
+}
+V.addEventListener('loadstart',function(){vStage(1);});
+V.addEventListener('loadedmetadata',function(){vStage(2);});
+V.addEventListener('loadeddata',function(){videoOk=true;vStage(4);});
+V.addEventListener('canplay',function(){videoOk=true;vStage(4);});
+V.addEventListener('error',function(){videoFailed=true;vStage(4);});
+if(V.readyState>=2){videoOk=true;vStage(4);}
+V.preload='auto';
+
+/* 五、恢复目录首屏图片，避开旧按需加载脚本把它们藏起来 */
+function restoreCrit(){
+  var sels=['#menuDisc','#menuScene','.menu-person img','.menu-chapter-frame img','.menu-navbtn .frame'];
+  for(var s=0;s<sels.length;s++){
+    var list=D.querySelectorAll(sels[s]);
+    for(var j=0;j<list.length;j++){
+      var el=list[j],lz=el.getAttribute('data-lz');
+      if(lz){el.removeAttribute('data-lz');el.setAttribute('src',lz);}
+    }
+  }
+}
+
+/* 六、闭环后仅预热装饰图片；装饰视频只按当前场景逐个恢复，绝不并发抢带宽 */
+var PRE=[
+  'assets/目录-章节旗-新.webp','assets/目录-方向键-金环.webp','assets/目录-按键框-透明.webp',
+  'assets/目录-景物-春柳.webp',
+  'assets/目录-背景-夏.webp','assets/目录-背景-秋.webp','assets/目录-背景-冬.webp',
+  'assets/目录-夏人物.webp','assets/目录-秋人物.webp','assets/目录-冬人物.webp',
+  'assets/目录-景物-夏石.webp','assets/目录-景物-秋石.webp','assets/目录-景物-冬松.webp'
+];
+function startPrewarm(){
+  var p=0;
+  function step(){
+    if(p>=PRE.length)return;
+    var im=new Image(),u=PRE[p++];
+    im.onload=im.onerror=function(){setTimeout(step,320);};
+    im.src=u;
+  }
+  setTimeout(step,1800);
+}
+setInterval(function(){
+  if(!allReady)return;
+  var vs=D.querySelectorAll('video[data-vlz="1"]');
+  for(var i=0;i<vs.length;i++){
+    var v=vs[i],sc=v.closest?v.closest('.scene'):null;
+    if(!sc||!sc.classList.contains('on'))continue;
+    v.removeAttribute('data-vlz');
+    var s=v.getAttribute('data-vlz-src');
+    if(s){v.setAttribute('src',s);v.removeAttribute('data-vlz-src');}
+    var srcs=v.querySelectorAll('source[data-vlz-src]');
+    for(var j=0;j<srcs.length;j++){
+      srcs[j].setAttribute('src',srcs[j].getAttribute('data-vlz-src'));
+      srcs[j].removeAttribute('data-vlz-src');
+    }
+    v.preload='auto';
+    try{v.play();}catch(e){}
+    break;
+  }
+},1600);
+
+/* 七、点击进入：片头真实可播则走原逻辑有声播放；否则跳过片头直接进目录，绝不黑屏卡死 */
+btn.addEventListener('click',function(){
+  if(!allReady)return;
+  btn.classList.remove('show');
+  if(videoOk&&!videoFailed){
+    try{oldBtn.click();}catch(e){}
+    V.muted=false;V.volume=1;
+    if(V.paused){var pr=V.play();if(pr&&pr.catch)pr.catch(function(){});}
+  }else{
+    try{D.getElementById('skipBtn').click();}catch(e){}
+  }
+});
+
+/* 八、极端弱网兜底：片头超过 45 秒仍不可播时，按「跳过片头进入」放行，不让用户停在加载屏 */
+setTimeout(function(){
+  if(!allReady){videoFailed=true;vStage(4);}
+},45000);
+})();
+</script>
