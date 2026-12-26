@@ -11695,8 +11695,20 @@ if(B.MutationObserver){
   new MutationObserver(freezeAll).observe(D.body,{childList:true,subtree:true});
 }
 
-/* 二、屏蔽 bootVideo 里重复的 video.load()：它与 HTML 初始请求撞车会产生 ERR_ABORTED 并让缓冲重新排队 */
+/* 二、把锁定区内写死的旧版视频地址换成新版本（绕过浏览器/CDN旧缓存），并屏蔽 bootVideo 里重复的 video.load() */
+var _origVLoad=V.load.bind(V);
 V.load=function(){};
+(function(){
+  var srcs=V.querySelectorAll('source[src]'),changed=false;
+  for(var i=0;i<srcs.length;i++){
+    var su=srcs[i].getAttribute('src');
+    if(su&&su.indexOf('assets/头头')===0&&su.indexOf('v=20261226d')<0){
+      srcs[i].setAttribute('src',su.replace(/([?&])v=[^&]*/,'$1v=20261226d'));
+      changed=true;
+    }
+  }
+  if(changed)_origVLoad();
+})();
 
 /* 三、替换圆环与按钮节点，彻底断开旧加载器的假定时器与 12 秒超时放行 */
 var ring=D.createElement('div');ring.className='load-ring';ring.id='loadRing';
