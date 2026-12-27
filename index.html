@@ -8806,6 +8806,12 @@ CRITICAL.forEach(function(src){
    流式播放易卡；完整文件入内存后点击即播，不再等待缓冲。 */
 var videoReady=false,videoRatio=0;
 var VURL='assets/头头_有声.webm?v=20261214';
+/* 慢网提示：45 秒仍未就绪时出现，避免以为卡死 */
+var slowHint=document.createElement('div');
+slowHint.textContent='网络较慢，正在加载片头…';
+slowHint.style.cssText='margin-top:14px;font-family:"STKaiti","KaiTi",serif;font-size:13px;letter-spacing:.2em;color:rgba(240,230,210,.42);opacity:0;transition:opacity .8s ease';
+(function(){var s=sceneLoading.querySelector('.load-sub');if(s&&s.parentNode)s.parentNode.insertBefore(slowHint,s.nextSibling);})();
+setTimeout(function(){if(!allReady&&slowHint)slowHint.style.opacity='1';},45000);
 function onVideoReady(){videoReady=true;videoRatio=1;}
 function fallbackStream(){
   function ok(){
@@ -8834,6 +8840,7 @@ fetch(VURL,{cache:'force-cache'}).then(function(resp){
   return pump();
 }).then(function(blob){
   if(!blob||!blob.size)throw new Error('empty video');
+  if(allReady&&video.currentTime>0)return;/* 已放行并在播放：不再替换片源 */
   var objUrl=URL.createObjectURL(blob);
   video.pause();
   video.src=objUrl;
@@ -8878,8 +8885,21 @@ var tick=setInterval(function(){
   }
   if(videoReady&&imgDone>=CRITICAL.length&&shown>=24){clearInterval(tick);finish();}
 },70);
-/* 极端兜底：网络异常时 75 秒后放行，避免永久停留；正常情况不会触发 */
-setTimeout(function(){clearInterval(tick);finish();},75000);
+/* 兜底：视频整段进内存前绝不放行 —— 提前放行会变成边下边播，卡顿。
+   45s 提示慢网；120s 给出「直接进入」手动出口；300s 硬兜底防永久停留。 */
+function forceRelease(){
+  if(allReady)return;
+  if(!videoReady){try{fallbackStream();}catch(e){}}
+  clearInterval(tick);finish();
+}
+setTimeout(function(){
+  if(allReady||!slowHint)return;
+  slowHint.textContent='加载较慢 · 点击此处直接进入';
+  slowHint.style.cursor='pointer';
+  slowHint.style.color='rgba(240,230,210,.72)';
+  slowHint.onclick=forceRelease;
+},120000);
+setTimeout(forceRelease,300000);
 })();
 </script>
 
