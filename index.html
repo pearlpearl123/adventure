@@ -15100,3 +15100,162 @@ html.i18n-en .ch4-screen[data-screen="6"] .ch4-finale-letter-text .ch4-finale-p{
   max-width:46vw;white-space:normal!important;text-align:center}
 .ch4-scroll-hint.on{transform:none!important}
 </style>
+<style id="patch1227z_css">
+/* ===== 1227z：11 项逐条精修（全部追加在锁定区之后） ===== */
+
+/* ① 英文残简隐藏原生滚动条（保留可滚动，不再出现白色竖条与上下箭头） */
+html.i18n-en .scroll-note-text{scrollbar-width:none!important;-ms-overflow-style:none!important}
+html.i18n-en .scroll-note-text::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* ② 英文第一章卷首标题：下移一点并放大 */
+html.i18n-en .ch1-head{top:calc(var(--waveH,200px) + 44px)!important;left:7vw!important;max-width:24vw!important}
+html.i18n-en .ch1-title{font-size:clamp(21px,2.25vw,33px)!important;letter-spacing:.05em!important;
+  line-height:1.28!important;max-width:23vw!important}
+
+/* ③ APEC 配对题：左右两列同行严格对齐，英文长线索不再错位/裁切 */
+#sceneGame #g3 .match-grid{display:grid!important;grid-template-columns:1fr 1fr!important;
+  grid-auto-rows:minmax(0,1fr)!important;gap:9px!important;margin-top:0!important}
+#sceneGame #g3 .match-col{display:contents!important}
+#sceneGame #g3 .match-item{flex:none!important;min-height:0!important;overflow:hidden!important}
+html.i18n-en #sceneGame #g3 .lead{margin-bottom:10px!important}
+html.i18n-en #sceneGame #g3 .game-bar{margin-bottom:10px!important}
+html.i18n-en #sceneGame #g3 .match-grid{gap:8px!important}
+html.i18n-en #sceneGame #g3 .match-item{padding:6px 14px!important;font-size:clamp(11.5px,1vw,14px)!important;
+  line-height:1.35!important;letter-spacing:.01em!important}
+
+/* ④ 第二章引子：解除 .ch2-screens 的层叠隔离，去掉渐隐蒙版，
+      让整层枝云视频以 screen 与青玉卷混合：玉色恢复本色、金枝柔和浮现 */
+.ch2-screens{z-index:auto!important}
+.intro-cloud{-webkit-mask-image:none!important;mask-image:none!important;opacity:1!important;
+  mix-blend-mode:screen!important}
+.intro-cloud video{mix-blend-mode:normal!important;opacity:1!important;
+  filter:brightness(1.2) saturate(1.1)!important}
+
+/* ⑤ 第三章「地域与热岛」：英文四个标签改 2×2 网格，不再重叠 */
+html.i18n-en .ch3-places{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;
+  width:min(760px,100%)!important;margin-bottom:12px!important}
+html.i18n-en .ch3-car-slide .ch3-place{height:38px!important;white-space:normal!important;
+  font-size:clamp(11px,.95vw,13.5px)!important;letter-spacing:.02em!important;padding:0 10px!important;line-height:1.2!important}
+
+/* ⑥ 第三章三张生活卡：文案长短不同时图片仍底部齐平 */
+.ch3-car-slide .ch3-life{display:flex!important;flex-direction:column!important}
+.ch3-car-slide .ch3-life .ch3-life-body{margin-bottom:14px!important}
+.ch3-car-slide .ch3-life .ch3-life-photo{margin-top:auto!important}
+
+/* ⑦ 影像控制条：悬停播放器上移出现，离开播放器下移隐藏（只由 .mv-hidden 控制，不受旧 mv-show 干扰） */
+.ch4-mv-shell .ch4-mv-ctrl{opacity:1!important;visibility:visible!important;transform:translateY(0)!important;
+  transition:opacity .28s ease,transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s ease!important}
+.ch4-mv-shell .ch4-mv-ctrl.mv-hidden{opacity:0!important;visibility:hidden!important;
+  transform:translateY(125%)!important;pointer-events:none!important}
+
+/* ⑧⑨ 尾声信笺：正文扩充贴近纸面上下端、加粗、末句另起一行 */
+.ch4-screen[data-screen="6"] .ch4-finale-letter-text{top:9%!important;bottom:8%!important;left:12%!important;right:12%!important}
+.ch4-screen[data-screen="6"] .ch4-finale-letter-text .ch4-eyebrow{font-size:14px!important;margin-bottom:10px!important}
+.ch4-screen[data-screen="6"] .ch4-finale-letter-text .ch4-h2{font-size:clamp(26px,2.85vw,40px)!important;
+  margin-bottom:18px!important}
+.ch4-screen[data-screen="6"] .ch4-finale-letter-text .ch4-finale-p{color:#3b2719!important;
+  font-weight:700!important;font-size:clamp(15px,1.42vw,20px)!important;line-height:2.12!important;
+  letter-spacing:.045em!important}
+.ch4-screen[data-screen="6"] .ch4-finale-letter-text .ch4-finale-p .ch4-break{margin-top:8px!important}
+html.i18n-en .ch4-screen[data-screen="6"] .ch4-finale-letter-text .ch4-h2{font-size:clamp(21px,2.25vw,31px)!important}
+html.i18n-en .ch4-screen[data-screen="6"] .ch4-finale-letter-text .ch4-finale-p{
+  font-size:clamp(12px,1.08vw,15.5px)!important;line-height:1.82!important;letter-spacing:0!important}
+.ch4-finale-em{display:block!important;margin-top:8px!important}
+.ch4-finale-letter-text .ch4-finale-p .en-only{display:none!important}
+html.i18n-en .ch4-finale-letter-text .ch4-finale-p .zh-only{display:none!important}
+html.i18n-en .ch4-finale-letter-text .ch4-finale-p .en-only{display:inline!important}
+
+/* ⑩ 人格测试弹层：高斯模糊半透明玻璃拟态 */
+.ch4-persona-pop{background:rgba(6,14,26,.36)!important;
+  backdrop-filter:blur(14px) saturate(135%)!important;-webkit-backdrop-filter:blur(14px) saturate(135%)!important}
+.ch4-persona-pop-box .ch4-persona-card{
+  background:linear-gradient(135deg,rgba(24,46,76,.42),rgba(38,66,102,.30))!important;
+  border:1px solid rgba(255,248,225,.42)!important;border-radius:24px!important;
+  backdrop-filter:blur(28px) saturate(160%)!important;-webkit-backdrop-filter:blur(28px) saturate(160%)!important;
+  box-shadow:0 26px 70px rgba(3,10,22,.48),inset 0 1px 0 rgba(255,255,255,.42),
+    inset 0 -1px 0 rgba(244,218,162,.18),0 0 42px rgba(244,218,162,.14)!important}
+
+/* ⑪ 再次体验按钮：水平居中 + 金色光晕 */
+.ch4-retest-fab{left:50%!important;right:auto!important;bottom:max(28px,4vh)!important;
+  transform:translateX(-50%) scale(.78) translateY(12px);
+  background:linear-gradient(140deg,rgba(255,228,152,.58),rgba(186,132,42,.44))!important;
+  border:1px solid rgba(255,232,162,.95)!important;
+  box-shadow:0 0 34px rgba(255,208,106,.82),0 0 82px rgba(244,190,80,.52),
+    inset 0 1px 0 rgba(255,250,230,.9),inset 0 0 22px rgba(255,220,140,.42)!important}
+.ch4-retest-fab.on{transform:translateX(-50%) scale(1);animation:ch4FabGold 3s ease-in-out infinite}
+.ch4-retest-fab:hover{transform:translateX(-50%) scale(1.06);
+  box-shadow:0 0 44px rgba(255,214,120,.95),0 0 100px rgba(244,190,80,.65),
+    inset 0 1px 0 rgba(255,250,230,.95),inset 0 0 26px rgba(255,224,150,.52)!important}
+.ch4-retest-fab:active{transform:translateX(-50%) scale(.96)}
+.ch4-retest-fab .fab-ic{color:#fff4cf!important;text-shadow:0 1px 4px rgba(90,52,8,.85),0 0 14px rgba(255,206,100,.95)}
+.ch4-retest-fab .fab-t{color:#fff9e6!important;text-shadow:0 1px 3px rgba(80,45,10,.9),0 0 12px rgba(255,206,100,.85)}
+@keyframes ch4FabGold{
+  0%,100%{box-shadow:0 0 30px rgba(255,208,106,.75),0 0 74px rgba(244,190,80,.44),
+    inset 0 1px 0 rgba(255,250,230,.88),inset 0 0 20px rgba(255,220,140,.38)}
+  50%{box-shadow:0 0 44px rgba(255,218,128,.95),0 0 98px rgba(244,190,80,.62),
+    inset 0 1px 0 rgba(255,250,230,.96),inset 0 0 28px rgba(255,224,150,.5)}
+}
+@media(max-width:640px){
+  .ch4-screen[data-screen="6"] .ch4-finale-letter-text{left:10%!important;right:10%!important;top:10%!important;bottom:9%!important}
+}
+</style>
+
+<script id="patch1227z_js">
+(function(){
+'use strict';
+/* ⑦ 播放器悬停显隐：鼠标离开播放器下移隐藏，悬停播放器上移显示 */
+function bindVideo(){
+  var ctrl=window.__ch4MvCtrl,shell=ctrl&&ctrl.parentNode;
+  if(!ctrl||!shell||shell.getAttribute('data-hover-bind')==='1')return false;
+  shell.setAttribute('data-hover-bind','1');
+  var timer=null;
+  function show(){clearTimeout(timer);ctrl.classList.remove('mv-hidden');shell.classList.add('mv-show');}
+  function hide(){
+    if(ctrl.matches(':hover')||ctrl.matches(':focus-within'))return;
+    ctrl.classList.add('mv-hidden');shell.classList.remove('mv-show');
+  }
+  function scheduleHide(){clearTimeout(timer);timer=setTimeout(hide,260);}
+  shell.addEventListener('mouseenter',show);
+  shell.addEventListener('mousemove',show);
+  shell.addEventListener('mouseleave',scheduleHide);
+  ctrl.addEventListener('mouseenter',show);
+  ctrl.addEventListener('mouseleave',scheduleHide);
+  shell.addEventListener('touchstart',show,{passive:true});
+  document.addEventListener('fullscreenchange',function(){show();scheduleHide();});
+  if(!shell.matches(':hover'))setTimeout(hide,2600);
+  return true;
+}
+var n=0,iv=setInterval(function(){if(bindVideo()||++n>120)clearInterval(iv);},100);
+window.__ch4MvHover=bindVideo;
+
+/* ⑨ 尾声正文最后一句独立成行（中英双语，data-i18n-skip 防止词典误译） */
+var ZH_A='而节气，也从来不止属于田野与历法——',ZH_B='它写着天地的时序，也悄悄写着每个人的性情与节奏。';
+var EN_A='And the solar terms were never only for fields and almanacs—',
+    EN_B='they write the rhythm of heaven and earth, and quietly write each person\'s temperament and pace.';
+function splitFinale(){
+  var fp=document.querySelector('.ch4-screen[data-screen="6"] .ch4-finale-letter-text .ch4-finale-p')||
+         document.querySelector('.ch4-screen[data-screen="6"] .ch4-finale-p');
+  if(!fp||fp.getAttribute('data-split')==='1')return false;
+  var spans=[].slice.call(fp.querySelectorAll('.ch4-break')),target=null;
+  for(var i=0;i<spans.length;i++){
+    var t=spans[i].textContent||'';
+    if(t.indexOf('它写着天地的时序')>=0||t.indexOf('they write the rhythm')>=0){target=spans[i];break;}
+  }
+  if(!target)return false;
+  var mk=function(zh,en,cls){
+    var s=document.createElement('span');
+    s.className='ch4-break ch4-finale-em '+(cls||'');
+    s.setAttribute('data-i18n-skip','');
+    s.innerHTML='<span class="zh-only">'+zh+'</span><span class="en-only">'+en+'</span>';
+    return s;
+  };
+  target.parentNode.insertBefore(mk(ZH_A,EN_A),target);
+  target.parentNode.insertBefore(mk(ZH_B,EN_B,'ch4-finale-line2'),target);
+  target.remove();
+  fp.setAttribute('data-split','1');
+  return true;
+}
+var m=0,iv2=setInterval(function(){if(splitFinale()||++m>120)clearInterval(iv2);},100);
+window.__ch4FinaleSplit=splitFinale;
+})();
+</script>
