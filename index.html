@@ -12496,3 +12496,551 @@ html.i18n-en .ch4-p0-mark span{font-size:11px;letter-spacing:.02em;padding:2px 6
   [400,1400,3000].forEach(function(t){setTimeout(syncLang,t);});
 })();
 </script>
+
+<style id="patch1227h_cover_lat_place_tip">
+/* ============ 1227h：五处小修 ============ */
+
+/* ① 第一章封面标题下移到上方墨带之下，不再与卷轴墨带重合
+      墨带 .ch1-wave.top 高度 = var(--waveH) = 200px，标题落在其下沿之外 */
+.ch1-head{top:calc(var(--waveH,200px) + 8px)!important;left:7vw!important;max-width:30vw!important}
+.ch1-title{font-size:clamp(26px,2.9vw,42px)!important;letter-spacing:.26em!important;line-height:1.25!important}
+html.i18n-en .ch1-head{top:calc(var(--waveH,200px) + 6px)!important;left:7vw!important;max-width:20vw!important}
+html.i18n-en .ch1-title{
+  font-size:clamp(15px,1.55vw,22px)!important;
+  letter-spacing:.05em!important;
+  line-height:1.3!important;
+  max-width:19vw!important;
+  white-space:normal!important;
+  overflow-wrap:break-word!important;
+  text-wrap:balance}
+@media (max-width:640px){
+  .ch1-head{top:calc(var(--waveH,200px) + 4px)!important;left:5vw!important;max-width:44vw!important}
+  html.i18n-en .ch1-head{left:5vw!important;max-width:44vw!important}
+}
+
+/* ② 第二章纬度对比卡：左侧色条贴合卡片圆角，不再直角溢出 */
+.lat-card::after{
+  border-radius:18px 0 0 18px!important;
+  left:0!important;top:0!important;bottom:0!important;width:3px!important}
+@media (max-width:640px){
+  .lat-card::after{border-radius:14px 0 0 14px!important}
+}
+
+/* ③ 第三章「地域与热岛」：删掉红框那句；四个切换按钮统一尺寸 */
+#ch3PlaceText .ch3-break,
+.ch3-place-text .ch3-break{display:none!important;content:none!important}
+.ch3-places{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:12px!important;justify-content:stretch!important;align-items:stretch!important;
+  width:min(820px,100%)!important;margin:0 auto 18px!important}
+.ch3-place{
+  width:100%!important;min-width:0!important;box-sizing:border-box!important;
+  height:42px!important;padding:0 10px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;white-space:nowrap!important;
+  font-size:clamp(12px,1.12vw,15px)!important;letter-spacing:.06em!important}
+@media (max-width:760px){
+  .ch3-places{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  .ch3-place{height:38px!important;letter-spacing:.04em!important}
+}
+
+/* ⑤ 第四章抽拉提示文字删除 */
+.ch4-drawer-tray-tip,
+.ch4-drawer-tray-tip::after{display:none!important;content:none!important}
+</style>
+
+<script id="patch1227h_carousel_loop">
+/* ④ 第三章轮播：左右按键改为无限循环（首尾相接），不再到头禁用 */
+(function(){
+  var car=document.querySelector('.ch3-carousel');
+  if(!car)return;
+  var dots=car.querySelector('.ch3-car-dots');
+  if(!dots)return;
+  var N=4;
+
+  function curIdx(){
+    var ds=[].slice.call(dots.querySelectorAll('.ch3-car-dot'));
+    for(var i=0;i<ds.length;i++){if(ds[i].classList.contains('on'))return i;}
+    return 0;
+  }
+  /* 解除原有「到头禁用」，让首尾两端也始终可点 */
+  function unlock(){
+    [].slice.call(car.querySelectorAll('.ch3-car-arrow')).forEach(function(b){
+      if(b.disabled)b.disabled=false;
+      b.removeAttribute('aria-disabled');
+      b.setAttribute('aria-label',(+b.getAttribute('data-dir')>0)?'下一个原因':'上一个原因');
+    });
+  }
+  /* 捕获阶段拦截箭头点击，改成循环跳转（点对应圆点复用原有 setSlide 逻辑） */
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('.ch3-car-arrow'):null;
+    if(!a||!car.contains(a))return;
+    var dir=+a.getAttribute('data-dir');
+    if(!dir)return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    unlock();
+    var next=((curIdx()+dir)%N+N)%N;
+    var d=dots.querySelector('.ch3-car-dot[data-slide="'+next+'"]');
+    if(d)d.click();
+  },true);
+
+  if(window.MutationObserver){
+    new MutationObserver(unlock).observe(car,
+      {subtree:true,attributes:true,attributeFilter:['disabled','class','data-pos']});
+  }
+  [0,300,900,1800,3200].forEach(function(t){setTimeout(unlock,t);});
+  window.addEventListener('resize',function(){setTimeout(unlock,120);});
+})();
+</script>
+
+
+<style id="patch1227i_ch4_compact">
+/* ============ 1227i：第四章「四个原因」压缩到一屏，交互改为行动导向 ============ */
+
+/* 整组（标题 + 两张卡 + 交互）压进一屏 */
+.ch4-screen[data-screen="3"] .ch4-inner,
+.ch4-screen[data-screen="4"] .ch4-inner{padding-top:2vh!important;padding-bottom:2vh!important}
+.ch4-merge-groups{gap:14px!important}
+.ch4-merge-group{display:flex!important;flex-direction:column!important;gap:8px!important;
+  margin:0!important;padding:0!important}
+.ch4-merge-group .ch4-merge-title{
+  font-size:clamp(16px,1.45vw,21px)!important;line-height:1.2!important;
+  margin:0!important;padding:0!important;letter-spacing:.1em!important}
+
+/* 两张卡横向并排 */
+.ch4-merge-groups .ch4-narr{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;align-items:stretch!important}
+.ch4-narr .ch4-dz-card{
+  grid-template-columns:minmax(0,34%) minmax(0,66%)!important;
+  grid-template-rows:auto auto 1fr!important;
+  column-gap:12px!important;row-gap:0!important;
+  padding:12px 14px!important;border-radius:14px!important;
+  align-items:start!important;align-content:start!important}
+.ch4-narr .ch4-dz-card .ch4-photos{
+  grid-column:1!important;grid-row:1/4!important;
+  max-height:128px!important;overflow:hidden!important;border-radius:10px!important;
+  align-self:start!important}
+.ch4-narr .ch4-dz-card .ch4-photo,
+.ch4-narr .ch4-dz-card .ch4-photo img{
+  max-height:128px!important;height:128px!important;width:100%!important;
+  object-fit:cover!important;object-position:center!important;border-radius:10px!important}
+.ch4-narr .ch4-dz-card .ch4-dz-ic{
+  grid-column:2!important;grid-row:1!important;
+  width:36px!important;height:36px!important;font-size:16px!important;margin:0 0 4px!important}
+.ch4-narr .ch4-dz-card .ch4-dz-t{
+  grid-column:2!important;grid-row:2!important;
+  font-size:clamp(13.5px,1.15vw,16px)!important;margin:0 0 3px!important;
+  letter-spacing:.04em!important;line-height:1.25!important}
+.ch4-narr .ch4-dz-card .ch4-dz-d{
+  grid-column:2!important;grid-row:3!important;
+  font-size:clamp(11px,.92vw,12.5px)!important;line-height:1.6!important;margin:0!important}
+.ch4-narr .ch4-dz-card .ch4-lead{
+  font-size:clamp(11px,.92vw,12.5px)!important;line-height:1.6!important}
+.ch4-narr .ch4-dz-card .ch4-dz-d .ch4-break{display:inline!important}
+
+/* 交互块压缩 */
+.ch4-play{
+  width:100%!important;margin:0!important;padding:12px 16px 14px!important;
+  border-radius:18px!important;box-sizing:border-box!important}
+.ch4-play-hd{margin-bottom:9px!important;gap:8px!important}
+.ch4-play-t{font-size:clamp(14.5px,1.2vw,17px)!important;letter-spacing:.06em!important}
+.ch4-play-hint{font-size:11.5px!important;padding:3px 11px!important;letter-spacing:.04em!important}
+.ch4-play-out{
+  margin-top:9px!important;padding:8px 12px!important;border-radius:11px!important;
+  font-size:12.5px!important;line-height:1.62!important;min-height:0!important}
+.ch4-play-ctl{margin-top:9px!important;gap:8px!important}
+.ch4-play-btn{font-size:12px!important;padding:5px 13px!important}
+
+/* 第 2 组：给城市降温 —— 格子区固定高度，整组压进一屏 */
+.ch4-p1{gap:14px!important;align-items:center!important}
+.ch4-p1-grid{
+  grid-template-rows:repeat(3,minmax(0,1fr))!important;
+  height:150px!important;gap:5px!important}
+.ch4-p1-cell{aspect-ratio:auto!important;height:100%!important;
+  font-size:12px!important;border-radius:7px!important}
+.ch4-p1-side{width:118px!important;gap:6px!important}
+.ch4-p1-thermo{height:92px!important;width:22px!important}
+.ch4-p1-temp{font-size:clamp(17px,1.5vw,21px)!important}
+.ch4-p1-goal{font-size:11px!important;line-height:1.4!important}
+.ch4-p1-legend{margin-top:8px!important;gap:10px!important;font-size:11.5px!important}
+.ch4-p1-legend i{width:11px!important;height:11px!important}
+
+/* 第 3 组：候鸟通道 —— 路线压扁 */
+.ch4-p2-route{height:96px!important;margin:0 4px!important}
+.ch4-p2-node{width:44px!important;height:44px!important;font-size:11px!important}
+.ch4-p2-bird{width:26px!important;height:26px!important}
+.ch4-p2-goal{width:36px!important;height:36px!important;font-size:15px!important}
+
+/* 第 4 组：倒计时 —— 24 格改 12×2 */
+.ch4-p3-grid{grid-template-columns:repeat(12,1fr)!important;gap:5px!important}
+.ch4-p3-tile{aspect-ratio:auto!important;height:38px!important;padding:2px!important;border-radius:8px!important;gap:0!important}
+.ch4-p3-tile b{font-size:9.5px!important}
+.ch4-p3-tile span{font-size:clamp(11px,1vw,13px)!important;letter-spacing:.02em!important}
+
+/* ---- 第 1 组新交互：气候行动推演 ---- */
+.ch4-a{display:flex;flex-direction:column;gap:9px}
+.ch4-a-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ch4-a-chip{
+  cursor:pointer;font-family:inherit;padding:8px 6px;border-radius:11px;
+  border:1px solid rgba(240,212,148,.34);background:rgba(255,255,255,.05);
+  color:#b9cbd6;font-size:12.5px;letter-spacing:.04em;line-height:1.35;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  transition:all .24s cubic-bezier(.22,.8,.3,1)}
+.ch4-a-chip b{font-size:11px;font-weight:400;opacity:.72}
+.ch4-a-chip:hover{border-color:rgba(240,212,148,.7);transform:translateY(-1px)}
+.ch4-a-chip.on{
+  background:linear-gradient(145deg,rgba(150,215,200,.30),rgba(150,215,200,.10));
+  border-color:#96d7c8;color:#f1fffa;box-shadow:0 0 16px rgba(150,215,200,.26)}
+.ch4-a-chip.on b{opacity:1;color:#b9f0e0}
+.ch4-a-bars{display:flex;flex-direction:column;gap:6px}
+.ch4-a-row{display:flex;align-items:center;gap:9px;font-size:11.5px;color:#c9d8e2}
+.ch4-a-row>span:first-child{width:5.4em;flex:none;letter-spacing:.03em}
+.ch4-a-track{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(240,212,148,.22);overflow:hidden;position:relative}
+.ch4-a-track i{display:block;height:100%;border-radius:6px;transition:width .5s cubic-bezier(.22,.8,.3,1)}
+.ch4-a-track.base i{background:linear-gradient(90deg,#c9614a,#e2603e)}
+.ch4-a-track.ours i{background:linear-gradient(90deg,#5fae8e,#96d7c8)}
+.ch4-a-val{width:3.4em;flex:none;text-align:right;font-weight:700;letter-spacing:.02em}
+.ch4-a-val.base{color:#ff9d86}
+.ch4-a-val.ours{color:#a9ecd8}
+
+@media (max-width:900px){
+  .ch4-merge-groups .ch4-narr{grid-template-columns:1fr!important}
+  .ch4-a-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ch4-p3-grid{grid-template-columns:repeat(8,1fr)!important}
+}
+@media (max-width:640px){
+  .ch4-narr .ch4-dz-card{grid-template-columns:minmax(0,38%) minmax(0,62%)!important;padding:10px 11px!important}
+  .ch4-narr .ch4-dz-card .ch4-photos,
+  .ch4-narr .ch4-dz-card .ch4-photo,
+  .ch4-narr .ch4-dz-card .ch4-photo img{max-height:104px!important;height:104px!important}
+  .ch4-p3-grid{grid-template-columns:repeat(6,1fr)!important}
+}
+</style>
+
+<script id="patch1227i_ch4_action_js">
+/* 第四章四组交互重做（行动导向，不再展示节气与物候的差距）
+   1 气候变暖   → 气候行动推演：勾选我们的行动，看 2050 年升温预测被压低多少
+   2 地域与热岛 → 给城市降温：把街区逐格改成绿地/水体/海绵，温度计实时下降（体验行动）
+   3 生产与生活 → 候鸟迁飞通道：逐个修复栖息地，通道贯通（体验行动）
+   4 历法与认知 → 二十四节气倒计时：复刻 2022 冬奥开幕式（体验行动） */
+(function(){
+  function isEn(){return document.documentElement.classList.contains('i18n-en');}
+  function L(z,e){return isEn()?e:z;}
+  function txt(el,z,e){
+    if(!el)return;
+    el.setAttribute('data-zh',z);el.setAttribute('data-en',e);
+    var t=L(z,e);
+    if(el.textContent!==t)el.textContent=t;
+  }
+  function sound(i){try{if(window.uiChime)window.uiChime(i);else if(window.ch4Chime)window.ch4Chime(i);}catch(e){}}
+  function mk(tag,cls,parent){
+    var e=document.createElement(tag);
+    if(cls)e.className=cls;
+    if(parent)parent.appendChild(e);
+    return e;
+  }
+  function shell(g,titleZh,titleEn,hintZh,hintEn){
+    var box=mk('div','ch4-play',g);
+    box.setAttribute('data-i18n-skip','');
+    var hd=mk('div','ch4-play-hd',box);
+    var t=mk('div','ch4-play-t',hd);txt(t,titleZh,titleEn);
+    var h=mk('div','ch4-play-hint',hd);txt(h,hintZh,hintEn);
+    return box;
+  }
+  function markCard(card,on){if(card)card.classList.toggle('ch4-fx-on',!!on);}
+
+  /* ---------- 1. 气候行动推演（替换原「物候观测钟」） ---------- */
+  var ACTIONS=[
+    ['观测预报网','−0.15℃','Observation network','−0.15°C',0.15],
+    ['抗逆品种与节水','−0.25℃','Resilient varieties','−0.25°C',0.25],
+    ['清洁能源替代','−0.55℃','Clean energy','−0.55°C',0.55],
+    ['森林湿地碳汇','−0.35℃','Forests & wetlands','−0.35°C',0.35]
+  ];
+  var BASE_2050=2.4;
+  function buildA(g,cards){
+    var box=shell(g,'气候行动推演 · 勾选行动看 2050 升温预测',
+      'Climate action · tick to see the 2050 projection',
+      '点选下方行动，可多选','Tap the actions below, multiple allowed');
+    var wrap=mk('div','ch4-a',box);
+    var chips=mk('div','ch4-a-chips',wrap);
+    var els=ACTIONS.map(function(a){
+      var b=mk('button','ch4-a-chip',chips);b.type='button';
+      var s=mk('span','',b);txt(s,a[0],a[2]);
+      var m=mk('b','',b);txt(m,a[1],a[3]);
+      return b;
+    });
+    var bars=mk('div','ch4-a-bars',wrap);
+    var r1=mk('div','ch4-a-row',bars);
+    var l1=mk('span','',r1);txt(l1,'不行动','No action');
+    var t1=mk('div','ch4-a-track base',r1);mk('i','',t1).style.width='100%';
+    var v1=mk('span','ch4-a-val base',r1);txt(v1,'+2.4℃','+2.4°C');
+    var r2=mk('div','ch4-a-row',bars);
+    var l2=mk('span','',r2);txt(l2,'我们的行动','Our actions');
+    var t2=mk('div','ch4-a-track ours',r2);var bar2=mk('i','',t2);
+    var v2=mk('span','ch4-a-val ours',r2);
+    var out=mk('div','ch4-play-out',box);
+
+    function refresh(){
+      var cut=0;
+      els.forEach(function(b,i){if(b.classList.contains('on'))cut+=ACTIONS[i][4];});
+      var now=BASE_2050-cut;
+      bar2.style.width=Math.max(4,(now/BASE_2050*100))+'%';
+      txt(v2,'+'+now.toFixed(2)+'℃','+'+now.toFixed(2)+'°C');
+      if(cut===0){
+        txt(out,'若什么都不做，2050 年升温约 +2.4℃。勾选上面的行动，看我们能把这条曲线压低多少。',
+              'Do nothing and 2050 warming reaches about +2.4°C. Tick the actions above to see how far we can push the curve down.');
+      }else if(cut<1.3){
+        txt(out,'已避免 '+cut.toFixed(2)+'℃ 升温：2050 年从 +2.4℃ 降到 +'+now.toFixed(2)+'℃。继续勾选，把更多行动接上。',
+              cut.toFixed(2)+'°C avoided: 2050 drops from +2.4°C to +'+now.toFixed(2)+'°C. Keep going.');
+      }else{
+        txt(out,'四项全部落实：2050 年升温被压在 +'+now.toFixed(2)+'℃，比不行动少 '+cut.toFixed(2)+'℃。观测、区划、品种、能源与碳汇一起上，才托得住这条曲线。',
+              'All four in place: 2050 warming held to +'+now.toFixed(2)+'°C, '+cut.toFixed(2)+'°C lower than doing nothing.');
+      }
+      markCard(cards[0],cut>0);
+      markCard(cards[1],cut>=1.3);
+    }
+    els.forEach(function(b,i){
+      b.addEventListener('click',function(){
+        b.classList.toggle('on');
+        sound(i%5);refresh();
+      });
+    });
+    refresh();
+  }
+
+  /* ---------- 2. 给城市降温 ---------- */
+  var W={g:1,w:1.2,s:1};
+  function buildP1(g,cards){
+    var box=shell(g,'给城市降温 · 把街区改成绿与水','Cool the city · turn blocks green and blue',
+      '点任意一格，循环切换 建筑 / 绿地 / 水体 / 海绵','Tap a block to cycle building / green / water / sponge');
+    var row=mk('div','ch4-p1',box);
+    var gridWrap=mk('div','ch4-p1-gridwrap',row);
+    gridWrap.style.cssText='position:relative;flex:1;min-width:0';
+    var grid=mk('div','ch4-p1-grid',gridWrap);
+    var side=mk('div','ch4-p1-side',row);
+    var th=mk('div','ch4-p1-thermo',side);var thI=mk('i','',th);
+    var temp=mk('div','ch4-p1-temp',side);
+    var goal=mk('div','ch4-p1-goal',side);
+    var COLS=7,ROWS=3,cells=[],winds=[];
+    for(var r=0;r<ROWS;r++){
+      var wind=mk('div','ch4-p1-wind',gridWrap);
+      wind.style.top='calc('+((r+0.5)/ROWS*100)+'% - 7px)';
+      winds.push(wind);
+      for(var c=0;c<COLS;c++){
+        var b=mk('button','ch4-p1-cell',grid);
+        b.type='button';b.setAttribute('data-s','b');
+        b.setAttribute('aria-label','City block');
+        cells.push(b);
+      }
+    }
+    var lg=mk('div','ch4-p1-legend',box);
+    [['b','建筑','Building'],['g','绿地','Green'],['w','水体','Water'],['s','海绵','Sponge']].forEach(function(p){
+      var sp=mk('span','',lg);mk('i',p[0],sp);var tx=mk('span','',sp);
+      txt(tx,p[1],p[2]);
+    });
+    var out=mk('div','ch4-play-out',box);
+    var ORDER=['b','g','w','s'];
+
+    function refresh(){
+      var score=0,conv=0;
+      cells.forEach(function(b){var s=b.getAttribute('data-s');if(W[s]){score+=W[s];conv++;}});
+      var max=COLS*ROWS*1.2;
+      var drop=4.5*score/max;
+      var t=38.6-drop;
+      txt(temp,t.toFixed(1)+'℃',t.toFixed(1)+'°C');
+      thI.style.height=Math.max(6,(t-30)/10*100)+'%';
+      txt(goal,'已降温 '+drop.toFixed(1)+'℃ / 目标 4.5℃','−'+drop.toFixed(1)+'°C / target 4.5°C');
+      for(var r=0;r<ROWS;r++){
+        var clean=true;
+        for(var c=0;c<COLS;c++){if(cells[r*COLS+c].getAttribute('data-s')==='b'){clean=false;break;}}
+        winds[r].classList.toggle('on',clean);
+      }
+      var done=conv===cells.length;
+      if(done){
+        txt(out,'38.6℃ → '+t.toFixed(1)+'℃：屋顶绿化、雨水花园与下沉式绿地把雨水留住，口袋公园与纳凉专区把凉意送到家门口 —— 整座城改完，就是「凉岛」。',
+              '38.6°C → '+t.toFixed(1)+'°C: green roofs, rain gardens and sunken greens hold the water; pocket parks bring shade to the doorstep.');
+      }else{
+        txt(out,'已改造 '+conv+' / '+cells.length+' 格。绿楔与绿廊串联公园、湖泊、湿地与山体，让风穿城而过 —— 这就是「通风与蓝绿」。',
+              conv+' / '+cells.length+' blocks converted. Green wedges and corridors link parks, lakes and wetlands so wind can cross the city.');
+      }
+      markCard(cards[0],winds.some(function(w){return w.classList.contains('on');}));
+      markCard(cards[1],done);
+    }
+    cells.forEach(function(b){
+      b.addEventListener('click',function(){
+        var s=b.getAttribute('data-s');
+        var nx=ORDER[(ORDER.indexOf(s)+1)%ORDER.length];
+        b.setAttribute('data-s',nx);
+        sound(ORDER.indexOf(nx));
+        refresh();
+      });
+    });
+    refresh();
+  }
+
+  /* ---------- 3. 候鸟迁飞通道 ---------- */
+  function buildP2(g,cards){
+    var box=shell(g,'候鸟迁飞通道 · 逐个修复栖息地','Flyway · restore the habitats one by one',
+      '点亮路线上的栖息地','Light up the habitats along the route');
+    var route=mk('div','ch4-p2-route',box);
+    mk('div','ch4-p2-line',route);
+    var POS=[[6,62],[22,30],[38,66],[54,28],[70,64],[86,32]];
+    var NAME_ZH=['繁殖地','停歇地','补给站','越冬地','中转站','河口'];
+    var NAME_EN=['Breeding','Stopover','Refuel','Wintering','Transit','Estuary'];
+    var nodes=POS.map(function(p,i){
+      var n=mk('button','ch4-p2-node',route);
+      n.type='button';n.style.left=p[0]+'%';n.style.top=p[1]+'%';
+      txt(n,NAME_ZH[i],NAME_EN[i]);
+      return n;
+    });
+    var goalEl=mk('div','ch4-p2-goal',route);
+    goalEl.style.right='-4px';goalEl.style.left='auto';goalEl.style.transform='translate(0,-50%)';
+    goalEl.setAttribute('data-zh','栖');goalEl.setAttribute('data-en','Home');
+    goalEl.textContent=isEn()?'Home':'栖';
+    var bird=mk('div','ch4-p2-bird',route);
+    bird.style.left=POS[0][0]+'%';bird.style.top=POS[0][1]+'%';
+    bird.innerHTML='<svg viewBox="0 0 34 34" aria-hidden="true">'+
+      '<path d="M2 20 C9 8 15 9 17 16 C19 9 25 8 32 20 C25 16 20 17 17 24 C14 17 9 16 2 20 Z" '+
+      'fill="#fbe8bc" stroke="#8a5a20" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+    var out=mk('div','ch4-play-out',box);
+    var lit=0;
+
+    function refresh(){
+      nodes.forEach(function(n,i){
+        n.classList.toggle('on',i<lit);
+        n.classList.toggle('next',i===lit);
+      });
+      var p=lit===0?POS[0]:POS[Math.min(lit,POS.length-1)];
+      bird.style.left=p[0]+'%';bird.style.top=p[1]+'%';
+      var done=lit>=nodes.length;
+      goalEl.classList.toggle('on',done);
+      if(done){
+        bird.style.left='96%';bird.style.top='50%';
+        txt(out,'通道全线贯通：1140 处重要栖息地纳入保护修复，候鸟从繁殖地一路飞到河口。守护田间生灵，就是守护这条线。',
+              'The flyway is complete: 1,140 key habitats under protection, from breeding grounds to the estuary.');
+      }else{
+        txt(out,'已修复 '+lit+' / '+nodes.length+' 处栖息地。农药减施、绿色防控与统防统治，都是在为这条迁飞通道让路。',
+              lit+' / '+nodes.length+' habitats restored. Reduced pesticide use and green pest control clear the way for the flyway.');
+      }
+      markCard(cards[1],lit>=1);
+      markCard(cards[0],done);
+    }
+    nodes.forEach(function(n,i){
+      n.addEventListener('click',function(){
+        lit=(i===lit)?lit+1:i+1;
+        if(lit>nodes.length)lit=nodes.length;
+        sound(i%5);refresh();
+      });
+    });
+    refresh();
+  }
+
+  /* ---------- 4. 二十四节气倒计时 ---------- */
+  var TERMS=[
+    ['大寒','Major Cold'],['小寒','Minor Cold'],['冬至','Winter Solstice'],['大雪','Major Snow'],
+    ['小雪','Minor Snow'],['立冬','Start of Winter'],['霜降','Frost Descent'],['寒露','Cold Dew'],
+    ['秋分','Autumn Equinox'],['白露','White Dew'],['处暑','End of Heat'],['立秋','Start of Autumn'],
+    ['大暑','Major Heat'],['小暑','Minor Heat'],['夏至','Summer Solstice'],['芒种','Grain in Ear'],
+    ['小满','Grain Buds'],['立夏','Start of Summer'],['谷雨','Grain Rain'],['清明','Pure Brightness'],
+    ['春分','Spring Equinox'],['惊蛰','Awakening of Insects'],['雨水','Rain Water'],['立春','Start of Spring']
+  ];
+  function buildP3(g,cards){
+    var box=shell(g,'二十四节气倒计时 · 从大寒数到立春','The 24-term countdown · from Major Cold to Start of Spring',
+      '点「倒数下一格」，或直接点任意一格','Tap "Next", or tap any tile directly');
+    var grid=mk('div','ch4-p3-grid',box);
+    var tiles=TERMS.map(function(t,i){
+      var b=mk('button','ch4-p3-tile',grid);
+      b.type='button';
+      var n=mk('b','',b);n.textContent=String(24-i);
+      var s=mk('span','',b);txt(s,t[0],t[1]);
+      return b;
+    });
+    var ctl=mk('div','ch4-play-ctl',box);
+    var next=mk('button','ch4-play-btn',ctl);next.type='button';
+    var auto=mk('button','ch4-play-btn',ctl);auto.type='button';
+    var reset=mk('button','ch4-play-btn',ctl);reset.type='button';
+    txt(reset,'重来','Restart');
+    var out=mk('div','ch4-play-out',box);
+    var step=0,timer=0;
+
+    function refresh(){
+      tiles.forEach(function(t,i){
+        t.classList.toggle('on',i<step);
+        t.classList.toggle('next',i===step);
+        t.classList.toggle('fin',step>=TERMS.length&&i===TERMS.length-1);
+      });
+      if(step>=TERMS.length){
+        txt(out,'立春 · 东风解冻。2022 年北京冬奥会开幕式正是这样从大寒倒数到立春，让二十四节气走向世界 —— 调查建档是根，传播应用是叶。',
+              'Start of Spring · the east wind thaws the ice. The 2022 Beijing Winter Olympics opened with exactly this countdown, carrying the 24 terms to the world.');
+      }else{
+        txt(out,'倒数 '+String(24-step)+' · '+TERMS[step][0]+'。一路数下去，节气就这样一年年被重新接续。',
+              'Count '+String(24-step)+' · '+TERMS[step][1]+'. This is how the terms are handed on, year after year.');
+      }
+      markCard(cards[0],step>=1);
+      markCard(cards[1],step>=TERMS.length);
+    }
+    function stop(){if(timer){clearInterval(timer);timer=0;}txt(auto,'自动倒数','Auto play');}
+    function go(n){
+      step=Math.max(0,Math.min(TERMS.length,n));
+      sound(step%5);refresh();
+    }
+    next.addEventListener('click',function(){stop();go(step+1);});
+    tiles.forEach(function(t,i){
+      t.addEventListener('click',function(){stop();go(i<step?step:i+1);});
+    });
+    reset.addEventListener('click',function(){stop();go(0);});
+    auto.addEventListener('click',function(){
+      if(timer){stop();return;}
+      if(step>=TERMS.length)go(0);
+      txt(auto,'暂停','Pause');
+      timer=setInterval(function(){
+        if(step>=TERMS.length){stop();return;}
+        go(step+1);
+      },520);
+    });
+    txt(next,'倒数下一格','Next');
+    txt(auto,'自动倒数','Auto play');
+    refresh();
+  }
+
+  function boot(){
+    var groups=[].slice.call(document.querySelectorAll('.ch4-merge-groups .ch4-merge-group'));
+    if(!groups.length)return false;
+    groups.forEach(function(g){
+      if(g.getAttribute('data-play2'))return;
+      g.setAttribute('data-play2','1');
+      /* 清掉上一版交互块与旧条 */
+      [].slice.call(g.querySelectorAll('.ch4-play,.ch4-fx-bar')).forEach(function(b){b.remove();});
+      var cards=[].slice.call(g.querySelectorAll('.ch4-narr .ch4-dz-card'));
+      var idx=groups.indexOf(g);
+      try{
+        if(idx===0)buildA(g,cards);
+        else if(idx===1)buildP1(g,cards);
+        else if(idx===2)buildP2(g,cards);
+        else buildP3(g,cards);
+      }catch(err){}
+    });
+    return true;
+  }
+  function syncLang(){
+    [].slice.call(document.querySelectorAll('.ch4-play [data-zh]')).forEach(function(el){
+      var t=L(el.getAttribute('data-zh'),el.getAttribute('data-en'));
+      if(el.textContent!==t)el.textContent=t;
+    });
+  }
+  if(!boot()){
+    var tries=0;
+    var iv=setInterval(function(){if(boot()||++tries>60)clearInterval(iv);},250);
+  }
+  document.addEventListener('DOMContentLoaded',boot);
+  window.addEventListener('load',boot);
+  if(window.MutationObserver){
+    new MutationObserver(syncLang).observe(document.documentElement,
+      {attributes:true,attributeFilter:['class']});
+  }
+  [400,1400,3000].forEach(function(t){setTimeout(syncLang,t);});
+})();
+</script>
