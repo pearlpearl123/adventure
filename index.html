@@ -15259,3 +15259,46 @@ var m=0,iv2=setInterval(function(){if(splitFinale()||++m>120)clearInterval(iv2);
 window.__ch4FinaleSplit=splitFinale;
 })();
 </script>
+<style id="patch1228a_css">
+/* ===== 1228a：4 项修正 ===== */
+
+/* ① APEC 配对题：恢复左右两列（国家在左、线索在右），两列各自 5 行等高严格对齐 */
+#sceneGame #g3 .match-grid{display:grid!important;grid-template-columns:1fr 1fr!important;
+  grid-auto-rows:minmax(0,1fr)!important;gap:9px!important;margin-top:0!important}
+#sceneGame #g3 .match-col{display:flex!important;flex-direction:column!important;
+  gap:9px!important;min-height:0!important}
+html.i18n-en #sceneGame #g3 .match-col{gap:8px!important}
+#sceneGame #g3 .match-item{flex:1 1 0!important;min-height:0!important;overflow:hidden!important}
+
+/* ②③ 枝云装饰改为透明底视频正常混合：金色恢复浓艳，且不压暗青玉卷；
+      所有内容层 z-index 高于装饰层（z-index:1），装饰退到文本框的下一图层，不再挡住插图 */
+.ch2-screens{z-index:5!important}
+.intro-cloud{-webkit-mask-image:none!important;mask-image:none!important;opacity:1!important;
+  mix-blend-mode:normal!important}
+.intro-cloud video{mix-blend-mode:normal!important;opacity:.98!important;filter:none!important}
+.ch2-screen .ch2-inner{position:relative;z-index:2!important}
+[data-screen="0"] .ch2-lead{position:relative;z-index:2!important}
+
+/* ④ 再次体验按钮：不再全局悬浮，固定于尾声最后一屏正下方居中 */
+.ch4-retest-fab{position:absolute!important;left:50%!important;right:auto!important;
+  bottom:max(28px,4vh)!important;z-index:8!important;
+  transform:translateX(-50%) scale(.78) translateY(12px)}
+.ch4-retest-fab.on{transform:translateX(-50%) scale(1);animation:ch4FabGold 3s ease-in-out infinite}
+.ch4-retest-fab:hover{transform:translateX(-50%) scale(1.06)}
+.ch4-retest-fab:active{transform:translateX(-50%) scale(.96)}
+</style>
+
+<script id="patch1228a_js">
+(function(){
+'use strict';
+/* ④ 把「再次体验」按钮移入尾声最后一屏，随该屏定位，不再跟随视口悬浮 */
+var n=0,iv=setInterval(function(){
+  var fin=document.querySelector('.ch4-screen[data-screen="6"]'),
+      btn=document.getElementById('ch4RetestFab');
+  if(fin&&btn){
+    if(btn.parentNode!==fin)fin.appendChild(btn);
+    clearInterval(iv);
+  }else if(++n>120){clearInterval(iv);}
+},100);
+})();
+</script>
