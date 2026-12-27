@@ -15302,3 +15302,68 @@ var n=0,iv=setInterval(function(){
 },100);
 })();
 </script>
+<style id="patch1228b_css">
+/* ===== 1228b：装饰还原、数字统一、四个小标题统一 + 简介 ===== */
+
+/* ① 装饰：透明底提亮金枝视频恢复正常混合，金色浓艳与上传原稿一致（已替换素材） */
+.intro-cloud{mix-blend-mode:normal!important;opacity:1!important;-webkit-mask-image:none!important;mask-image:none!important}
+.intro-cloud video{mix-blend-mode:normal!important;opacity:1!important;filter:none!important}
+.ch2-screen .ch2-inner{position:relative;z-index:2!important}
+
+/* ② 悉尼宣言要点编号：英文模式全部阿拉伯数字 1-5（中文模式保持 一二三四五） */
+html.i18n-en #ch3SumNav{counter-reset:sumnum}
+html.i18n-en #ch3SumNav .ch3-sum-num{font-size:0!important;letter-spacing:0!important}
+html.i18n-en #ch3SumNav .ch3-sum-num::after{counter-increment:sumnum;content:counter(sumnum);
+  font-size:11px!important;letter-spacing:.2em!important;color:#a84a30!important;font-weight:700!important}
+
+/* ③ 第四章四个小标题：统一字号、行距、上下间距 */
+.ch4-screen[data-screen="3"] .ch4-merge-title,
+.ch4-screen[data-screen="4"] .ch4-merge-title{
+  font-size:clamp(21px,1.95vw,28px)!important;line-height:1.3!important;
+  letter-spacing:.06em!important;font-weight:700!important;
+  margin:0!important;padding:0!important;text-align:center!important}
+html.i18n-en .ch4-screen[data-screen="3"] .ch4-merge-title,
+html.i18n-en .ch4-screen[data-screen="4"] .ch4-merge-title{
+  font-size:clamp(21px,1.95vw,28px)!important;letter-spacing:.02em!important}
+.ch4-screen[data-screen="3"] .ch4-merge-group,
+.ch4-screen[data-screen="4"] .ch4-merge-group{gap:8px!important;margin:0!important;padding:0!important}
+.ch4-screen[data-screen="3"] .ch4-merge-groups,
+.ch4-screen[data-screen="4"] .ch4-merge-groups{gap:12px!important}
+.ch4-screen[data-screen="3"] .ch4-inner,
+.ch4-screen[data-screen="4"] .ch4-inner{padding-top:1.5vh!important;padding-bottom:1.5vh!important}
+
+/* 标题下的一句简短介绍 */
+.ch4-merge-intro{margin:0!important;text-align:center!important;
+  font-size:clamp(11.5px,1.02vw,14px)!important;line-height:1.45!important;
+  letter-spacing:.04em!important;color:rgba(244,228,194,.86)!important;
+  text-shadow:0 1px 6px rgba(0,0,0,.35)!important}
+html.i18n-en .ch4-merge-intro{font-size:clamp(11px,.94vw,13px)!important;letter-spacing:0!important;
+  color:rgba(240,226,200,.88)!important}
+.ch4-merge-intro .en-only{display:none!important}
+html.i18n-en .ch4-merge-intro .zh-only{display:none!important}
+html.i18n-en .ch4-merge-intro .en-only{display:inline!important}
+</style>
+
+<script id="patch1228b_js">
+(function(){
+'use strict';
+var INTRO=[
+  /* 屏3：气候变暖 / 地域与热岛 */
+  ['温度提前拨动了春花秋叶的时间链','A warmer world moves the whole chain of spring blooms and autumn leaves earlier.'],
+  ['一方水土各有节律，城市也另造了小气候','Every place keeps its own rhythm, and cities make a microclimate of their own.'],
+  /* 屏4：生产与生活 / 历法与认知 */
+  ['农时与日常被重新安排，节气仍在身边','Farming calendars and daily life are rearranged, yet the solar terms stay close.'],
+  ['天文尺精准，却仍要听见大地的回音','The astronomical calendar is precise, yet it must listen to the earth.']
+];
+var groups=[].slice.call(document.querySelectorAll('.ch4-screen[data-screen="3"] .ch4-merge-group, .ch4-screen[data-screen="4"] .ch4-merge-group'));
+groups.forEach(function(g,i){
+  if(!INTRO[i]||g.querySelector('.ch4-merge-intro'))return;
+  var t=g.querySelector('.ch4-merge-title');if(!t)return;
+  var p=document.createElement('p');
+  p.className='ch4-merge-intro';
+  p.setAttribute('data-i18n-skip','');
+  p.innerHTML='<span class="zh-only">'+INTRO[i][0]+'</span><span class="en-only">'+INTRO[i][1]+'</span>';
+  t.parentNode.insertBefore(p,t.nextSibling);
+});
+})();
+</script>
