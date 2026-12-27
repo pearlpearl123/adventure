@@ -11777,3 +11777,49 @@ html.i18n-en .ch1-text{
   text-shadow:0 0 10px rgba(0,0,0,.85),0 1px 3px rgba(0,0,0,.9)!important;
   letter-spacing:.16em!important}
 </style>
+<script id="patch1227e_scene_click_seal">
+/* 隐藏场景点击封锁：目录左右圆盘在配对游戏 / 第一章长卷期间不得响应点击。
+   根因：patch1226f 的 `.menu-navbtn.prev,.menu-navbtn.next{pointer-events:auto!important}`
+   与锁定区 `.scene:not(.on) *{pointer-events:none!important}` 同特异性且位置在后，
+   覆盖了封锁；而 #sceneMenu 隐藏时只有 opacity:0、z-index(40) 高于 #sceneGame(30)，
+   于是这对箭头在配对游戏里「透明但可点」，点中即 jumpToChapterCover(1) 直达第二章封面。
+   注意：不改按钮 disabled 状态，避免破坏目录页自身的首末章禁用逻辑与外观。 */
+(function(){
+  function seal(){
+    var menu=document.getElementById('sceneMenu');
+    if(!menu)return;
+    ['menuPrev','menuNext'].forEach(function(id){
+      var b=document.getElementById(id);
+      if(!b||b.getAttribute('data-seal')==='1')return;
+      b.setAttribute('data-seal','1');
+      /* 捕获阶段：菜单场景未激活时吞掉点击，拦住所有已挂载 / 后续 clone 的监听 */
+      b.addEventListener('click',function(e){
+        var m=document.getElementById('sceneMenu');
+        if(!m||!m.classList.contains('on')){
+          e.stopImmediatePropagation();e.preventDefault();
+          return false;
+        }
+      },true);
+      /* 键盘回车/空格同理 */
+      b.addEventListener('keydown',function(e){
+        var m=document.getElementById('sceneMenu');
+        if(m&&!m.classList.contains('on')){e.stopImmediatePropagation();e.preventDefault();}
+      },true);
+    });
+  }
+  seal();
+  /* 箭头被 8228 / 11115 / 11341 三处补丁 clone 替换过，需持续重新挂载 */
+  setInterval(seal,700);
+  if(window.MutationObserver){
+    new MutationObserver(seal).observe(document.documentElement,{childList:true,subtree:true});
+  }
+})();
+</script>
+<style id="patch1227e_scene_click_seal_css">
+/* 隐藏场景内的一切元素彻底不可点：特异性高于补丁区所有 pointer-events:auto!important */
+html body #app .scene:not(.on),
+html body #app .scene:not(.on) *,
+html body #app .scene:not(.on) .menu-navbtn,
+html body #app .scene:not(.on) .menu-navbtn.prev,
+html body #app .scene:not(.on) .menu-navbtn.next{pointer-events:none!important}
+</style>
