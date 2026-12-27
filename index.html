@@ -11707,3 +11707,73 @@ html.i18n-en .ch1-text{
 .ch1-title{color:#3a2618!important;
   text-shadow:0 0 12px rgba(255,250,238,.96),0 0 4px rgba(255,250,238,.92),0 1px 0 rgba(255,255,255,.92)!important}
 </style>
+
+<script id="patch1227d_match_guard">
+/* 第一章 APEC 配对：选错后清空已选状态 + 蝴蝶终章防误触 */
+(function(){
+  var grid=document.getElementById('g3');
+  if(grid&&grid.getAttribute('data-guard')!=='1'){
+    grid.setAttribute('data-guard','1');
+    var wrongPending=false;
+    /* 捕获阶段：上一次是选错时，先把残留的选中项取消，再重新派发本次点击，
+       使其成为全新起点，而不是拿上一轮的选中项继续配对 */
+    grid.addEventListener('click',function(e){
+      if(!wrongPending)return;
+      var btn=e.target&&e.target.closest?e.target.closest('.match-item'):null;
+      if(!btn||btn.disabled)return;
+      wrongPending=false;
+      var sel=grid.querySelector('.match-item.sel');
+      e.stopImmediatePropagation();e.preventDefault();
+      if(sel&&sel!==btn&&!sel.disabled){try{sel.click();}catch(err){}}
+      setTimeout(function(){if(!btn.disabled){try{btn.click();}catch(err){}}},0);
+    },true);
+    /* 冒泡阶段：点击后判定是否处于「选错」状态 */
+    grid.addEventListener('click',function(){
+      setTimeout(function(){
+        var fb=document.getElementById('g3fb');
+        if(!fb)return;
+        var isWrong=/并不是一对|not a pair/i.test(fb.textContent||'');
+        wrongPending=isWrong;
+        if(isWrong){
+          var sel=grid.querySelector('.match-item.sel');
+          if(sel)sel.classList.remove('sel');
+        }
+      },0);
+    },false);
+  }
+
+  /* 蝴蝶终章：飞行与刚落定期间不可点，落定 1.8 秒后才开放点击，避免连点误触跳章 */
+  var layer=document.getElementById('bfLayer'),bf=document.getElementById('bfButterfly');
+  if(layer&&bf&&layer.getAttribute('data-guard')!=='1'){
+    layer.setAttribute('data-guard','1');
+    var iv=0;
+    function lock(){if(iv){clearInterval(iv);iv=0;}}
+    function arm(){
+      lock();
+      iv=setInterval(function(){
+        if(!layer.classList.contains('on')){lock();bf.style.pointerEvents='none';return;}
+        if(bf.classList.contains('live')){
+          lock();
+          bf.style.pointerEvents='none';
+          setTimeout(function(){
+            if(layer.classList.contains('on')&&bf.classList.contains('live')){
+              bf.style.pointerEvents='auto';
+            }
+          },1800);
+        }
+      },90);
+    }
+    new MutationObserver(function(){
+      if(layer.classList.contains('on')){bf.style.pointerEvents='none';arm();}
+      else{lock();bf.style.pointerEvents='none';}
+    }).observe(layer,{attributes:true,attributeFilter:['class']});
+    bf.style.pointerEvents='none';
+  }
+})();
+</script>
+<style id="patch1227d_bf_tap_clear">
+/* 蝴蝶引导文字：加大对比并明确「轻点蝴蝶」，避免用户误以为要点别处 */
+.bf-tap{color:#fff6dc!important;
+  text-shadow:0 0 10px rgba(0,0,0,.85),0 1px 3px rgba(0,0,0,.9)!important;
+  letter-spacing:.16em!important}
+</style>
