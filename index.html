@@ -13044,3 +13044,363 @@ html.i18n-en .ch1-title{
   [400,1400,3000].forEach(function(t){setTimeout(syncLang,t);});
 })();
 </script>
+
+
+
+<style id="patch1227j_note_en">
+/* ============ 1227j-1：第一章残简卡英文排版 ============
+   根因：① <b>器物名</b> 与后文文本节点之间没有空格，中文不需要、英文必须，
+        所以出现 "SundialRaising"、"'Huainanzi'Gathering"、"GlobeHolding" 粘连；
+      ② 英文比中文长 2~3 倍，6 段在 213px 宽 × 198px 高的框里放不下（scrollHeight 330），
+        文字溢出到卡片外；
+      ③ 英文长句居中对齐很难读。 */
+/* 顶部留出 56px，避开固定在视口顶部的语言切换按钮 */
+html.i18n-en .scroll-mask{padding-top:56px!important;box-sizing:border-box!important}
+html.i18n-en .scroll-note{
+  width:auto!important;height:min(86vh,700px)!important;
+  aspect-ratio:1344/1792!important}
+html.i18n-en .scroll-note-inner{
+  width:88%!important;height:92%!important;padding:2.5% 0 1.2%!important}
+html.i18n-en .scroll-note-tag{
+  letter-spacing:.12em!important;padding:.2em .8em .26em!important;
+  font-size:clamp(11px,.9vw,14px)!important;margin-bottom:.45em!important}
+html.i18n-en .scroll-note-btn{
+  letter-spacing:.08em!important;padding:.36em 1.15em .4em!important;
+  font-size:clamp(11.5px,.95vw,14.5px)!important;margin-top:.25em!important}
+html.i18n-en .scroll-note-text{
+  gap:.24em!important;justify-content:center!important;
+  overflow-y:auto!important;overflow-x:hidden!important;
+  scrollbar-width:thin!important;padding-right:2px!important}
+html.i18n-en .scroll-note-text p{
+  font-size:clamp(9.5px,.8vw,12px)!important;line-height:1.42!important;
+  letter-spacing:0!important;text-align:left!important;
+  font-family:Georgia,"Times New Roman",serif!important}
+/* 器物名与正文之间补出间距（中文态不需要） */
+html.i18n-en .scroll-note-text p b{margin-right:.45em!important;color:#8a5a20}
+html.i18n-en .scroll-note-text .scroll-note-unlock{text-align:center!important}
+</style>
+
+<style id="patch1227j_ch4_photo">
+/* ============ 1227j-2：第四章卡片竖图完整显示 ============
+   根因：patch1227i 把图片区锁成 145×127 + object-fit:cover，
+        竖图（原始比例 0.66~0.76）被裁掉上下大半，只剩中间一条；
+        而卡片下方实测还空着 23~41px 没被利用。 */
+/* 图片区撑满卡片整列高度，框尺寸由 JS 按原始比例算，cover 不再裁掉内容 */
+.ch4-narr .ch4-dz-card .ch4-photos{
+  align-self:stretch!important;height:auto!important;max-height:none!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  overflow:visible!important;margin:0!important;min-height:0!important}
+.ch4-narr .ch4-dz-card .ch4-photo{
+  max-height:none!important;max-width:none!important;flex:0 0 auto!important;
+  background:rgba(6,16,32,.55)!important}
+.ch4-narr .ch4-dz-card .ch4-photo img{
+  max-height:none!important;max-width:none!important;display:block!important}
+</style>
+
+<script id="patch1227j_ch4_photo_js">
+/* 逐张按原始比例算出框尺寸，让 cover 不再裁掉任何内容 */
+(function(){
+  'use strict';
+  function fit(){
+    var cards=[].slice.call(document.querySelectorAll('.ch4-narr .ch4-dz-card'));
+    for(var i=0;i<cards.length;i++){
+      var card=cards[i],ph=card.querySelector('.ch4-photos');
+      if(!ph)continue;
+      var cs=getComputedStyle(card);
+      var padT=parseFloat(cs.paddingTop)||0,padB=parseFloat(cs.paddingBottom)||0;
+      /* 可用高度 = 卡片内容区高度；可用宽度 = 图片列宽 */
+      var H=card.clientHeight-padT-padB;
+      var W=ph.clientWidth;
+      if(H<24||W<24)continue;
+      var btns=[].slice.call(ph.querySelectorAll('.ch4-photo'));
+      for(var j=0;j<btns.length;j++){
+        var b=btns[j],im=b.querySelector('img');
+        if(!im)continue;
+        var nw=im.naturalWidth,nh=im.naturalHeight;
+        if(!nw||!nh)continue;
+        var r=nw/nh,w=W,h=w/r;
+        if(h>H){h=H;w=h*r;}
+        /* 用 important 覆盖 patch1227i 的 height:128px!important */
+        b.style.setProperty('width',Math.round(w)+'px','important');
+        b.style.setProperty('height',Math.round(h)+'px','important');
+        im.style.setProperty('width','100%','important');
+        im.style.setProperty('height','100%','important');
+        im.style.setProperty('object-fit','cover','important');
+        im.style.setProperty('object-position','center','important');
+        b.setAttribute('data-fit','1');
+      }
+    }
+  }
+  var pending=0;
+  function run(){
+    if(pending)return;
+    pending=requestAnimationFrame(function(){pending=0;fit();});
+  }
+  function boot(){
+    run();
+    [].slice.call(document.querySelectorAll('.ch4-narr .ch4-photo img')).forEach(function(im){
+      if(!im.complete)im.addEventListener('load',run,{once:true});
+    });
+  }
+  if(!boot()){
+    var tries=0;
+    var iv=setInterval(function(){if(boot()||++tries>60)clearInterval(iv);},250);
+  }
+  document.addEventListener('DOMContentLoaded',boot);
+  window.addEventListener('load',boot);
+  [400,1200,2600,4200].forEach(function(t){setTimeout(run,t);});
+  window.addEventListener('resize',run);
+  if(window.ResizeObserver){
+    try{
+      new ResizeObserver(run).observe(document.documentElement);
+    }catch(e){}
+  }
+})();
+</script>
+
+<style id="patch1227j_ch4_p3_css">
+/* ============ 1227j-3：第 4 组交互重做 ——「节气记忆建档与传播」 ============ */
+.ch4-q{display:flex;flex-direction:column;gap:6px}
+.ch4-q-row{display:flex;align-items:center;gap:9px}
+.ch4-q-lab{
+  flex:none;width:5.6em;font-size:11.5px;letter-spacing:.06em;
+  color:#f0d494;opacity:.9;text-align:right}
+.ch4-q-cards{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.ch4-q-card{
+  cursor:pointer;font-family:inherit;position:relative;overflow:hidden;
+  height:54px;padding:4px 3px;border-radius:10px;
+  border:1px solid rgba(240,212,148,.26);background:rgba(255,255,255,.04);
+  color:#8fa6b4;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+  transition:all .28s cubic-bezier(.22,.8,.3,1)}
+.ch4-q-card i{
+  font-style:normal;font-size:13px;line-height:1;
+  width:20px;height:20px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(240,212,148,.12);color:#f0d494;
+  transition:all .28s cubic-bezier(.22,.8,.3,1)}
+.ch4-q-card span{font-size:10px;letter-spacing:.01em;line-height:1.12;text-align:center}
+.ch4-q-card em{
+  font-style:normal;font-size:8.5px;line-height:1.2;opacity:0;
+  max-height:0;overflow:hidden;transition:all .28s ease;color:#cfe9e1}
+.ch4-q-card:hover{border-color:rgba(240,212,148,.6);transform:translateY(-1px)}
+.ch4-q-card.on{
+  background:linear-gradient(145deg,rgba(240,212,148,.24),rgba(240,212,148,.07));
+  border-color:#f0d494;color:#fff4d8;
+  box-shadow:0 0 14px rgba(240,212,148,.22)}
+.ch4-q-card.on i{background:#f0d494;color:#12203a}
+.ch4-q-card.on em{opacity:1;max-height:22px;margin-top:1px}
+
+.ch4-q-chans{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.ch4-q-chan{
+  cursor:pointer;font-family:inherit;height:31px;padding:0 6px;border-radius:9px;
+  border:1px solid rgba(240,212,148,.2);background:rgba(255,255,255,.03);
+  color:#7f96a4;font-size:11px;letter-spacing:.02em;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  transition:all .26s cubic-bezier(.22,.8,.3,1)}
+.ch4-q-chan b{font-weight:400;font-size:10px;opacity:.7}
+.ch4-q-chan:hover{border-color:rgba(150,215,200,.6)}
+.ch4-q-chan.on{
+  background:linear-gradient(145deg,rgba(150,215,200,.28),rgba(150,215,200,.09));
+  border-color:#96d7c8;color:#f1fffa;box-shadow:0 0 14px rgba(150,215,200,.22)}
+.ch4-q-chan.on b{opacity:1;color:#b9f0e0}
+.ch4-q-row.locked .ch4-q-chans{opacity:.34;pointer-events:none;filter:saturate(.4)}
+.ch4-q-lock{
+  flex:none;font-size:10.5px;color:#8fa6b4;letter-spacing:.04em;
+  padding:2px 9px;border-radius:999px;border:1px dashed rgba(240,212,148,.3)}
+.ch4-q-row:not(.locked) .ch4-q-lock{display:none}
+.ch4-q-bar{display:flex;align-items:center;gap:9px}
+.ch4-q-bar>span:first-child{font-size:11.5px;color:#c9d8e2;letter-spacing:.03em;flex:none;width:5.6em;text-align:right}
+.ch4-q-track{
+  flex:1;height:11px;border-radius:6px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(240,212,148,.22);overflow:hidden}
+.ch4-q-track i{
+  display:block;height:100%;width:0;border-radius:6px;
+  background:linear-gradient(90deg,#c9a45c,#f0d494);
+  transition:width .55s cubic-bezier(.22,.8,.3,1)}
+.ch4-q-val{flex:none;width:5.2em;text-align:right;font-size:12px;font-weight:700;color:#f0d494;letter-spacing:.02em}
+
+@media (max-width:900px){
+  .ch4-q-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ch4-q-chans{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .ch4-q-row{flex-direction:column;align-items:stretch;gap:5px}
+  .ch4-q-lab,.ch4-q-bar>span:first-child{width:auto;text-align:left}
+}
+</style>
+
+<script id="patch1227j_ch4_p3_js">
+/* 第 4 组「历法与认知」交互重做：
+   原「二十四节气倒计时」只是连点 24 下看数字变化，没有决策、没有参与感。
+   换成「节气记忆建档与传播」—— 先翻开散落的节气记忆并归档（对应「调查与建档」），
+   归档 3 份后解锁传播渠道，逐个投放看触达人数累加（对应「传承与应用」）。
+   全程是「我们的行动」：把记忆找回来，再让它被用起来。 */
+(function(){
+  'use strict';
+  function isEn(){return document.documentElement.classList.contains('i18n-en');}
+  function L(z,e){return isEn()?e:z;}
+  function txt(el,z,e){
+    if(!el)return;
+    el.setAttribute('data-zh',z);el.setAttribute('data-en',e);
+    var t=L(z,e);
+    if(el.textContent!==t)el.textContent=t;
+  }
+  function mk(tag,cls,parent){
+    var e=document.createElement(tag);
+    if(cls)e.className=cls;
+    if(parent)parent.appendChild(e);
+    return e;
+  }
+  function sound(i){try{if(window.uiChime)window.uiChime(i);else if(window.ch4Chime)window.ch4Chime(i);}catch(e){}}
+
+  /* [图标, 中文名, 英文名, 中文注解, 英文注解] */
+  /* [中文图标, 英文图标, 中文名, 英文名, 中文注解, 英文注解] */
+  var MEM=[
+    ['传','1','口述传说','Oral legend','遂昌班春','Suichang spring rite'],
+    ['谣','2','民间歌谣','Folk song','鞭春牛','Whipping the spring ox'],
+    ['谚','3','农事谚语','Proverb','清明前后，种瓜点豆','Plant melons around Pure Brightness'],
+    ['俗','4','节令民俗','Custom','大暑送暑船','Sending off the heat boat'],
+    ['器','5','观测器物','Instrument','圭表与日晷','Gnomon and sundial'],
+    ['候','6','物候记录','Phenology','花开与雁来','Bloom and geese arrival']
+  ];
+  /* [中文名, 英文名, 中文触达, 英文触达, 万人] */
+  var CHAN=[
+    ['研学课堂','Study tours','12 万','120k',12],
+    ['科普节目','Science shows','380 万','3.8M',380],
+    ['智慧农业','Smart farming','45 万','450k',45],
+    ['城市市集','City markets','26 万','260k',26]
+  ];
+  var NEED=3;
+
+  function build(g,cards){
+    var box=mk('div','ch4-play',g);
+    box.setAttribute('data-i18n-skip','');
+    var hd=mk('div','ch4-play-hd',box);
+    var t=mk('div','ch4-play-t',hd);
+    txt(t,'节气记忆建档与传播 · 从调查到走进日常',
+          'Archiving solar-term memory · from survey to daily life');
+    var h=mk('div','ch4-play-hint',hd);
+    txt(h,'先翻开记忆归档，再投放到场景','Flip the memories to archive, then send them out');
+
+    var wrap=mk('div','ch4-q',box);
+
+    /* 第一行：记忆卡 */
+    var r1=mk('div','ch4-q-row',wrap);
+    var l1=mk('div','ch4-q-lab',r1);txt(l1,'① 调查建档','① Archive');
+    var cardBox=mk('div','ch4-q-cards',r1);
+    var cardEls=MEM.map(function(m,i){
+      var b=mk('button','ch4-q-card',cardBox);b.type='button';
+      var ic=mk('i','',b);txt(ic,m[0],m[1]);
+      var sp=mk('span','',b);txt(sp,m[2],m[3]);
+      var em=mk('em','',b);txt(em,m[4],m[5]);
+      return b;
+    });
+
+    /* 第二行：传播渠道 */
+    var r2=mk('div','ch4-q-row locked',wrap);
+    var l2=mk('div','ch4-q-lab',r2);txt(l2,'② 传播应用','② Spread');
+    var chanBox=mk('div','ch4-q-chans',r2);
+    var chanEls=CHAN.map(function(c){
+      var b=mk('button','ch4-q-chan',chanBox);b.type='button';
+      var sp=mk('span','',b);txt(sp,c[0],c[1]);
+      var bb=mk('b','',b);txt(bb,c[2],c[3]);
+      return b;
+    });
+    var lock=mk('div','ch4-q-lock',r2);
+    txt(lock,'先归档 3 份','Archive 3 first');
+
+    /* 第三行：触达进度 */
+    var r3=mk('div','ch4-q-bar',wrap);
+    var l3=mk('span','',r3);txt(l3,'触达人数','Reach');
+    var trk=mk('div','ch4-q-track',r3);var bar=mk('i','',trk);
+    var val=mk('span','ch4-q-val',r3);
+
+    var out=mk('div','ch4-play-out',box);
+    var filed=0,spread=0;
+
+    function refresh(){
+      var reach=0;
+      chanEls.forEach(function(b,i){if(b.classList.contains('on'))reach+=CHAN[i][4];});
+      spread=reach;
+      var open=filed>=NEED;
+      r2.classList.toggle('locked',!open);
+      var pct=Math.min(100,Math.round(reach/463*100));
+      bar.style.width=pct+'%';
+      /* reach 单位是「万人」：中文直接写万人，英文换算成 k / M */
+      var zhTxt=reach+' 万人';
+      var enTxt=reach>=100?((reach/100).toFixed(reach%100?2:0).replace(/\.?0+$/,''))+'M'
+                          :(reach*10)+'k';
+      txt(val,zhTxt,enTxt);
+
+      function enReach(v){
+        return v>=100?(v/100).toFixed(v%100?2:0).replace(/\.?0+$/,'')+' million':(v*10)+',000';
+      }
+      if(filed===0){
+        txt(out,'节气不是只写在日历上的字——它散落在口述、歌谣、谚语、民俗与器物里。先把这些记忆翻开、归档。',
+              'The solar terms do not live on the calendar alone—they survive in oral tales, songs, proverbs, customs and instruments. Flip them open and archive them first.');
+      }else if(!open){
+        txt(out,'已归档 '+filed+' / 6 份记忆。再翻 '+(NEED-filed)+' 份，就能把它们投放到今天的场景里。',
+              filed+' of 6 memories archived. Flip '+(NEED-filed)+' more to send them into today\'s scenes.');
+      }else if(spread===0){
+        txt(out,'已归档 '+filed+' / 6 份，传播渠道解锁了。选一个场景试试——记忆只有被用起来，才算真的活着。',
+              filed+' of 6 archived, channels unlocked. Pick a scene—memory only stays alive when it is put to use.');
+      }else if(filed<6){
+        txt(out,'已触达 '+spread+' 万人，还有 '+(6-filed)+' 份记忆没归档。研学、科普、智慧农业与城市市集，每多接一个场景，节气就多一种活法。',
+              'Reaching '+enReach(spread)+' people, with '+(6-filed)+' memories still unarchived. Each new scene gives the terms another way to live on.');
+      }else{
+        txt(out,'6 份记忆全部归档，触达 '+spread+' 万人。调查建档是根，传播应用是叶——根扎住了，叶才长得开。',
+              'All 6 archived, reaching '+enReach(spread)+' people. Archiving is the root, spreading the leaf.');
+      }
+      if(cards[0])cards[0].classList.toggle('ch4-fx-on',filed>=1);
+      if(cards[1])cards[1].classList.toggle('ch4-fx-on',spread>0);
+    }
+
+    cardEls.forEach(function(b,i){
+      b.addEventListener('click',function(){
+        if(b.classList.contains('on'))return;
+        b.classList.add('on');
+        filed++;
+        sound(filed%5);refresh();
+      });
+    });
+    chanEls.forEach(function(b,i){
+      b.addEventListener('click',function(){
+        b.classList.toggle('on');
+        sound((i+2)%5);refresh();
+      });
+    });
+    refresh();
+  }
+
+  function boot(){
+    var gs=[].slice.call(document.querySelectorAll('.ch4-merge-groups .ch4-merge-group'));
+    if(gs.length<4)return false;
+    var g=gs[3];
+    if(!g.getAttribute('data-play2'))return false;   /* 等 patch1227i 先建好 */
+    if(g.getAttribute('data-play3'))return true;
+    g.setAttribute('data-play3','1');
+    [].slice.call(g.querySelectorAll('.ch4-play,.ch4-fx-bar')).forEach(function(b){b.remove();});
+    var cards=[].slice.call(g.querySelectorAll('.ch4-narr .ch4-dz-card'));
+    try{build(g,cards);}catch(err){}
+    return true;
+  }
+  function syncLang(){
+    [].slice.call(document.querySelectorAll('.ch4-play [data-zh]')).forEach(function(el){
+      var t=L(el.getAttribute('data-zh'),el.getAttribute('data-en'));
+      if(el.textContent!==t)el.textContent=t;
+    });
+  }
+  if(!boot()){
+    var tries=0;
+    var iv=setInterval(function(){if(boot()||++tries>80)clearInterval(iv);},250);
+  }
+  document.addEventListener('DOMContentLoaded',boot);
+  window.addEventListener('load',boot);
+  if(window.MutationObserver){
+    new MutationObserver(syncLang).observe(document.documentElement,
+      {attributes:true,attributeFilter:['class']});
+  }
+  [500,1500,3000].forEach(function(t){setTimeout(syncLang,t);});
+})();
+</script>
