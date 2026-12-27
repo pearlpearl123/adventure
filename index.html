@@ -13404,3 +13404,434 @@ html.i18n-en .scroll-note-text .scroll-note-unlock{text-align:center!important}
   [500,1500,3000].forEach(function(t){setTimeout(syncLang,t);});
 })();
 </script>
+
+
+
+
+
+<style id="patch1227k_ach_css">
+/* ============ 1227k：第四章「行动成就」系统 ============
+   四组交互各有一个达标条件，达成即点亮一枚印章；四枚全亮触发终章成就。
+   成就坞与印章都是「看得见但不抢点击」：dock / seal 用 pointer-events:none，
+   只有终章弹层可点，避免重演「隐藏元素抢点击」的旧问题。 */
+
+/* 印章外挂在交互块右上角外侧：不占布局高度、不压块内任何文字与按钮 */
+.ch4-play{position:relative}
+.ch4-ach-seal{
+  position:absolute;top:-20px;right:10px;z-index:3;
+  width:30px;height:30px;border-radius:50%;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;
+  font-family:"STKaiti","KaiTi","Songti SC",serif;
+  font-size:14px;font-weight:700;line-height:1;letter-spacing:0;
+  border:1px dashed rgba(240,212,148,.34);background:rgba(9,21,40,.94);
+  color:rgba(240,212,148,.36);pointer-events:none;
+  transition:all .45s cubic-bezier(.22,.8,.3,1)}
+.ch4-ach-seal.on{
+  border:1px solid #f0d494;color:#12203a;
+  background:radial-gradient(circle at 35% 30%,#fff3cf,#f0d494 55%,#d9a94e);
+  box-shadow:0 0 0 3px rgba(240,212,148,.18),0 0 16px rgba(240,212,148,.6)}
+.ch4-ach-seal.all{pointer-events:auto;cursor:pointer}
+.ch4-ach-seal.pop{animation:ch4AchPop .85s cubic-bezier(.22,1.4,.3,1)}
+@keyframes ch4AchPop{
+  0%{transform:scale(.3) rotate(-30deg);opacity:0}
+  50%{transform:scale(1.32) rotate(8deg);opacity:1}
+  100%{transform:scale(1) rotate(0);opacity:1}}
+
+/* 解锁提示 */
+.ch4-ach-toast{
+  position:fixed;left:50%;bottom:30px;z-index:80;
+  transform:translate(-50%,14px);
+  display:flex;align-items:center;gap:13px;
+  padding:11px 24px 12px;border-radius:999px;box-sizing:border-box;
+  background:linear-gradient(150deg,rgba(9,21,40,.96),rgba(15,33,56,.93));
+  border:1px solid rgba(240,212,148,.62);
+  box-shadow:0 14px 40px rgba(3,10,22,.6),0 0 26px rgba(240,212,148,.24);
+  color:#fbe9bd;font-family:"Songti SC","STSong","SimSun",serif;
+  opacity:0;pointer-events:none;white-space:nowrap;
+  transition:opacity .32s ease,transform .32s ease}
+.ch4-ach-toast.on{opacity:1;transform:translate(-50%,0)}
+.ch4-ach-toast i{
+  flex:none;width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-style:normal;
+  font-family:"STKaiti","KaiTi",serif;font-size:15px;font-weight:700;color:#12203a;
+  background:radial-gradient(circle at 35% 30%,#fff3cf,#f0d494 55%,#d9a94e);
+  box-shadow:0 0 14px rgba(240,212,148,.6)}
+.ch4-ach-toast>div{display:flex;flex-direction:column;gap:2px;text-align:left}
+.ch4-ach-line{display:flex;align-items:baseline;gap:8px}
+.ch4-ach-line>span:first-child{font-size:11px;letter-spacing:.2em;color:#b9cbd6}
+.ch4-ach-prog{font-size:11px;letter-spacing:.06em;color:#f0d494}
+.ch4-ach-toast b{font-size:15px;font-weight:700;letter-spacing:.1em;color:#fbe9bd}
+
+/* 终章成就弹层 */
+.ch4-ach-finale{
+  position:fixed;inset:0;z-index:75;display:none;
+  align-items:center;justify-content:center;padding:20px;box-sizing:border-box;
+  background:rgba(4,10,20,.64);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.ch4-ach-finale.on{display:flex}
+.ch4-ach-card{
+  width:min(580px,92vw);max-height:96vh;overflow-y:auto;box-sizing:border-box;
+  padding:clamp(14px,3.4vh,30px) clamp(18px,3vw,34px) clamp(12px,2.6vh,26px);
+  border-radius:26px;text-align:center;scrollbar-width:thin;
+  background:linear-gradient(150deg,rgba(9,21,40,.97),rgba(15,33,56,.94));
+  border:1px solid rgba(240,212,148,.58);
+  box-shadow:0 26px 70px rgba(3,10,22,.72),0 0 44px rgba(240,212,148,.2),
+    inset 0 1px 0 rgba(255,250,230,.22);
+  color:#f3e2b8;font-family:"Songti SC","STSong","SimSun",serif;
+  animation:ch4AchRise .6s cubic-bezier(.22,.8,.3,1)}
+@keyframes ch4AchRise{
+  0%{transform:translateY(22px) scale(.95);opacity:0}
+  100%{transform:none;opacity:1}}
+.ch4-ach-big{
+  width:clamp(44px,9vh,78px);height:clamp(44px,9vh,78px);
+  margin:0 auto clamp(4px,1.4vh,14px);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:"STKaiti","KaiTi",serif;font-size:clamp(18px,3.8vh,30px);
+  font-weight:700;color:#12203a;
+  background:radial-gradient(circle at 35% 30%,#fff6da,#f0d494 52%,#cf9c3c);
+  box-shadow:0 0 0 6px rgba(240,212,148,.16),0 0 34px rgba(240,212,148,.65)}
+.ch4-ach-eyebrow{font-size:11px;letter-spacing:.3em;color:#b9cbd6;margin:0 0 clamp(2px,.8vh,6px)}
+.ch4-ach-title{font-size:clamp(19px,4.2vh,31px);font-weight:700;letter-spacing:.16em;
+  color:#fbe9bd;margin:0 0 clamp(2px,.8vh,6px);text-shadow:0 2px 18px rgba(240,212,148,.35)}
+.ch4-ach-sub{font-size:12.5px;letter-spacing:.1em;color:#c9d8e2;margin:0 0 clamp(8px,2.2vh,18px)}
+.ch4-ach-list{display:flex;flex-direction:column;gap:clamp(3px,.8vh,8px);
+  margin:0 0 clamp(6px,1.7vh,18px);text-align:left}
+.ch4-ach-item{
+  display:flex;align-items:center;gap:12px;
+  padding:clamp(4px,1.1vh,9px) 13px;border-radius:13px;box-sizing:border-box;
+  background:rgba(240,212,148,.08);border:1px solid rgba(240,212,148,.24)}
+.ch4-ach-item i{
+  flex:none;width:clamp(24px,5.4vh,30px);height:clamp(24px,5.4vh,30px);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-style:normal;
+  font-family:"STKaiti","KaiTi",serif;font-size:12.5px;font-weight:700;color:#12203a;
+  background:radial-gradient(circle at 35% 30%,#fff3cf,#f0d494 55%,#d9a94e)}
+.ch4-ach-item div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ch4-ach-item b{font-size:12.5px;font-weight:700;letter-spacing:.08em;color:#fbe9bd}
+.ch4-ach-item span{font-size:11.5px;line-height:1.4;color:#c9d8e2}
+.ch4-ach-quote{
+  font-size:clamp(12px,2.5vh,13.5px);line-height:1.6;letter-spacing:.06em;color:#f3e2b8;
+  margin:0 0 clamp(7px,1.9vh,20px);padding:clamp(5px,1.4vh,12px) 16px;border-radius:13px;
+  background:rgba(150,215,200,.08);border:1px solid rgba(150,215,200,.26)}
+.ch4-ach-btn{
+  cursor:pointer;font-family:inherit;font-size:13.5px;letter-spacing:.16em;color:#12203a;
+  padding:clamp(6px,1.6vh,10px) 30px;border-radius:999px;border:1px solid #f0d494;
+  background:linear-gradient(145deg,#fff3cf,#f0d494 60%,#d9a94e);
+  box-shadow:0 6px 22px rgba(240,212,148,.34);transition:transform .16s,box-shadow .2s}
+.ch4-ach-btn:hover{box-shadow:0 8px 30px rgba(240,212,148,.5)}
+.ch4-ach-btn:active{transform:scale(.96)}
+
+@media (max-width:900px){
+  .ch4-ach-toast{bottom:22px;padding:9px 18px 10px}
+  .ch4-ach-toast b{font-size:13.5px}
+}
+@media (max-width:640px){
+  /* 窄屏交互块贴边，印章收回块内避免出视口 */
+  .ch4-ach-seal{width:26px;height:26px;font-size:12px;top:-17px;right:8px}
+  .ch4-ach-toast{bottom:14px;max-width:92vw;white-space:normal}
+}
+</style>
+
+<script id="patch1227k_ach_js">
+/* 第四章行动成就：
+   四组交互各有一个达标条件 —— 全部勾选行动 / 街区全部改成绿与水 /
+   栖息地全部修复 / 记忆全部归档且渠道全接通。
+   每达成一项点亮一枚印章（并响五声玉磬上行琶音），四枚全亮触发终章成就。
+   判定完全读 DOM，不改动任何既有闭包状态。 */
+(function(){
+  'use strict';
+  function isEn(){return document.documentElement.classList.contains('i18n-en');}
+  function L(z,e){return isEn()?e:z;}
+  function txt(el,z,e){
+    if(!el)return;
+    el.setAttribute('data-zh',z);el.setAttribute('data-en',e);
+    var t=L(z,e);
+    if(el.textContent!==t)el.textContent=t;
+  }
+  function mk(tag,cls,parent){
+    var e=document.createElement(tag);
+    if(cls)e.className=cls;
+    if(parent)parent.appendChild(e);
+    return e;
+  }
+  function chime(i){try{if(window.uiChime)window.uiChime(i);else if(window.ch4Chime)window.ch4Chime(i);}catch(e){}}
+  function fanfare(delay){
+    [0,1,2,3,4].forEach(function(s,i){
+      setTimeout(function(){chime(s);},(delay||0)+i*115);
+    });
+  }
+  function t1(e){return e?(e.textContent||'').trim():'';}
+  /* 温度单位只在英文态换成 °C，中文态保留 ℃ */
+  function c2f(s){return isEn()?(s||'').replace(/℃/g,'°C'):(s||'');}
+
+  /* 四枚成就：cz/ce=印章字（中/英），nz/ne=名称，test=达标判定，desc=达成描述 */
+  var ACH=[
+    {
+      cz:'止',ce:'1',nz:'压住曲线',ne:'Holding the Curve',
+      test:function(g){
+        var c=g.querySelectorAll('.ch4-a-chip');
+        return c.length>=4&&g.querySelectorAll('.ch4-a-chip.on').length>=c.length;
+      },
+      desc:function(g){
+        var v=c2f(t1(g.querySelector('.ch4-a-val.ours')));
+        return ['四项行动全部落实，2050 年升温被压在 '+v,
+                'All four actions in place: 2050 warming held to '+v];
+      }
+    },
+    {
+      cz:'凉',ce:'2',nz:'凉岛',ne:'Cool Island',
+      test:function(g){
+        var c=g.querySelectorAll('.ch4-p1-cell');
+        return c.length>0&&g.querySelectorAll('.ch4-p1-cell[data-s="b"]').length===0;
+      },
+      desc:function(g){
+        var v=c2f(t1(g.querySelector('.ch4-p1-temp')));
+        return ['街区全部改成绿与水，全城降到 '+v,
+                'Every block turned green and blue: the city drops to '+v];
+      }
+    },
+    {
+      cz:'归',ce:'3',nz:'归途',ne:'Homeward',
+      test:function(g){
+        var n=g.querySelectorAll('.ch4-p2-node');
+        return n.length>0&&g.querySelectorAll('.ch4-p2-node.on').length>=n.length;
+      },
+      desc:function(g){
+        return ['6 处栖息地全部修复，候鸟通道全线贯通',
+                'All 6 habitats restored: the flyway is complete'];
+      }
+    },
+    {
+      cz:'传',ce:'4',nz:'传续',ne:'Passed On',
+      test:function(g){
+        var a=g.querySelectorAll('.ch4-q-card'),b=g.querySelectorAll('.ch4-q-chan');
+        return a.length>0&&b.length>0&&
+          g.querySelectorAll('.ch4-q-card.on').length>=a.length&&
+          g.querySelectorAll('.ch4-q-chan.on').length>=b.length;
+      },
+      desc:function(g){
+        var v=t1(g.querySelector('.ch4-q-val'));
+        return ['记忆全部归档、渠道全部接通，触达 '+v,
+                'All memories archived and channels live, reaching '+v];
+      }
+    }
+  ];
+
+  var got=[false,false,false,false];
+  var toast=null,toastIc=null,toastLab=null,toastProg=null,toastName=null;
+  var finale=null,finaleBuilt=false,finaleShown=false;
+
+  /* ---------- 构建提示条 ---------- */
+  function ensureUI(){
+    var app=document.getElementById('ch4App');
+    if(!app)return false;
+    if(!toast){
+      toast=mk('div','ch4-ach-toast',app);
+      toast.setAttribute('data-i18n-skip','');
+      toastIc=mk('i','',toast);
+      var d=mk('div','',toast);
+      /* 标签与进度是两个并列 span：不能把进度放在带 data-zh 的元素里，
+         否则 syncLang 重设 textContent 会把进度节点整个抹掉 */
+      var line=mk('div','ch4-ach-line',d);
+      var lab=mk('span','',line);txt(lab,'成就达成','Achievement');
+      toastProg=mk('span','ch4-ach-prog',line);
+      toastName=mk('b','',d);
+    }
+    return true;
+  }
+
+  /* 每组交互块右上角外侧补一枚印章（boot 重建交互块后需要重新挂） */
+  function ensureSeal(g,i){
+    var play=g.querySelector('.ch4-play');
+    if(!play)return null;
+    var s=play.querySelector('.ch4-ach-seal');
+    if(!s){
+      s=mk('div','ch4-ach-seal',play);
+      s.setAttribute('data-i18n-skip','');
+      s.addEventListener('click',function(e){
+        e.stopPropagation();
+        if(got.every(Boolean))showFinale();
+      });
+    }
+    var a=ACH[i];
+    txt(s,a.cz,a.ce);
+    if(got[i]&&!s.classList.contains('on'))s.classList.add('on');
+    s.classList.toggle('all',got.every(Boolean));
+    return s;
+  }
+
+  function updateSeals(){
+    var gs=[].slice.call(document.querySelectorAll('.ch4-merge-groups .ch4-merge-group'));
+    for(var i=0;i<4&&i<gs.length;i++)ensureSeal(gs[i],i);
+  }
+
+  var toastTimer=null;
+  function showToast(i){
+    if(!toast)return;
+    var a=ACH[i];
+    txt(toastIc,a.cz,a.ce);
+    txt(toastName,a.nz,a.ne);
+    var n=got.filter(Boolean).length;
+    var p=n+'/4';
+    if(toastProg&&toastProg.textContent!==p)toastProg.textContent=p;
+    toast.classList.add('on');
+    if(toastTimer)clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove('on');},3600);
+  }
+
+  /* ---------- 终章弹层 ---------- */
+  function buildFinale(){
+    if(finaleBuilt)return;
+    var app=document.getElementById('ch4App');
+    if(!app)return;
+    finale=mk('div','ch4-ach-finale',app);
+    finale.setAttribute('data-i18n-skip','');
+    var card=mk('div','ch4-ach-card',finale);
+    var big=mk('div','ch4-ach-big',card);
+    txt(big,'四','4');
+    var eb=mk('p','ch4-ach-eyebrow',card);
+    txt(eb,'终章成就','Final achievement');
+    var ti=mk('h3','ch4-ach-title',card);
+    txt(ti,'四时守护者','Guardian of the Four Seasons');
+    var sub=mk('p','ch4-ach-sub',card);
+    txt(sub,'四项行动全部达成','All four actions completed');
+    var list=mk('div','ch4-ach-list',card);
+    ACH.forEach(function(a,i){
+      var it=mk('div','ch4-ach-item',list);
+      var ic=mk('i','',it);txt(ic,a.cz,a.ce);
+      var d=mk('div','',it);
+      var b=mk('b','',d);txt(b,a.nz,a.ne);
+      var sp=mk('span','',d);
+      sp.setAttribute('data-ach-desc',String(i));
+      it.setAttribute('data-ach-idx',String(i));
+      d.appendChild(sp);
+    });
+    var q=mk('p','ch4-ach-quote',card);
+    txt(q,'物候会偏移，约定却不该散 —— 你刚刚做的，就是把这份约定接下去。',
+          'Phenology may drift, but the pact should hold — what you just did is carry it on.');
+    var btn=mk('button','ch4-ach-btn',card);
+    btn.type='button';
+    txt(btn,'收下这份成就','Claim this achievement');
+    btn.addEventListener('click',function(e){e.stopPropagation();hideFinale();});
+    finale.addEventListener('click',function(e){if(e.target===finale)hideFinale();});
+    finaleBuilt=true;
+  }
+
+  function fillFinale(){
+    if(!finale)return;
+    var gs=[].slice.call(document.querySelectorAll('.ch4-merge-groups .ch4-merge-group'));
+    [].slice.call(finale.querySelectorAll('[data-ach-desc]')).forEach(function(sp){
+      var i=parseInt(sp.getAttribute('data-ach-desc'),10);
+      var g=gs[i];
+      var d=(g&&ACH[i])?ACH[i].desc(g):['',''];
+      txt(sp,d[0],d[1]);
+    });
+  }
+
+  function showFinale(){
+    if(!finaleBuilt)buildFinale();
+    if(!finale)return;
+    fillFinale();
+    finale.classList.add('on');
+    finaleShown=true;
+    fanfare(120);
+  }
+  function hideFinale(){
+    if(finale)finale.classList.remove('on');
+  }
+
+  /* ---------- 判定 ---------- */
+  function unlock(i,g){
+    got[i]=true;
+    var seal=ensureSeal(g,i);
+    if(seal){seal.classList.add('on');seal.classList.remove('pop');void seal.offsetWidth;seal.classList.add('pop');}
+    fanfare(0);
+    showToast(i);
+    updateSeals();
+    if(got.every(Boolean)&&!finaleShown){
+      setTimeout(function(){showFinale();},1900);
+    }
+  }
+
+  var pending=false;
+  function evaluate(){
+    pending=false;
+    if(!ensureUI())return;
+    var app=document.getElementById('ch4App');
+    if(!app||!app.classList.contains('on'))return;
+    var gs=[].slice.call(document.querySelectorAll('.ch4-merge-groups .ch4-merge-group'));
+    if(gs.length<4)return;
+    for(var i=0;i<4;i++){
+      var g=gs[i];
+      ensureSeal(g,i);
+      if(got[i])continue;
+      var ok=false;
+      try{ok=ACH[i].test(g);}catch(e){ok=false;}
+      if(ok)unlock(i,g);
+    }
+    updateSeals();
+  }
+  function schedule(){
+    if(pending)return;
+    pending=true;
+    setTimeout(evaluate,90);
+  }
+
+  function syncLang(){
+    [].slice.call(document.querySelectorAll('.ch4-ach-toast [data-zh],.ch4-ach-finale [data-zh],.ch4-ach-seal[data-zh]'))
+      .forEach(function(el){
+        var t=L(el.getAttribute('data-zh'),el.getAttribute('data-en'));
+        if(el.textContent!==t)el.textContent=t;
+      });
+    fillFinale();
+    updateSeals();
+  }
+
+  /* 启动：等四组交互块都建好再开始判定 */
+  function ready(){
+    var gs=[].slice.call(document.querySelectorAll('.ch4-merge-groups .ch4-merge-group'));
+    if(gs.length<4)return false;
+    for(var i=0;i<4;i++){if(!gs[i].querySelector('.ch4-play'))return false;}
+    return true;
+  }
+  function start(){
+    if(!ensureUI())return;
+    schedule();
+  }
+  if(!ready()){
+    var tries=0;
+    var iv=setInterval(function(){
+      if(ready()||++tries>80){clearInterval(iv);start();}
+    },250);
+  }else{start();}
+  document.addEventListener('DOMContentLoaded',start);
+  window.addEventListener('load',start);
+
+  /* 点击与 DOM 变化都触发一次判定（debounce） */
+  document.addEventListener('click',function(e){
+    var app=document.getElementById('ch4App');
+    if(!app||!app.contains(e.target))return;
+    schedule();
+  },true);
+
+  if(window.MutationObserver){
+    var mo=new MutationObserver(function(muts){
+      var app=document.getElementById('ch4App');
+      if(!app)return;
+      for(var i=0;i<muts.length;i++){
+        var t=muts[i].target;
+        if(t&&app.contains(t)){schedule();return;}
+      }
+    });
+    var appEl=document.getElementById('ch4App');
+    if(appEl){
+      mo.observe(appEl,{subtree:true,attributes:true,attributeFilter:['class','data-s'],childList:true});
+    }
+    new MutationObserver(syncLang).observe(document.documentElement,
+      {attributes:true,attributeFilter:['class']});
+  }
+  [600,1600,3200].forEach(function(t){setTimeout(function(){schedule();syncLang();},t);});
+
+  /* 调试/验证接口（不影响页面行为） */
+  window.__ch4Ach={state:function(){return got.slice();},showFinale:showFinale,hideFinale:hideFinale};
+})();
+</script>
