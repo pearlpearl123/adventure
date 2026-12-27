@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>节气错位 · 一屏探索</title>
+<title>节气错位</title><!--         -->
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <style>
 /* 全局字体：字酷堂清楷体 */
@@ -10597,7 +10597,7 @@ html.i18n-en #g3WrongToast{font-family:"Times New Roman",Times,serif!important;l
     {screen:document.getElementById('ch3IntroScreen'),box:document.querySelector('.ch3-rv-box')},
     {screen:document.querySelector('.ch4-screen[data-screen="0"]'),box:document.querySelector('.ch4-rv-box')}
   ];
-  var STEP=680;
+  var STEP=907;
   groups.forEach(function(g){
     if(!g.screen||!g.box)return;
     var lines=[].slice.call(g.box.querySelectorAll('.rv-line'));
@@ -14428,4 +14428,341 @@ html.i18n-en .scroll-note-text .scroll-note-unlock{text-align:center!important}
 @media (max-width:640px){
   .ch4-q-lab,.ch4-q-bar>span:first-child{width:auto!important}
 }
+</style>
+
+<style id="patch1227q_css">
+/* ============ 1227q：英文排版收紧 / 残简铺满 / 节气卡对齐 / 弹窗居中 / 展开放慢 / 第四章标题提示 / 尾声信笺 ============ */
+
+/* 1. 英文长文本：字间距过大 + 两端对齐拉出大空隙 → 收紧字距、改左对齐 */
+html.i18n-en .relic-body{
+  letter-spacing:.004em!important;word-spacing:0!important;
+  text-align:left!important;text-align-last:left!important;
+  line-height:1.88!important;font-size:clamp(15px,1.22vw,19px)!important;
+  hyphens:auto;-webkit-hyphens:auto}
+html.i18n-en .relic-body p{text-indent:1.5em!important}
+html.i18n-en .term-body{
+  letter-spacing:.01em!important;text-align:left!important;line-height:1.85!important}
+
+/* 2. 英文残简：放大铺满整张信纸、整体居中、两侧留白 */
+html.i18n-en .scroll-note-inner{
+  width:76%!important;height:92%!important;padding:4% 0 2%!important}
+html.i18n-en .scroll-note-tag{margin-bottom:.5em!important}
+html.i18n-en .scroll-note-text{
+  justify-content:space-between!important;gap:.3em!important;
+  overflow-y:auto!important;overflow-x:hidden!important}
+html.i18n-en .scroll-note-text p{
+  font-size:clamp(12.5px,1.05vw,16.5px)!important;
+  line-height:1.72!important;letter-spacing:.005em!important;
+  text-align:center!important;width:100%!important}
+html.i18n-en .scroll-note-btn{margin-top:.35em!important}
+
+/* 3. 节气详情卡：标题与图片顶端对齐、文字整体右移 */
+.term-inner{align-items:flex-start!important;padding-top:6.5%!important}
+.term-photo{align-self:flex-start!important}
+.term-text{justify-content:flex-start!important;padding-left:3.2%!important}
+.term-head{margin-bottom:.55em!important}
+
+/* 4. 结尾弹窗：整体居中，去掉下方留白（隐藏的「下一程」占位） */
+.modal-box{padding:46px 46px 46px!important}
+.modal-after{display:none!important;margin:0!important}
+.modal-after.show{display:block!important;margin-top:22px!important}
+
+/* 5. 逐句展开放慢到 0.75 倍速（0.85s → 1.13s） */
+.rv-line{transition:opacity 1.13s ease,transform 1.13s cubic-bezier(.22,.61,.36,1)!important}
+.rv-line.rv-on{transition:filter 0s,opacity 1.13s ease,transform 1.13s cubic-bezier(.22,.61,.36,1)!important}
+
+/* 6. 第四章「回应四因」：标题放大 + 标题下提示词 */
+.ch4-screen[data-screen="3"] .ch4-merge-title{font-size:clamp(25px,2.3vw,33px)!important}
+.ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-t{
+  font-size:clamp(22px,1.95vw,27px)!important;letter-spacing:.08em!important}
+.ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card.ch4-card-exp .ch4-dz-t{
+  font-size:clamp(25px,2.2vw,32px)!important}
+.ch4-dz-hint{margin:6px 0 0;font-size:clamp(12px,1.02vw,14.5px);line-height:1.6;
+  letter-spacing:.06em;color:#e8d49f;opacity:.94}
+.ch4-dz-hint .en-only{display:none}
+html.i18n-en .ch4-dz-hint .zh-only{display:none}
+html.i18n-en .ch4-dz-hint .en-only{display:inline}
+
+/* 7. 尾声：信笺图 + 人格测试弹层 + 下滑引导 */
+.ch4-finale-letter{display:block;width:min(700px,82%);height:auto;margin:.9em auto .8em;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);
+  filter:drop-shadow(0 12px 28px rgba(0,0,0,.45))}
+.ch4-persona-pop{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;
+  background:rgba(6,14,26,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  opacity:0;pointer-events:none;transition:opacity .35s ease}
+.ch4-persona-pop.on{opacity:1;pointer-events:auto}
+.ch4-persona-pop-box{position:relative;width:min(820px,92vw);max-height:88vh;overflow:auto;
+  transform:translateY(16px) scale(.97);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.ch4-persona-pop.on .ch4-persona-pop-box{transform:none}
+.ch4-persona-pop-box .ch4-persona-card{margin:0 auto;width:100%}
+.ch4-persona-pop-close{position:absolute;top:10px;right:12px;z-index:3;width:34px;height:34px;border-radius:50%;
+  border:1px solid rgba(244,218,162,.55);background:rgba(12,26,44,.78);color:#f9e8bd;font-size:18px;line-height:1;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.ch4-persona-pop-close:hover{background:rgba(30,56,86,.95)}
+.ch4-scroll-hint{position:fixed;left:50%;bottom:58px;transform:translate(-50%,10px);z-index:140;
+  padding:9px 20px;border-radius:999px;font-size:clamp(12px,1.05vw,14px);letter-spacing:.1em;
+  color:#f9e8bd;background:rgba(8,20,36,.8);border:1px solid rgba(244,218,162,.45);
+  box-shadow:0 10px 26px rgba(0,0,0,.4);opacity:0;pointer-events:none;
+  transition:opacity .3s ease,transform .3s ease;cursor:pointer;white-space:nowrap}
+.ch4-scroll-hint.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.ch4-scroll-hint .en-only{display:none}
+html.i18n-en .ch4-scroll-hint .zh-only{display:none}
+html.i18n-en .ch4-scroll-hint .en-only{display:inline}
+.ch4-scroll-hint i{display:inline-block;margin-left:8px;font-style:normal;
+  animation:ch4HintBob 1.4s ease-in-out infinite}
+@keyframes ch4HintBob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+</style>
+
+<script id="patch1227q_js">
+/* ============ 1227q：第四章提示词 / 尾声信笺 / 人格测试改弹层 ============ */
+(function(){
+'use strict';
+
+/* 6. 四张对策卡：标题下加一句提示词（中英各一；data-i18n-skip 避免被词典误译） */
+var HINTS=[
+  ['观测与预报','把物候量成数据','Turning phenology into data'],
+  ['区划与适应','让农事跟上变化','Farming that keeps pace'],
+  ['通风与蓝绿','给城市留出风道','Giving the city room to breathe'],
+  ['海绵与街区','把雨水留在身边','Keeping rainwater close']
+];
+function addHints(){
+  var cards=[].slice.call(document.querySelectorAll('.ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card'));
+  cards.forEach(function(card){
+    var t=card.querySelector('.ch4-dz-t');
+    if(!t||card.querySelector('.ch4-dz-hint'))return;
+    var name=(t.textContent||'').trim(),hit=null;
+    for(var i=0;i<HINTS.length;i++){if(name.indexOf(HINTS[i][0])>=0){hit=HINTS[i];break;}}
+    if(!hit)return;
+    var p=document.createElement('p');
+    p.className='ch4-dz-hint';
+    p.setAttribute('data-i18n-skip','');
+    p.innerHTML='<span class="zh-only">'+hit[1]+'</span><span class="en-only">'+hit[2]+'</span>';
+    t.parentNode.insertBefore(p,t.nextSibling);
+  });
+}
+addHints();
+
+/* 7a. 尾声：标题段落下插入信笺图 */
+function addLetter(){
+  var fp=document.querySelector('.ch4-screen[data-screen="6"] .ch4-finale-p');
+  if(!fp||document.getElementById('ch4FinaleLetter'))return;
+  var img=document.createElement('img');
+  img.id='ch4FinaleLetter';
+  img.className='ch4-finale-letter';
+  img.src='assets/尾声-信笺.png';
+  img.alt='';
+  img.setAttribute('aria-hidden','true');
+  fp.parentNode.insertBefore(img,fp.nextSibling);
+}
+addLetter();
+
+/* 7b. 人格测试：从页面流移除，改为滑到最底下时弹出；滑不到底时给一句下滑引导 */
+var card=document.getElementById('ch4PersonaCard');
+var scroll=document.getElementById('ch4Scroll');
+var app=document.getElementById('ch4App');
+var finale=document.querySelector('.ch4-screen[data-screen="6"]');
+if(card&&scroll&&app){
+  var pop=document.createElement('div');
+  pop.className='ch4-persona-pop';pop.id='ch4PersonaPop';
+  pop.setAttribute('aria-hidden','true');
+  var box=document.createElement('div');box.className='ch4-persona-pop-box';
+  var close=document.createElement('button');
+  close.type='button';close.className='ch4-persona-pop-close';
+  close.setAttribute('aria-label','关闭');close.textContent='×';
+  box.appendChild(close);
+  box.appendChild(card);
+  pop.appendChild(box);
+  document.body.appendChild(pop);
+
+  var hint=document.createElement('div');
+  hint.className='ch4-scroll-hint';hint.id='ch4ScrollHint';
+  hint.setAttribute('data-i18n-skip','');
+  hint.innerHTML='<span class="zh-only">继续下滑，解锁你的节气人格</span>'+
+    '<span class="en-only">Keep scrolling to unlock your solar-term persona</span><i>↓</i>';
+  document.body.appendChild(hint);
+
+  var shown=false,dismissed=false;
+  function open(){pop.classList.add('on');pop.setAttribute('aria-hidden','false');hint.classList.remove('on');}
+  function hide(){pop.classList.remove('on');pop.setAttribute('aria-hidden','true');}
+  close.addEventListener('click',function(){dismissed=true;hide();});
+  pop.addEventListener('click',function(e){if(e.target===pop){dismissed=true;hide();}});
+  hint.addEventListener('click',open);
+
+  function active(){return app.classList.contains('on');}
+  function atBottom(){return scroll.scrollTop+scroll.clientHeight>=scroll.scrollHeight-48;}
+  function finaleVisible(){
+    if(!finale)return false;
+    var r=finale.getBoundingClientRect(),s=scroll.getBoundingClientRect();
+    return r.top<s.bottom-40&&r.bottom>s.top+40;
+  }
+  function onScroll(){
+    if(!active()){hint.classList.remove('on');return;}
+    if(atBottom()){
+      hint.classList.remove('on');
+      if(!shown&&!dismissed){shown=true;open();}
+    }else if(finaleVisible()){
+      if(!pop.classList.contains('on'))hint.classList.add('on');
+    }else{
+      hint.classList.remove('on');
+    }
+  }
+  scroll.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  setTimeout(onScroll,500);
+  setTimeout(onScroll,1800);
+}
+})();
+</script>
+
+<style id="patch1227r_css">
+/* ============ 1227r：修 1227q 遗留的两处问题 ============
+   ① 第四章卡片是 CSS Grid，提示词 .ch4-dz-hint 没有 grid 定位，
+      被 auto-placement 甩到卡片最底部（截图确认），需要钉在标题正下方；
+   ② 英文残简文字量是中文的 2~3 倍，固定字号必然溢出（实测 scrollHeight 604 / clientHeight 286），
+      末段还被「展卷」按钮遮住。改为由 JS 二分出「刚好不溢出」的最大字号，铺满整张信纸。 */
+
+/* ① 提示词钉在标题下方（桌面：图片列 1 / 文字列 2） */
+.ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card .ch4-dz-hint{
+  grid-column:2!important;grid-row:3!important;align-self:start!important;
+  text-align:left!important;margin:0 0 8px!important}
+.ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card .ch4-dz-d{grid-row:4!important}
+.ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card .ch4-photos{grid-row:1/5!important}
+@media(max-width:640px){
+  .ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card .ch4-dz-hint{
+    grid-column:1!important;grid-row:4!important;text-align:center!important;margin:0 0 6px!important}
+  .ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card .ch4-dz-d{grid-column:1!important;grid-row:5!important}
+  .ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card .ch4-photos{grid-row:1!important}
+}
+
+/* ② 英文残简：字号改由 --sn-fs 驱动，JS 保证不溢出 */
+html.i18n-en .scroll-note-text{overflow:hidden!important}
+html.i18n-en .scroll-note-text p{
+  font-size:var(--sn-fs,clamp(12.5px,1.05vw,16.5px))!important}
+
+/* ③ 尾声下滑引导条：压低一点、别挡住信笺图 */
+.ch4-scroll-hint{bottom:26px!important;padding:7px 18px!important}
+</style>
+
+
+
+<style id="patch1227s_css">
+/* ============ 1227s：英文残简末段被按钮压住 ============
+   根因：.scroll-note-text 是 flex column，<p> 默认 flex-shrink:1，
+   内容超高时 <p> 的盒子被压缩、但文字仍按原高度绘制，
+   于是 scrollHeight 看起来「没溢出」（1227r 的自适应就误判为刚好放得下），
+   实际最后一段压到了「展卷」按钮上。禁止收缩即可让 scrollHeight 反映真实高度。 */
+html.i18n-en .scroll-note-text p{flex:0 0 auto!important}
+html.i18n-en .scroll-note-btn{margin-top:.6em!important;position:relative!important;z-index:2!important}
+</style>
+
+<script id="patch1227t_js">
+/* ============ 1227t：两处加固 ============
+   ① 英文残简字号自适应改用 offsetTop/offsetHeight 判定（不受 note 的 rotate 变换影响，
+      也不受 flex 压缩导致的 scrollHeight 失真影响），并留 2px 安全余量；
+   ② 尾声「滑到底弹出人格测试」不再只依赖 #ch4Scroll 的 scroll 事件：
+      追加 document 捕获阶段监听 + wheel/touchend/keyup 兜底 + 500ms 轮询，
+      避免某些环境下 scroll 事件丢失导致到底后不弹、引导条也不消失。 */
+(function(){
+  /* ---------- ① 残简字号自适应（覆盖 1227r 的实现） ---------- */
+  var note=document.getElementById('scrollNote');
+  var box=note&&note.querySelector('.scroll-note-text');
+  if(box){
+    var MAX=18, MIN=8.5, tid=0;
+    function isEn(){return document.documentElement.classList.contains('i18n-en');}
+    /* 实测：overflow:hidden 的 flex 容器里 scrollHeight 恒等于 clientHeight，判不出溢出；
+       末段位置又会被 space-between 顶到容器底部。
+       所以直接累加子项高度 + 行间距，得到内容自然高度再比较。 */
+    function contentH(){
+      var kids=box.children,n=kids.length,h=0;
+      for(var i=0;i<n;i++)h+=kids[i].offsetHeight;
+      var g=parseFloat(getComputedStyle(box).rowGap);
+      if(!isFinite(g))g=0;
+      return h+(n>1?g*(n-1):0);
+    }
+    function fits(){return contentH()<=box.clientHeight-2;}
+    function fit(){
+      if(!isEn()){box.style.removeProperty('--sn-fs');return;}
+      if(!box.clientHeight)return;
+      var lo=MIN, hi=MAX, best=MIN;
+      for(var i=0;i<14;i++){
+        var mid=(lo+hi)/2;
+        box.style.setProperty('--sn-fs',mid.toFixed(2)+'px');
+        if(fits()){best=mid;lo=mid;}else{hi=mid;}
+      }
+      box.style.setProperty('--sn-fs',best.toFixed(2)+'px');
+    }
+    function sched(d){clearTimeout(tid);tid=setTimeout(fit,d==null?80:d);}
+    var mask=document.getElementById('scrollMask');
+    if(mask&&window.MutationObserver){
+      new MutationObserver(function(){sched(120);sched(700);sched(1600);})
+        .observe(mask,{attributes:true,attributeFilter:['class']});
+    }
+    if(window.MutationObserver){
+      new MutationObserver(function(){sched(60);})
+        .observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+    }
+    window.addEventListener('resize',function(){sched(150);});
+    if(document.fonts&&document.fonts.ready&&document.fonts.ready.then){document.fonts.ready.then(function(){sched(50);});}
+    [0,200,600,1400,2600].forEach(function(t){setTimeout(fit,t);});
+    window.__snFit=fit;
+  }
+
+  /* ---------- ② 到底弹出：多路触发 + 轮询兜底 ---------- */
+  var app=document.getElementById('ch4App');
+  var sc=document.getElementById('ch4Scroll');
+  var pop=document.getElementById('ch4PersonaPop');
+  var hint=document.getElementById('ch4ScrollHint');
+  var fin=document.querySelector('.ch4-screen[data-screen="6"]');
+  if(app&&sc&&pop&&hint){
+    var shown=false, dismissed=false;
+    function atBottom(){return sc.scrollTop+sc.clientHeight>=sc.scrollHeight-48;}
+    function finaleVisible(){
+      if(!fin)return false;
+      var r=fin.getBoundingClientRect(), s=sc.getBoundingClientRect();
+      return r.top<s.bottom-40&&r.bottom>s.top+40;
+    }
+    function tick(){
+      if(!app.classList.contains('on')){hint.classList.remove('on');return;}
+      if(atBottom()){
+        hint.classList.remove('on');
+        if(!shown&&!dismissed){shown=true;pop.classList.add('on');pop.setAttribute('aria-hidden','false');}
+      }else if(finaleVisible()){
+        if(!pop.classList.contains('on'))hint.classList.add('on');
+      }else{
+        hint.classList.remove('on');
+      }
+    }
+    /* 关闭弹层后本轮不再自动弹（点 × 或点遮罩关闭） */
+    var closeBtn=pop.querySelector('.ch4-persona-pop-close');
+    if(closeBtn)closeBtn.addEventListener('click',function(){dismissed=true;pop.classList.remove('on');});
+    pop.addEventListener('click',function(e){if(e.target===pop){dismissed=true;pop.classList.remove('on');}});
+
+    document.addEventListener('scroll',tick,true);
+    ['wheel','touchend','keyup','mouseup'].forEach(function(t){
+      document.addEventListener(t,function(){setTimeout(tick,120);},{passive:true});
+    });
+    window.addEventListener('resize',tick);
+    setInterval(tick,500);
+    setTimeout(tick,600);
+  }
+})();
+</script>
+
+<style id="patch1227u_css">
+/* ============ 1227u：收尾微调 ============
+   ① 第四章提示词在 1080p 下偏小，放大一号、颜色更亮；
+   ② 尾声下滑引导条压住底部节气按钮行，回到 58px。 */
+.ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card .ch4-dz-hint{
+  font-size:clamp(13px,1.16vw,17px)!important;color:#f0d79a!important;
+  letter-spacing:.08em!important;line-height:1.55!important}
+.ch4-scroll-hint{bottom:58px!important}
+</style>
+
+<style id="patch1227v_css">
+/* ============ 1227v：极端矮视口的兜底 ============
+   1080×540 这类视口下信纸只有 300×400，6 段英文即使缩到 8.5px 也放不下（实测需 404px、可视 283px）。
+   此时不再裁掉末段，改为允许在文本区内滚动，保证内容可读完；1920×1080 等常规视口不会触发滚动。 */
+html.i18n-en .scroll-note-text{
+  overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin!important}
 </style>
