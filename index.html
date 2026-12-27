@@ -11823,3 +11823,676 @@ html body #app .scene:not(.on) .menu-navbtn,
 html body #app .scene:not(.on) .menu-navbtn.prev,
 html body #app .scene:not(.on) .menu-navbtn.next{pointer-events:none!important}
 </style>
+
+
+<style id="patch1227f_ch3_clear">
+/* ===== 第三章轮播：修复箭头消失 + 整屏发糊 ===== */
+
+/* 1. 当前卡片退出 3D 变换：translateZ 会让文字渲染发虚，改回 2D 清晰渲染 */
+.ch3-car-slide[data-pos="0"]{
+  transform:none!important;
+  opacity:1!important;filter:none!important;
+  z-index:5!important;pointer-events:auto!important;
+  will-change:auto!important}
+/* 2. 两侧虚影：保留纵深倾斜，但去掉 filter（filter 会连带把文字糊掉） */
+.ch3-car-slide[data-pos="1"],.ch3-car-slide[data-pos="-1"]{
+  filter:none!important;opacity:.5!important;
+  z-index:2!important;pointer-events:none!important}
+/* 3. 轨道不再用 preserve-3d（按深度排序会把导航条压到卡片下面） */
+.ch3-carousel,.ch3-car-viewport,.ch3-car-track{
+  transform-style:flat!important;perspective:none!important}
+/* 4. 外层玻璃：降低模糊半径、提高底色不透明度，卡片边界与背景明确分离 */
+.ch3-car-slide .ch3-inner,.ch3-car-slide .ch3-inner.sect-shown{
+  background:linear-gradient(145deg,rgba(255,254,252,.93),rgba(255,247,242,.86))!important;
+  border:1px solid rgba(255,255,255,.98)!important;
+  border-radius:28px!important;
+  box-shadow:0 20px 48px rgba(96,32,24,.22),0 2px 0 rgba(255,255,255,.9) inset!important;
+  backdrop-filter:blur(4px)!important;
+  -webkit-backdrop-filter:blur(4px)!important}
+/* 5. 内层卡片：更实的底 + 明确描边，不再层层发白 */
+.ch3-car-slide .ch3-glass{
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(255,250,246,.9))!important;
+  border:1px solid rgba(196,150,128,.34)!important;
+  border-radius:20px!important;
+  box-shadow:0 6px 18px rgba(96,32,24,.10)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* 6. 正文加深，保证在浅粉底上足够清晰 */
+.ch3-car-slide .ch3-glass,.ch3-car-slide .ch3-glass p,.ch3-car-slide .ch3-glass div{
+  color:#3a2319}
+.ch3-car-slide .ch3-h2,.ch3-car-slide .ch3-eyebrow{
+  text-shadow:none!important;color:#4a1f14!important}
+.ch3-car-slide .ch3-glass .lbl,.ch3-car-slide .ch3-glass .ch3-warm-lbl{
+  color:#7a4a36!important}
+
+/* 7. 左右箭头：改为固定在视口两侧中部，始终可见、不随滚动消失、不会被卡片盖住 */
+.ch3-car-nav{position:static!important;margin:0!important;height:0!important;
+  border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+.ch3-car-arrow{
+  position:fixed!important;top:50%!important;transform:translateY(-50%)!important;
+  width:54px!important;height:54px!important;border-radius:50%!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  font-size:30px!important;line-height:1!important;padding:0 0 3px!important;
+  background:rgba(255,251,244,.97)!important;
+  border:2px solid rgba(168,74,50,.62)!important;
+  color:#8a3f2c!important;
+  box-shadow:0 8px 24px rgba(72,20,12,.34),0 0 0 6px rgba(255,251,244,.42)!important;
+  z-index:9500!important;cursor:pointer!important;
+  transition:transform .18s ease,background .18s ease,box-shadow .18s ease!important}
+.ch3-car-arrow[data-dir="-1"]{left:max(14px,1.6vw)!important}
+/* 右箭头让开右侧 rail 圆点导航（rail 宽约 20px + right:20px） */
+.ch3-car-arrow[data-dir="1"]{right:max(58px,4.4vw)!important}
+.ch3-car-arrow:hover:not(:disabled){
+  background:#fff!important;transform:translateY(-50%) scale(1.1)!important;
+  box-shadow:0 10px 30px rgba(72,20,12,.42),0 0 0 8px rgba(255,251,244,.55)!important}
+.ch3-car-arrow:active:not(:disabled){transform:translateY(-50%) scale(.94)!important}
+.ch3-car-arrow:disabled{opacity:.4!important;cursor:default!important}
+/* 8. 圆点指示器：留在卡片下方，卡片两侧留出箭头安全区 */
+.ch3-car-dots{position:static!important;margin:16px auto 0!important;
+  padding:8px 18px!important;border-radius:999px!important;
+  background:rgba(255,251,244,.9)!important;
+  border:1px solid rgba(168,74,50,.3)!important;
+  width:max-content!important;max-width:80%!important}
+.ch3-car-dot{width:11px!important;height:11px!important;
+  border-color:rgba(140,76,48,.62)!important;background:rgba(255,250,240,.9)!important}
+.ch3-car-dot.on{width:30px!important;background:#a44b32!important;border-color:#a44b32!important}
+/* 卡片两侧给固定箭头让位 */
+.ch3-carousel{width:min(980px,calc(100% - 148px))!important}
+@media (max-width:820px){
+  .ch3-car-arrow{width:44px!important;height:44px!important;font-size:24px!important}
+  .ch3-carousel{width:calc(100% - 112px)!important}}
+@media (max-width:560px){
+  .ch3-car-arrow{width:38px!important;height:38px!important;font-size:21px!important;
+    top:auto!important;bottom:16px!important;transform:none!important}
+  .ch3-car-arrow[data-dir="-1"]{left:14px!important}
+  .ch3-car-arrow[data-dir="1"]{right:14px!important}
+  .ch3-rail{display:none!important}
+  .ch3-carousel{width:calc(100% - 24px)!important}}
+</style>
+<script id="patch1227f_ch3_track_fix">
+/* 第三章轮播：统一接管轨道高度。
+   回归根因：patch1226 的 fitTrack 用普通赋值 track.style.height=… 覆盖了带 !important 的高度，
+   把 priority 清空后 patch1227b 的 height:auto!important 胜出，轨道塌成 0px，
+   导航条被拉进卡片内部并被 3D 卡片按深度盖住（看不见，点别的按钮时闪一下）。
+   这里统一用 !important 写回，并只在高度真的变化时写，避免布局抖动。 */
+(function(){
+  function boot(){
+    var car=document.querySelector('.ch3-carousel');
+    var track=car&&car.querySelector('.ch3-car-track');
+    if(!track||track.getAttribute('data-h-fix')==='1')return false;
+    track.setAttribute('data-h-fix','1');
+    var last=-1;
+    function active(){
+      return track.querySelector('.ch3-car-slide[data-pos="0"]')||track.querySelector('.ch3-car-slide');
+    }
+    function sync(){
+      var a=active();
+      if(!a)return;
+      var h=Math.ceil(a.scrollHeight);
+      if(h<180)return;
+      if(h===last)return;
+      last=h;
+      track.style.setProperty('height',h+'px','important');
+      track.style.setProperty('min-height',h+'px','important');
+    }
+    var slides=[].slice.call(track.querySelectorAll('.ch3-car-slide'));
+    if(window.MutationObserver&&slides.length){
+      var mo=new MutationObserver(function(){sync();setTimeout(sync,380);});
+      slides.forEach(function(s){mo.observe(s,{attributes:true,attributeFilter:['data-pos','class']});});
+      /* 卡片内部展开/折叠也会改高度 */
+      var mo2=new MutationObserver(function(){sync();setTimeout(sync,420);});
+      slides.forEach(function(s){mo2.observe(s,{subtree:true,attributes:true,
+        attributeFilter:['class','style','data-open','aria-expanded']});});
+    }
+    if(window.ResizeObserver){
+      var ro=new ResizeObserver(function(){sync();});
+      slides.forEach(function(s){ro.observe(s);});
+    }
+    track.addEventListener('click',function(){setTimeout(sync,120);setTimeout(sync,520);});
+    window.addEventListener('resize',function(){last=-1;setTimeout(sync,90);});
+    [0,260,800,1700,3000,4800].forEach(function(t){setTimeout(function(){last=-1;sync();},t);});
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){last=-1;sync();});
+    sync();
+    return true;
+  }
+  if(!boot()){
+    var tries=0;
+    var iv=setInterval(function(){if(boot()||++tries>60)clearInterval(iv);},250);
+  }
+  document.addEventListener('DOMContentLoaded',boot);
+  window.addEventListener('load',boot);
+})();
+</script>
+
+
+
+<style id="patch1227g_ch4_play_css">
+/* ===== 第四章：四组「原因 → 智慧回应」重做为可动手的交互 ===== */
+/* 旧交互条（滑块 / 双按钮 / 翻牌）整体移除 */
+.ch4-fx-bar{display:none!important}
+
+/* 通用外壳 */
+.ch4-play{width:min(880px,100%);margin:20px auto 6px;padding:20px 24px 22px;box-sizing:border-box;
+  border:1px solid rgba(240,212,148,.46);border-radius:24px;
+  background:linear-gradient(150deg,rgba(9,21,40,.90),rgba(15,33,56,.84));
+  box-shadow:0 18px 48px rgba(3,10,22,.5),inset 0 1px 0 rgba(255,250,230,.18);
+  color:#f3e2b8;font-family:"Songti SC","STSong","SimSun",serif}
+.ch4-play-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:16px;flex-wrap:wrap}
+.ch4-play-t{font-size:clamp(17px,1.4vw,20px);font-weight:700;letter-spacing:.1em;color:#fbe9bd}
+.ch4-play-hint{font-size:13px;letter-spacing:.08em;color:#b6d6e4;padding:5px 14px;border-radius:999px;
+  border:1px solid rgba(160,210,225,.4);background:rgba(160,210,225,.1);
+  animation:ch4HintPulse 2.2s ease-in-out infinite}
+@keyframes ch4HintPulse{0%,100%{box-shadow:0 0 0 0 rgba(160,210,225,.0)}
+  50%{box-shadow:0 0 0 6px rgba(160,210,225,.18)}}
+.ch4-play-out{margin-top:16px;padding:12px 16px;border-radius:14px;font-size:14.5px;line-height:1.8;
+  color:#f8ecc8;background:rgba(240,212,148,.10);border:1px solid rgba(240,212,148,.26);min-height:52px}
+.ch4-play-out b{color:#ffe6a6;font-weight:700}
+.ch4-play-btn{cursor:pointer;font-family:inherit;font-size:13.5px;letter-spacing:.08em;color:#f6e6bd;
+  padding:8px 18px;border-radius:999px;border:1px solid rgba(240,212,148,.5);
+  background:rgba(240,212,148,.12);transition:background .2s,transform .15s,box-shadow .2s}
+.ch4-play-btn:hover{background:rgba(240,212,148,.26);box-shadow:0 0 16px rgba(240,212,148,.28)}
+.ch4-play-btn:active{transform:scale(.95)}
+.ch4-play-ctl{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+
+/* ---- 第 1 组：物候观测钟（拨年份，看花期提前） ---- */
+.ch4-p0{display:flex;flex-direction:column;gap:18px}
+.ch4-p0-dial{display:flex;flex-direction:column;gap:8px}
+.ch4-p0-year{width:100%;height:8px;appearance:none;-webkit-appearance:none;border-radius:999px;
+  background:linear-gradient(90deg,rgba(150,205,196,.9),rgba(240,212,148,.9),rgba(226,120,92,.9));
+  outline:none;cursor:pointer}
+.ch4-p0-year::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:26px;height:26px;
+  border-radius:50%;background:#fbe8bc;border:3px solid #8a5a20;
+  box-shadow:0 0 0 6px rgba(240,212,148,.22),0 4px 12px rgba(0,0,0,.4);cursor:grab}
+.ch4-p0-year::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fbe8bc;
+  border:3px solid #8a5a20;box-shadow:0 0 0 6px rgba(240,212,148,.22);cursor:grab}
+.ch4-p0-scale{display:flex;justify-content:space-between;font-size:12px;color:#9fb6c4;letter-spacing:.06em}
+/* 时间轴：上排放「当年花期」标签，下排放「旧历基准」标签，两条标签分居轴上下永不重叠 */
+.ch4-p0-tl{position:relative;height:118px;margin:0 4px}
+.ch4-p0-axis{position:absolute;left:0;right:0;top:60px;height:3px;border-radius:2px;
+  background:linear-gradient(90deg,rgba(150,205,196,.5),rgba(240,212,148,.5),rgba(226,120,92,.5))}
+.ch4-p0-mon{position:absolute;top:68px;transform:translateX(-50%);font-size:11.5px;color:#8fa6b4}
+.ch4-p0-tick{position:absolute;top:54px;width:1px;height:15px;background:rgba(240,212,148,.3)}
+.ch4-p0-mark{position:absolute;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  transition:left .35s cubic-bezier(.22,.8,.3,1)}
+.ch4-p0-mark i{display:block;width:3px;border-radius:2px}
+.ch4-p0-mark span{font-size:12px;letter-spacing:.06em;white-space:nowrap;
+  padding:2px 8px;border-radius:999px;background:rgba(9,21,40,.88)}
+/* 上排：当年花期（标签在上，针往下伸到轴） */
+.ch4-p0-now{top:0}
+.ch4-p0-now i{height:34px;background:#ff7a5c;box-shadow:0 0 12px rgba(255,122,92,.7)}
+.ch4-p0-now span{color:#ffb09c;font-weight:700;border:1px solid rgba(255,122,92,.5)}
+/* 下排：旧历基准（标签在下，针往上伸到轴） */
+.ch4-p0-base{top:88px;flex-direction:column-reverse}
+.ch4-p0-base i{height:26px;background:#f0d494}
+.ch4-p0-base span{color:#f0d494;border:1px solid rgba(240,212,148,.45)}
+/* 提前量虚线贴在轴上，不压月份文字 */
+.ch4-p0-gap{position:absolute;top:59px;height:5px;border-radius:3px;
+  background:repeating-linear-gradient(90deg,rgba(255,122,92,.9) 0 6px,transparent 6px 11px);
+  transition:left .35s cubic-bezier(.22,.8,.3,1),width .35s cubic-bezier(.22,.8,.3,1)}
+html.i18n-en .ch4-p0-mark span{font-size:11px;letter-spacing:.02em;padding:2px 6px}
+.ch4-p0-stat{display:flex;align-items:center;justify-content:center;gap:10px 18px;flex-wrap:wrap}
+.ch4-p0-mode{font-size:12.5px;letter-spacing:.1em;padding:4px 13px;border-radius:999px}
+.ch4-p0-mode.obs{color:#a9e4d8;border:1px solid rgba(150,215,200,.6);background:rgba(150,215,200,.12)}
+.ch4-p0-mode.fc{color:#ffc0a8;border:1px solid rgba(255,150,120,.6);background:rgba(255,150,120,.12)}
+.ch4-p0-num{font-size:clamp(16px,1.5vw,20px);font-weight:700;color:#ffe6a6;letter-spacing:.04em}
+
+/* ---- 第 2 组：给城市降温（点格子改造） ---- */
+.ch4-p1{display:flex;align-items:stretch;gap:22px}
+.ch4-p1-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;flex:1;min-width:0}
+.ch4-p1-cell{aspect-ratio:1;border-radius:9px;cursor:pointer;position:relative;
+  border:1px solid rgba(255,255,255,.16);transition:transform .14s,background .25s,border-color .25s;
+  display:flex;align-items:center;justify-content:center;font-size:15px;color:rgba(255,255,255,.85);
+  font-family:inherit;padding:0}
+.ch4-p1-cell:hover{transform:scale(1.09);border-color:rgba(255,255,255,.5)}
+.ch4-p1-cell:active{transform:scale(.92)}
+.ch4-p1-cell[data-s="b"]{background:linear-gradient(145deg,#5a6272,#3d4453)}
+.ch4-p1-cell[data-s="g"]{background:linear-gradient(145deg,#5fae6e,#3b8a52);border-color:rgba(160,235,170,.6)}
+.ch4-p1-cell[data-s="w"]{background:linear-gradient(145deg,#4f9fd6,#2f76ad);border-color:rgba(150,215,250,.6)}
+.ch4-p1-cell[data-s="s"]{background:linear-gradient(145deg,#57b8ae,#2f8f86);border-color:rgba(160,235,225,.6)}
+.ch4-p1-row{position:relative;display:contents}
+.ch4-p1-wind{position:absolute;left:0;right:0;height:14px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(190,240,250,.75),transparent);
+  background-size:40% 100%;background-repeat:no-repeat;animation:ch4Wind 1.6s linear infinite;
+  opacity:0;transition:opacity .3s}
+.ch4-p1-wind.on{opacity:1}
+@keyframes ch4Wind{0%{background-position:-40% 0}100%{background-position:140% 0}}
+.ch4-p1-side{width:150px;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px}
+.ch4-p1-thermo{position:relative;width:26px;height:132px;border-radius:13px;
+  border:2px solid rgba(240,212,148,.55);background:rgba(255,255,255,.06);overflow:hidden}
+.ch4-p1-thermo i{position:absolute;left:0;right:0;bottom:0;border-radius:0 0 11px 11px;
+  background:linear-gradient(0deg,#4f9fd6,#f0d494 55%,#e2603e);
+  transition:height .45s cubic-bezier(.22,.8,.3,1)}
+.ch4-p1-temp{font-size:clamp(20px,1.8vw,26px);font-weight:700;color:#ffe6a6;letter-spacing:.02em}
+.ch4-p1-goal{font-size:12px;color:#a9c4d4;letter-spacing:.06em;text-align:center;line-height:1.5}
+.ch4-p1-legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px;
+  font-size:12.5px;color:#c9d8e2}
+.ch4-p1-legend span{display:inline-flex;align-items:center;gap:6px}
+.ch4-p1-legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.ch4-p1-legend i.b{background:#4b5262}
+.ch4-p1-legend i.g{background:#4f9f62}
+.ch4-p1-legend i.w{background:#3f8cc4}
+.ch4-p1-legend i.s{background:#3f9f96}
+
+/* ---- 第 3 组：候鸟迁飞通道（点亮栖息地） ---- */
+.ch4-p2-route{position:relative;height:150px;margin:0 6px}
+.ch4-p2-line{position:absolute;left:0;right:0;top:50%;height:0;
+  border-top:2px dashed rgba(240,212,148,.32)}
+.ch4-p2-node{position:absolute;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;
+  cursor:pointer;font-family:inherit;font-size:12px;letter-spacing:.04em;padding:0;
+  border:2px dashed rgba(240,212,148,.5);background:rgba(12,26,46,.9);color:#9fb6c4;
+  transition:all .3s cubic-bezier(.22,.8,.3,1)}
+.ch4-p2-node:hover{transform:translate(-50%,-50%) scale(1.1);border-color:rgba(240,212,148,.85)}
+.ch4-p2-node.on{border:2px solid #f0d494;background:radial-gradient(circle,rgba(240,212,148,.34),rgba(20,44,70,.95));
+  color:#fff3d1;box-shadow:0 0 0 6px rgba(240,212,148,.16),0 0 22px rgba(240,212,148,.5)}
+.ch4-p2-node.next{animation:ch4NextPulse 1.5s ease-in-out infinite}
+@keyframes ch4NextPulse{0%,100%{box-shadow:0 0 0 0 rgba(160,210,225,.0)}
+  50%{box-shadow:0 0 0 9px rgba(160,210,225,.24)}}
+.ch4-p2-bird{position:absolute;top:50%;width:34px;height:34px;transform:translate(-50%,-50%);
+  transition:left .7s cubic-bezier(.22,.8,.3,1);pointer-events:none;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.ch4-p2-bird svg{display:block;width:100%;height:100%}
+.ch4-p2-goal{position:absolute;right:0;top:50%;transform:translate(50%,-50%);
+  width:44px;height:44px;border-radius:50%;border:2px solid rgba(150,215,200,.5);
+  background:rgba(12,26,46,.9);display:flex;align-items:center;justify-content:center;
+  font-size:18px;color:#a9e4d8}
+.ch4-p2-goal.on{background:radial-gradient(circle,rgba(150,215,200,.4),rgba(20,44,70,.95));
+  border-color:#96d7c8;box-shadow:0 0 24px rgba(150,215,200,.6);color:#fff}
+
+/* ---- 第 4 组：二十四节气倒计时（冬奥式倒数） ---- */
+.ch4-p3-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.ch4-p3-tile{aspect-ratio:1/.86;border-radius:11px;cursor:pointer;font-family:inherit;padding:4px;
+  border:1px solid rgba(240,212,148,.24);background:rgba(255,255,255,.05);
+  color:#8fa6b4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  transition:all .26s cubic-bezier(.22,.8,.3,1)}
+.ch4-p3-tile b{font-size:11.5px;font-weight:400;opacity:.75;letter-spacing:.04em}
+.ch4-p3-tile span{font-size:clamp(14px,1.25vw,17px);letter-spacing:.06em}
+.ch4-p3-tile:hover{border-color:rgba(240,212,148,.6);transform:translateY(-2px)}
+.ch4-p3-tile.on{background:linear-gradient(145deg,rgba(240,212,148,.34),rgba(240,212,148,.14));
+  border-color:rgba(246,218,158,.9);color:#fff3d1;
+  box-shadow:0 6px 18px rgba(0,0,0,.34),0 0 16px rgba(240,212,148,.26)}
+.ch4-p3-tile.next{border-color:rgba(160,210,225,.8);
+  animation:ch4NextPulse 1.5s ease-in-out infinite;color:#cfe6f0}
+.ch4-p3-tile.fin{background:linear-gradient(145deg,rgba(150,215,200,.42),rgba(150,215,200,.16));
+  border-color:#96d7c8;color:#fff;box-shadow:0 0 24px rgba(150,215,200,.5)}
+
+@media(max-width:760px){
+  .ch4-play{padding:16px 14px 18px;border-radius:18px}
+  .ch4-p1{flex-direction:column;align-items:center}
+  .ch4-p1-side{width:100%;flex-direction:row;justify-content:center;gap:18px}
+  .ch4-p1-thermo{height:96px}
+  .ch4-p3-grid{grid-template-columns:repeat(6,1fr)}
+  .ch4-p2-node{width:42px;height:42px;font-size:11px}
+  .ch4-p2-goal{width:36px;height:36px;font-size:15px}}
+@media(max-width:480px){
+  .ch4-p3-grid{grid-template-columns:repeat(4,1fr)}
+  .ch4-p1-grid{gap:5px}}
+</style>
+
+<script id="patch1227g_ch4_play_js">
+/* 第四章四组交互重做：每一组都对应本组两张卡片的实际内容，且必须动手才能看到结果。
+   1 气候变暖   → 物候观测钟：拨动年份，看当年花期在年内的位置逐年提前（观测记录 → 预报推演）
+   2 地域与热岛 → 给城市降温：把街区逐格改成绿地 / 水体 / 海绵，温度计实时下降，整行改完吹通风廊道
+   3 生产与生活 → 候鸟迁飞通道：逐个修复栖息地，候鸟沿通道前行，全部贯通后抵达终点
+   4 历法与认知 → 二十四节气倒计时：复刻 2022 冬奥开幕式，从大寒倒数到立春，可手动或自动播放 */
+(function(){
+  function isEn(){return document.documentElement.classList.contains('i18n-en');}
+  function L(z,e){return isEn()?e:z;}
+  function txt(el,z,e){
+    if(!el)return;
+    el.setAttribute('data-zh',z);el.setAttribute('data-en',e);
+    var t=L(z,e);
+    if(el.textContent!==t)el.textContent=t;
+  }
+  function sound(i){try{if(window.uiChime)window.uiChime(i);else if(window.ch4Chime)window.ch4Chime(i);}catch(e){}}
+  function mk(tag,cls,parent){
+    var e=document.createElement(tag);
+    if(cls)e.className=cls;
+    if(parent)parent.appendChild(e);
+    return e;
+  }
+  function shell(g,titleZh,titleEn,hintZh,hintEn){
+    var box=mk('div','ch4-play',g);
+    box.setAttribute('data-i18n-skip','');
+    var hd=mk('div','ch4-play-hd',box);
+    var t=mk('div','ch4-play-t',hd);txt(t,titleZh,titleEn);
+    var h=mk('div','ch4-play-hint',hd);txt(h,hintZh,hintEn);
+    return box;
+  }
+  function markCard(card,on){if(card)card.classList.toggle('ch4-fx-on',!!on);}
+
+  /* ---------- 1. 物候观测钟 ---------- */
+  function dayToMD(d){
+    d=Math.max(1,Math.min(365,Math.round(d)));
+    var m=[31,28,31,30,31,30,31,31,30,31,30,31];
+    for(var i=0;i<12;i++){if(d<=m[i])return{m:i+1,d:d};d-=m[i];}
+    return{m:12,d:31};
+  }
+  var MON_ZH=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  var MON_EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function buildP0(g,cards){
+    var box=shell(g,'物候观测钟 · 拨动年份看花期提前','Phenology clock · drag the year',
+      '拖动滑块，从 1960 拨到 2050','Drag the slider from 1960 to 2050');
+    var wrap=mk('div','ch4-p0',box);
+    var dial=mk('div','ch4-p0-dial',wrap);
+    var rng=mk('input','ch4-p0-year',dial);
+    rng.type='range';rng.min='1960';rng.max='2050';rng.step='1';rng.value='1960';
+    rng.setAttribute('aria-label','Year');
+    var sc=mk('div','ch4-p0-scale',dial);
+    [['1960','1960'],['1990','1990'],['2020','2020'],['2050','2050']].forEach(function(p){
+      var s=mk('span','',sc);s.textContent=p[0];
+    });
+    var tl=mk('div','ch4-p0-tl',wrap);
+    mk('div','ch4-p0-axis',tl);
+    for(var m=0;m<12;m++){
+      var tk=mk('div','ch4-p0-tick',tl);tk.style.left=(m/12*100)+'%';
+      var lb=mk('div','ch4-p0-mon',tl);lb.style.left=((m+0.5)/12*100)+'%';
+      txt(lb,MON_ZH[m],MON_EN[m]);
+    }
+    var base=mk('div','ch4-p0-mark ch4-p0-base',tl);
+    var bi=mk('i','',base),bs=mk('span','',base);
+    txt(bs,'旧历基准 · 4月20日','Old calendar · Apr 20');
+    base.style.left=(110/365*100)+'%';
+    var gap=mk('div','ch4-p0-gap',tl);
+    var now=mk('div','ch4-p0-mark ch4-p0-now',tl);
+    var ni=mk('i','',now),ns=mk('span','',now);
+    var stat=mk('div','ch4-p0-stat',wrap);
+    var mode=mk('span','ch4-p0-mode obs',stat);
+    var num=mk('span','ch4-p0-num',stat);
+    var out=mk('div','ch4-play-out',box);
+
+    function sync(){
+      var y=+rng.value;
+      var deg=(y-1960)/90*2.4;          /* 1960 → 0℃，2050 → +2.4℃ */
+      var days=deg*18;                  /* 每 +0.1℃ 花期提前 1.8 天 */
+      var doy=110-days;                 /* 4月20日 = 年内第 110 天 */
+      var md=dayToMD(doy);
+      var pos=doy/365*100;
+      now.style.left=pos+'%';
+      gap.style.left=pos+'%';
+      gap.style.width=Math.max(0,(110/365*100)-pos)+'%';
+      txt(ns,'当年花期 · '+md.m+'月'+md.d+'日','Bloom · '+MON_EN[md.m-1]+' '+md.d);
+      var obs=y<=2020;
+      mode.className='ch4-p0-mode '+(obs?'obs':'fc');
+      txt(mode,obs?'观测记录':'预报推演',obs?'Observed record':'Projection');
+      txt(num,y+' 年 · 升温 +'+deg.toFixed(1)+'℃ · 花期提前 '+Math.round(days)+' 天',
+            'Year '+y+' · +'+deg.toFixed(1)+'°C · bloom '+Math.round(days)+' days earlier');
+      if(obs){
+        txt(out,'物候相机、声音传感器与多光谱把每一次开花、展叶记成连续数据 —— 这是「观测与预报」的底气：不是猜，是逐年量出来的。',
+              'Phenology cameras, acoustic sensors and multispectral imaging turn every bloom and leaf-out into continuous data — that is what makes forecasting possible.');
+      }else{
+        txt(out,'越过 2020 年，曲线变成推演：按现有趋势，花期还会继续提前。区划与适应要做的，就是在这条曲线到来之前把品种与播期调好。',
+              'Past 2020 the curve becomes a projection: blooms keep arriving earlier. Adaptation means adjusting varieties and sowing dates before the curve arrives.');
+      }
+      markCard(cards[0],obs);
+      markCard(cards[1],!obs);
+    }
+    rng.addEventListener('input',sync);
+    rng.addEventListener('change',function(){sound(2);});
+    sync();
+  }
+
+  /* ---------- 2. 给城市降温 ---------- */
+  var W={g:1,w:1.2,s:1};
+  function buildP1(g,cards){
+    var box=shell(g,'给城市降温 · 把街区改成绿与水','Cool the city · turn blocks green and blue',
+      '点任意一格，循环切换 建筑 / 绿地 / 水体 / 海绵','Tap a block to cycle building / green / water / sponge');
+    var row=mk('div','ch4-p1',box);
+    var gridWrap=mk('div','ch4-p1-gridwrap',row);
+    gridWrap.style.cssText='position:relative;flex:1;min-width:0';
+    var grid=mk('div','ch4-p1-grid',gridWrap);
+    var side=mk('div','ch4-p1-side',row);
+    var th=mk('div','ch4-p1-thermo',side);var thI=mk('i','',th);
+    var temp=mk('div','ch4-p1-temp',side);
+    var goal=mk('div','ch4-p1-goal',side);
+    var COLS=7,ROWS=3,cells=[],winds=[];
+    for(var r=0;r<ROWS;r++){
+      var wind=mk('div','ch4-p1-wind',gridWrap);
+      wind.style.top='calc('+((r+0.5)/ROWS*100)+'% - 7px)';
+      winds.push(wind);
+      for(var c=0;c<COLS;c++){
+        var b=mk('button','ch4-p1-cell',grid);
+        b.type='button';b.setAttribute('data-s','b');
+        b.setAttribute('aria-label','City block');
+        cells.push(b);
+      }
+    }
+    var lg=mk('div','ch4-p1-legend',box);
+    [['b','建筑','Building'],['g','绿地','Green'],['w','水体','Water'],['s','海绵','Sponge']].forEach(function(p){
+      var sp=mk('span','',lg);var ic=mk('i',p[0],sp);var tx=mk('span','',sp);
+      txt(tx,p[1],p[2]);
+    });
+    var ctl=mk('div','ch4-play-ctl',box);
+    var reset=mk('button','ch4-play-btn',ctl);reset.type='button';
+    txt(reset,'全部还原','Reset all');
+    var out=mk('div','ch4-play-out',box);
+    var ORDER=['b','g','w','s'];
+
+    function refresh(){
+      var score=0,conv=0;
+      cells.forEach(function(b){var s=b.getAttribute('data-s');if(W[s]){score+=W[s];conv++;}});
+      var max=COLS*ROWS*1.2;
+      var drop=4.5*score/max;
+      var t=38.6-drop;
+      txt(temp,t.toFixed(1)+'℃',t.toFixed(1)+'°C');
+      thI.style.height=Math.max(6,(t-30)/10*100)+'%';
+      txt(goal,'已降温 '+drop.toFixed(1)+'℃ / 目标 4.5℃','−'+drop.toFixed(1)+'°C / target 4.5°C');
+      /* 整行没有建筑 → 通风廊道贯通 */
+      for(var r=0;r<ROWS;r++){
+        var clean=true;
+        for(var c=0;c<COLS;c++){if(cells[r*COLS+c].getAttribute('data-s')==='b'){clean=false;break;}}
+        winds[r].classList.toggle('on',clean);
+      }
+      var done=conv===cells.length;
+      if(done){
+        txt(out,'38.6℃ → '+t.toFixed(1)+'℃：屋顶绿化、雨水花园、下沉式绿地与植草沟把雨水留住，口袋公园与纳凉专区把凉意送到家门口。整座城改完，就是「凉岛」。',
+              '38.6°C → '+t.toFixed(1)+'°C: green roofs, rain gardens and sunken greens hold the water; pocket parks bring shade to the doorstep.');
+      }else{
+        txt(out,'已改造 '+conv+' / '+cells.length+' 格。绿楔与绿廊串联公园、湖泊、湿地与山体，让风穿城而过 —— 这就是「通风与蓝绿」。',
+              conv+' / '+cells.length+' blocks converted. Green wedges and corridors link parks, lakes and wetlands so wind can cross the city.');
+      }
+      markCard(cards[0],winds.some(function(w){return w.classList.contains('on');}));
+      markCard(cards[1],done);
+    }
+    cells.forEach(function(b){
+      b.addEventListener('click',function(){
+        var s=b.getAttribute('data-s');
+        var nx=ORDER[(ORDER.indexOf(s)+1)%ORDER.length];
+        b.setAttribute('data-s',nx);
+        sound(ORDER.indexOf(nx));
+        refresh();
+      });
+    });
+    reset.addEventListener('click',function(){
+      cells.forEach(function(b){b.setAttribute('data-s','b');});
+      sound(0);refresh();
+    });
+    refresh();
+  }
+
+  /* ---------- 3. 候鸟迁飞通道 ---------- */
+  function buildP2(g,cards){
+    var box=shell(g,'候鸟迁飞通道 · 逐个修复栖息地','Flyway · restore the habitats one by one',
+      '点亮路线上的栖息地','Light up the habitats along the route');
+    var route=mk('div','ch4-p2-route',box);
+    mk('div','ch4-p2-line',route);
+    var POS=[[6,62],[22,30],[38,66],[54,28],[70,64],[86,32]];
+    var NAME_ZH=['繁殖地','停歇地','补给站','越冬地','中转站','河口'];
+    var NAME_EN=['Breeding','Stopover','Refuel','Wintering','Transit','Estuary'];
+    var nodes=POS.map(function(p,i){
+      var n=mk('button','ch4-p2-node',route);
+      n.type='button';n.style.left=p[0]+'%';n.style.top=p[1]+'%';
+      txt(n,NAME_ZH[i],NAME_EN[i]);
+      return n;
+    });
+    var goalEl=mk('div','ch4-p2-goal',route);
+    goalEl.style.right='-4px';goalEl.style.left='auto';goalEl.style.transform='translate(0,-50%)';
+    goalEl.textContent='栖';
+    var bird=mk('div','ch4-p2-bird',route);
+    bird.style.left=POS[0][0]+'%';bird.style.top=POS[0][1]+'%';
+    bird.innerHTML='<svg viewBox="0 0 34 34" aria-hidden="true">'+
+      '<path d="M2 20 C9 8 15 9 17 16 C19 9 25 8 32 20 C25 16 20 17 17 24 C14 17 9 16 2 20 Z" '+
+      'fill="#fbe8bc" stroke="#8a5a20" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+    var out=mk('div','ch4-play-out',box);
+    var ctl=mk('div','ch4-play-ctl',box);
+    var reset=mk('button','ch4-play-btn',ctl);reset.type='button';
+    txt(reset,'重新开始','Start over');
+    var lit=0;
+
+    function refresh(){
+      nodes.forEach(function(n,i){
+        n.classList.toggle('on',i<lit);
+        n.classList.toggle('next',i===lit);
+      });
+      var p=lit===0?POS[0]:POS[Math.min(lit,POS.length-1)];
+      bird.style.left=p[0]+'%';bird.style.top=p[1]+'%';
+      var done=lit>=nodes.length;
+      goalEl.classList.toggle('on',done);
+      if(done){
+        bird.style.left='96%';bird.style.top='50%';
+        txt(out,'通道全线贯通：1140 处重要栖息地纳入保护修复，候鸟从繁殖地一路飞到河口。守护田间生灵，就是守护这条线。',
+              'The flyway is complete: 1,140 key habitats under protection, from breeding grounds to the estuary.');
+      }else{
+        txt(out,'已修复 '+lit+' / '+nodes.length+' 处栖息地。农药减施、绿色防控与统防统治，都是在为这条迁飞通道让路。',
+              lit+' / '+nodes.length+' habitats restored. Reduced pesticide use and green pest control clear the way for the flyway.');
+      }
+      markCard(cards[1],lit>=1);
+      markCard(cards[0],done);
+    }
+    nodes.forEach(function(n,i){
+      n.addEventListener('click',function(){
+        lit=(i===lit)?lit+1:i+1;
+        if(lit>nodes.length)lit=nodes.length;
+        sound(i%5);refresh();
+      });
+    });
+    reset.addEventListener('click',function(){lit=0;sound(0);refresh();});
+    refresh();
+  }
+
+  /* ---------- 4. 二十四节气倒计时 ---------- */
+  /* [中文名, 中文物候, 英文名, 英文物候] */
+  var TERMS=[
+    ['大寒','寒气之逆极','Major Cold','Cold at its peak'],
+    ['小寒','雁北乡，鹊始巢','Minor Cold','Geese turn north, magpies nest'],
+    ['冬至','日南至，一阳生','Winter Solstice','Sun at its southernmost, yang stirs'],
+    ['大雪','鹖鴠不鸣','Major Snow','The winter bird falls silent'],
+    ['小雪','虹藏不见','Minor Snow','Rainbows hide away'],
+    ['立冬','水始冰，地始冻','Start of Winter','Water starts to freeze, earth hardens'],
+    ['霜降','豺乃祭兽','Frost Descent','Jackals lay out their catch'],
+    ['寒露','鸿雁来宾','Cold Dew','Wild geese arrive as guests'],
+    ['秋分','雷始收声','Autumn Equinox','Thunder begins to hush'],
+    ['白露','鸿雁来','White Dew','Wild geese come'],
+    ['处暑','鹰乃学习','End of Heat','Hawks learn to hunt'],
+    ['立秋','凉风至，白露降','Start of Autumn','Cool winds arrive, dew falls'],
+    ['大暑','腐草为萤','Major Heat','Rotting grass turns to fireflies'],
+    ['小暑','温风至','Minor Heat','Warm winds arrive'],
+    ['夏至','鹿角解','Summer Solstice','Deer shed their antlers'],
+    ['芒种','螳螂生','Grain in Ear','Mantises hatch'],
+    ['小满','苦菜秀','Grain Buds','Sow-thistle grows lush'],
+    ['立夏','蝼蝈鸣','Start of Summer','Frogs begin to sing'],
+    ['谷雨','萍始生','Grain Rain','Duckweed starts to grow'],
+    ['清明','桐始华','Pure Brightness','Paulownia trees bloom'],
+    ['春分','玄鸟至','Spring Equinox','Swallows arrive'],
+    ['惊蛰','桃始华','Awakening of Insects','Peach trees bloom'],
+    ['雨水','獭祭鱼','Rain Water','Otters lay out their catch'],
+    ['立春','东风解冻','Start of Spring','The east wind thaws the ice']
+  ];
+  function buildP3(g,cards){
+    var box=shell(g,'二十四节气倒计时 · 从大寒数到立春','The 24-term countdown · from Major Cold to Start of Spring',
+      '点「倒数下一格」，或直接点任意一格','Tap "Next", or tap any tile directly');
+    var grid=mk('div','ch4-p3-grid',box);
+    var tiles=TERMS.map(function(t,i){
+      var b=mk('button','ch4-p3-tile',grid);
+      b.type='button';
+      var n=mk('b','',b);n.textContent=String(24-i);
+      var s=mk('span','',b);txt(s,t[0],t[2]);
+      return b;
+    });
+    var ctl=mk('div','ch4-play-ctl',box);
+    var next=mk('button','ch4-play-btn',ctl);next.type='button';
+    var auto=mk('button','ch4-play-btn',ctl);auto.type='button';
+    var reset=mk('button','ch4-play-btn',ctl);reset.type='button';
+    txt(reset,'重来','Restart');
+    var out=mk('div','ch4-play-out',box);
+    var step=0,timer=0;
+
+    function refresh(){
+      tiles.forEach(function(t,i){
+        t.classList.toggle('on',i<step);
+        t.classList.toggle('next',i===step);
+        t.classList.toggle('fin',step>=TERMS.length&&i===TERMS.length-1);
+      });
+      if(step>=TERMS.length){
+        txt(out,'立春 · 东风解冻。2022 年北京冬奥会开幕式正是这样从大寒倒数到立春，让二十四节气走向世界 —— 调查建档是根，传播应用是叶。',
+              'Start of Spring · the east wind thaws the ice. The 2022 Beijing Winter Olympics opened with exactly this countdown, carrying the 24 terms to the world.');
+      }else{
+        var t=TERMS[step];
+        txt(out,'倒数 '+String(24-step)+' · '+t[0]+' —— '+t[1],
+              'Count '+String(24-step)+' · '+t[2]+' — '+t[3]);
+      }
+      markCard(cards[0],step>=1);
+      markCard(cards[1],step>=TERMS.length);
+    }
+    function stop(){if(timer){clearInterval(timer);timer=0;}txt(auto,'自动倒数','Auto play');}
+    function go(n){
+      step=Math.max(0,Math.min(TERMS.length,n));
+      sound(step%5);refresh();
+    }
+    next.addEventListener('click',function(){stop();go(step+1);});
+    tiles.forEach(function(t,i){
+      t.addEventListener('click',function(){stop();go(i<step?step:i+1);});
+    });
+    reset.addEventListener('click',function(){stop();go(0);});
+    auto.addEventListener('click',function(){
+      if(timer){stop();return;}
+      if(step>=TERMS.length)go(0);
+      txt(auto,'暂停','Pause');
+      timer=setInterval(function(){
+        if(step>=TERMS.length){stop();return;}
+        go(step+1);
+      },520);
+    });
+    txt(next,'倒数下一格','Next');
+    txt(auto,'自动倒数','Auto play');
+    refresh();
+  }
+
+  function boot(){
+    var groups=[].slice.call(document.querySelectorAll('.ch4-merge-groups .ch4-merge-group'));
+    if(!groups.length)return false;
+    /* 旧交互条清掉 */
+    [].slice.call(document.querySelectorAll('.ch4-merge-group .ch4-fx-bar')).forEach(function(b){b.remove();});
+    groups.forEach(function(g){
+      if(g.getAttribute('data-play'))return;
+      g.setAttribute('data-play','1');
+      var cards=[].slice.call(g.querySelectorAll('.ch4-narr .ch4-dz-card'));
+      var idx=groups.indexOf(g);
+      try{
+        if(idx===0)buildP0(g,cards);
+        else if(idx===1)buildP1(g,cards);
+        else if(idx===2)buildP2(g,cards);
+        else buildP3(g,cards);
+      }catch(err){}
+    });
+    return true;
+  }
+  function syncLang(){
+    [].slice.call(document.querySelectorAll('.ch4-play [data-zh]')).forEach(function(el){
+      var t=L(el.getAttribute('data-zh'),el.getAttribute('data-en'));
+      if(el.textContent!==t)el.textContent=t;
+    });
+  }
+  if(!boot()){
+    var tries=0;
+    var iv=setInterval(function(){if(boot()||++tries>60)clearInterval(iv);},250);
+  }
+  document.addEventListener('DOMContentLoaded',boot);
+  window.addEventListener('load',boot);
+  if(window.MutationObserver){
+    new MutationObserver(syncLang).observe(document.documentElement,
+      {attributes:true,attributeFilter:['class']});
+  }
+  [400,1400,3000].forEach(function(t){setTimeout(syncLang,t);});
+})();
+</script>
