@@ -13835,3 +13835,597 @@ html.i18n-en .scroll-note-text .scroll-note-unlock{text-align:center!important}
   window.__ch4Ach={state:function(){return got.slice();},showFinale:showFinale,hideFinale:hideFinale};
 })();
 </script>
+
+
+
+<style id="patch1227l_title_css">
+/* ============ 1227l：第四章交互块标题做减法 ============
+   原标题是「主名 · 后半句」，中间一个间隔号把一行字切成两截，
+   视觉上又长又碎。改成：标题只留主名，后半句的玩法信息并进右侧提示胶囊。 */
+.ch4-play-hd{align-items:center!important}
+.ch4-play-t{letter-spacing:.12em!important}
+.ch4-play-hint{line-height:1.35!important;text-align:left!important}
+</style>
+
+<script id="patch1227l_title_js">
+/* 把四组交互块的标题改写为「只留主名」，提示胶囊补上原来的玩法说明。
+   直接改 data-zh / data-en，既有 syncLang 切语言时不会把文字改回去。 */
+(function(){
+  'use strict';
+  function isEn(){return document.documentElement.classList.contains('i18n-en');}
+  var MAP=[
+    {t:['气候行动推演','Climate action'],
+     h:['勾选行动，看 2050 升温预测能压低多少','Tick actions to see how far 2050 warming can be pushed down']},
+    {t:['给城市降温','Cooling the city'],
+     h:['点格子，把街区改成绿地、水体或海绵','Tap a block to turn it into green, water or sponge']},
+    {t:['候鸟迁飞通道','The flyway'],
+     h:['逐个点亮路线上的栖息地','Light up the habitats along the route, one by one']},
+    {t:['节气记忆建档与传播','Archiving solar-term memory'],
+     h:['翻开记忆归档，再拖进场景投放','Flip the memories to archive, then drag them into a scene']}
+  ];
+  function setT(el,z,e){
+    if(!el)return;
+    el.setAttribute('data-zh',z);el.setAttribute('data-en',e);
+    var t=isEn()?e:z;
+    if(el.textContent!==t)el.textContent=t;
+  }
+  function apply(){
+    var gs=[].slice.call(document.querySelectorAll('.ch4-merge-groups .ch4-merge-group'));
+    for(var i=0;i<gs.length&&i<MAP.length;i++){
+      var play=gs[i].querySelector('.ch4-play');
+      if(!play)continue;
+      setT(play.querySelector('.ch4-play-t'),MAP[i].t[0],MAP[i].t[1]);
+      setT(play.querySelector('.ch4-play-hint'),MAP[i].h[0],MAP[i].h[1]);
+    }
+  }
+  if(!document.querySelector('.ch4-play-t')){
+    var tries=0;
+    var iv=setInterval(function(){if(apply()||++tries>80)clearInterval(iv);},250);
+  }
+  apply();
+  document.addEventListener('DOMContentLoaded',apply);
+  window.addEventListener('load',apply);
+  if(window.MutationObserver){
+    new MutationObserver(apply).observe(document.documentElement,
+      {attributes:true,attributeFilter:['class']});
+  }
+  [500,1500,3200].forEach(function(t){setTimeout(apply,t);});
+})();
+</script>
+
+
+<style id="patch1227m_seal_css">
+/* ============ 1227m：成就印章从「块外右上角」搬进标题行 ============
+   原位置 top:-20px / right:10px 挂在交互块外面，压住上一张卡的圆角，
+   又和提示胶囊挤在同一角，看起来像贴错的贴纸。
+   改成标题行里的行内徽标：标题在左，印章 + 提示在右，不占额外高度。 */
+.ch4-play-hd{position:relative}
+.ch4-ach-seal{
+  position:static!important;top:auto!important;right:auto!important;z-index:auto!important;
+  margin-left:auto!important;flex:none!important;align-self:center!important;
+  width:24px!important;height:24px!important;font-size:12px!important}
+.ch4-ach-seal.on{
+  box-shadow:0 0 0 2px rgba(240,212,148,.20),0 0 12px rgba(240,212,148,.55)!important}
+@media (max-width:640px){
+  .ch4-ach-seal{width:22px!important;height:22px!important;font-size:11px!important}
+}
+</style>
+
+<script id="patch1227m_seal_js">
+/* 把印章节点搬进 .ch4-play-hd，排在提示胶囊之前。
+   印章仍是 .ch4-play 的后代，1227k 的 querySelector 与点击重看终章都不受影响。 */
+(function(){
+  'use strict';
+  function fix(){
+    var gs=[].slice.call(document.querySelectorAll('.ch4-merge-groups .ch4-merge-group'));
+    for(var i=0;i<gs.length;i++){
+      var play=gs[i].querySelector('.ch4-play');
+      if(!play)continue;
+      var hd=play.querySelector('.ch4-play-hd');
+      var hint=play.querySelector('.ch4-play-hint');
+      var s=play.querySelector('.ch4-ach-seal');
+      if(!hd||!hint||!s)continue;
+      if(s.parentNode!==hd)hd.insertBefore(s,hint);   /* 只在位置不对时移动，避免自触发循环 */
+    }
+  }
+  var tries=0;
+  var iv=setInterval(function(){fix();if(++tries>120)clearInterval(iv);},250);
+  fix();
+  document.addEventListener('DOMContentLoaded',fix);
+  window.addEventListener('load',fix);
+  if(window.MutationObserver){
+    var app=document.getElementById('ch4App');
+    if(app)new MutationObserver(fix).observe(app,{subtree:true,childList:true});
+  }
+})();
+</script>
+
+
+<style id="patch1227n_p1_css">
+/* ============ 1227n：给城市降温 —— 绿地 / 水体 / 海绵真正拉开差别 ============
+   原实现里绿地与海绵权重都是 1，玩家看不出区别，也没有任何建造提示。
+   现在：① 每种类型有各自的图案与降温值；② 图例带数值与一句话说明；
+        ③ 右侧加「雨水留住」蓄水条（海绵最强）；④ 每次改造弹出该类型提示。 */
+.ch4-p1-cell::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+/* 建筑：窗格点阵 */
+.ch4-p1-cell[data-s="b"]::after{
+  background-image:radial-gradient(rgba(255,255,255,.26) 1px,transparent 1.7px);
+  background-size:8px 8px;background-position:center}
+/* 绿地：两团树冠 */
+.ch4-p1-cell[data-s="g"]::after{
+  background-image:
+    radial-gradient(circle at 30% 42%,rgba(214,255,220,.78) 0 3px,transparent 3.4px),
+    radial-gradient(circle at 52% 62%,rgba(214,255,220,.6) 0 2.4px,transparent 2.8px),
+    radial-gradient(circle at 72% 38%,rgba(214,255,220,.7) 0 2.8px,transparent 3.2px)}
+/* 水体：横向水纹 */
+.ch4-p1-cell[data-s="w"]::after{
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.42) 0 1px,transparent 1px 6px)}
+/* 海绵：透水孔洞（深色小孔，和绿地的树冠明显不同） */
+.ch4-p1-cell[data-s="s"]::after{
+  background-image:radial-gradient(rgba(4,30,34,.62) 1.3px,transparent 1.9px);
+  background-size:7px 7px;background-position:center}
+.ch4-p1-cell.ch4-hl{outline:2px solid #fff;outline-offset:1px}
+
+/* 图例 + 蓄水条并排，不增加整块高度 */
+.ch4-p1-foot{display:flex;align-items:center;gap:12px;margin-top:8px}
+.ch4-p1-foot .ch4-p1-legend{
+  flex:1;min-width:0;margin-top:0!important;display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important}
+.ch4-p1-legend span.ch4-p1-lg{
+  display:flex!important;align-items:center;gap:5px;flex-wrap:wrap;
+  padding:3px 7px;border-radius:9px;box-sizing:border-box;
+  border:1px solid rgba(240,212,148,.2);background:rgba(255,255,255,.04);
+  cursor:default;transition:border-color .2s,background .2s}
+.ch4-p1-legend span.ch4-p1-lg:hover{border-color:rgba(240,212,148,.6);background:rgba(240,212,148,.1)}
+.ch4-p1-legend em{font-style:normal;font-size:11.5px;color:#f3e2b8;letter-spacing:.03em}
+.ch4-p1-legend b{font-size:11px;font-weight:700;color:#ffe6a6;letter-spacing:0}
+.ch4-p1-legend small{font-size:10px;color:#9fb6c4;letter-spacing:.02em}
+
+.ch4-p1-water{flex:none;width:170px;display:flex;align-items:center;gap:7px}
+.ch4-p1-wlab{flex:none;font-size:10.5px;color:#a9c4d4;letter-spacing:.03em}
+.ch4-p1-wtrack{
+  flex:1;min-width:0;height:8px;border-radius:5px;overflow:hidden;
+  background:rgba(255,255,255,.08);border:1px solid rgba(150,215,250,.32)}
+.ch4-p1-wtrack i{display:block;height:100%;width:0;border-radius:5px;
+  background:linear-gradient(90deg,#3f8cc4,#57b8ae);transition:width .45s cubic-bezier(.22,.8,.3,1)}
+.ch4-p1-wval{flex:none;width:2.9em;text-align:right;font-size:11px;font-weight:700;color:#bfe6f5}
+
+/* 改造提示气泡 */
+.ch4-p1-tip{
+  position:absolute;z-index:6;left:0;top:0;transform:translate(-50%,-100%);
+  max-width:min(420px,86vw);padding:5px 11px;border-radius:10px;box-sizing:border-box;
+  white-space:normal;text-align:center;pointer-events:none;opacity:0;
+  background:rgba(9,21,40,.97);border:1px solid rgba(240,212,148,.62);
+  color:#fbe9bd;font-size:11.5px;line-height:1.45;letter-spacing:.03em;
+  box-shadow:0 10px 26px rgba(3,10,22,.6);
+  transition:opacity .22s ease}
+.ch4-p1-tip.below{transform:translate(-50%,0)}
+.ch4-p1-tip.on{opacity:1}
+
+@media (max-width:900px){
+  .ch4-p1-foot{flex-direction:column;align-items:stretch;gap:6px}
+  .ch4-p1-water{width:100%}
+}
+@media (max-width:640px){
+  .ch4-p1-foot .ch4-p1-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+
+<script id="patch1227n_p1_js">
+/* 第 2 组「给城市降温」叠加层：
+   只读格子的 data-s，自己算温度 / 蓄水并覆盖显示，不改 1227i 的闭包。
+   降温值：建筑 0、绿地 −0.16℃、水体 −0.21℃（21 格全水正好 −4.5℃）、海绵 −0.11℃；
+   蓄水值：建筑 0、绿地 1、水体 2、海绵 3（海绵降温最慢但蓄水最多）。 */
+(function(){
+  'use strict';
+  function isEn(){return document.documentElement.classList.contains('i18n-en');}
+  function L(z,e){return isEn()?e:z;}
+  function setT(el,z,e){
+    if(!el)return;
+    el.setAttribute('data-zh',z);el.setAttribute('data-en',e);
+    var t=L(z,e);
+    if(el.textContent!==t)el.textContent=t;
+  }
+  function mk(tag,cls,parent){
+    var e=document.createElement(tag);
+    if(cls)e.className=cls;
+    if(parent)parent.appendChild(e);
+    return e;
+  }
+
+  var BASE=38.6,MAXR=63;
+  var T={
+    b:{w:0,r:0,n:['建筑','Building'],v:['0','0'],d:['蓄热','Stores heat'],
+       tip:['建筑｜蓄热挡风，降温 0','Building | stores heat, no cooling'],
+       full:['建筑：水泥白天蓄热、挡住风，降温为 0',
+             'Building: concrete stores heat by day and blocks wind — no cooling']},
+    g:{w:0.16,r:1,n:['绿地','Green'],v:['−0.16℃','−0.16°C'],d:['树荫','Shade'],
+       tip:['绿地｜树荫蒸腾，每格 −0.16℃','Green | shade, −0.16°C per block'],
+       full:['绿地：树荫遮蔽 + 叶片蒸腾，每格降温 −0.16℃，几乎不蓄水',
+             'Green: shade plus leaf transpiration, −0.16°C per block, holds almost no water']},
+    w:{w:4.5/21,r:2,n:['水体','Water'],v:['−0.21℃','−0.21°C'],d:['蒸发','Evaporation'],
+       tip:['水体｜蒸发最强，每格 −0.21℃','Water | evaporation, −0.21°C per block'],
+       full:['水体：蒸发吸热最强，每格降温 −0.21℃，蓄水不如海绵',
+             'Water: strongest evaporative cooling, −0.21°C per block, stores less than sponge']},
+    s:{w:0.11,r:3,n:['海绵','Sponge'],v:['−0.11℃','−0.11°C'],d:['蓄水','Stores water'],
+       tip:['海绵｜蓄水最多，每格 −0.11℃','Sponge | most water stored, −0.11°C per block'],
+       full:['海绵：透水铺装与雨水花园把雨水留在地下慢慢蒸发，每格降温 −0.11℃，蓄水最多',
+             'Sponge: permeable paving and rain gardens hold water underground, −0.11°C per block, most water stored']}
+  };
+  var ORDER=['b','g','w','s'];
+  var st=null,tipTimer=null;
+
+  function find(){
+    var gs=[].slice.call(document.querySelectorAll('.ch4-merge-groups .ch4-merge-group'));
+    if(gs.length<2)return null;
+    var play=gs[1].querySelector('.ch4-play');
+    if(!play||!play.querySelector('.ch4-p1-cell'))return null;
+    return play;
+  }
+
+  function build(play){
+    var gridWrap=play.querySelector('.ch4-p1-gridwrap');
+    var lg=play.querySelector('.ch4-p1-legend');
+    if(!gridWrap||!lg)return null;
+    var o={play:play,gridWrap:gridWrap,lg:lg,lgItems:[],
+      cells:[].slice.call(play.querySelectorAll('.ch4-p1-cell')),
+      thI:play.querySelector('.ch4-p1-thermo i'),
+      temp:play.querySelector('.ch4-p1-temp'),
+      goal:play.querySelector('.ch4-p1-goal'),
+      out:play.querySelector('.ch4-play-out')};
+    var foot=play.querySelector('.ch4-p1-foot');
+    if(!foot){
+      foot=mk('div','ch4-p1-foot',null);
+      lg.parentNode.insertBefore(foot,lg);
+      foot.appendChild(lg);
+      var wt=mk('div','ch4-p1-water',foot);
+      o.wLab=mk('span','ch4-p1-wlab',wt);
+      var trk=mk('div','ch4-p1-wtrack',wt);o.wBar=mk('i','',trk);
+      o.wVal=mk('b','ch4-p1-wval',wt);
+      o.tip=mk('div','ch4-p1-tip',gridWrap);
+      o.tip.setAttribute('data-i18n-skip','');
+      lg.innerHTML='';
+      ORDER.forEach(function(k){
+        var sp=mk('span','ch4-p1-lg',lg);
+        sp.setAttribute('data-k',k);
+        mk('i',k,sp);
+        var em=mk('em','',sp);
+        var b=mk('b','',sp);
+        var sm=mk('small','',sp);
+        o.lgItems.push({k:k,em:em,b:b,sm:sm});
+        sp.addEventListener('mouseenter',function(){
+          hl(k,true);placeTip(sp,T[k].full[0],T[k].full[1]);
+        });
+        sp.addEventListener('mouseleave',function(){hl(k,false);hideTip();});
+      });
+      gridWrap.addEventListener('click',function(e){
+        var c=e.target&&e.target.closest?e.target.closest('.ch4-p1-cell'):null;
+        if(c)showTip(c);
+      });
+    }else{
+      o.wLab=foot.querySelector('.ch4-p1-wlab');
+      o.wBar=foot.querySelector('.ch4-p1-wtrack i');
+      o.wVal=foot.querySelector('.ch4-p1-wval');
+      o.tip=gridWrap.querySelector('.ch4-p1-tip');
+      [].slice.call(lg.querySelectorAll('.ch4-p1-lg')).forEach(function(sp){
+        o.lgItems.push({k:sp.getAttribute('data-k'),
+          em:sp.querySelector('em'),b:sp.querySelector('b'),sm:sp.querySelector('small')});
+      });
+    }
+    return o;
+  }
+
+  function hl(k,on){
+    if(!st)return;
+    st.cells.forEach(function(c){c.classList.toggle('ch4-hl',on&&c.getAttribute('data-s')===k);});
+  }
+
+  function placeTip(anchor,zh,en){
+    if(!st||!st.tip||!anchor)return;
+    setT(st.tip,zh,en);
+    var gr=st.gridWrap.getBoundingClientRect(),ar=anchor.getBoundingClientRect();
+    var x=ar.left-gr.left+ar.width/2;
+    var y=ar.top-gr.top;
+    var below=y<26;
+    st.tip.classList.toggle('below',below);
+    var half=st.tip.offsetWidth/2;
+    var gw=st.gridWrap.clientWidth;
+    var cx=Math.max(half+2,Math.min(gw-half-2,x));
+    st.tip.style.left=Math.round(cx)+'px';
+    st.tip.style.top=Math.round(below?(ar.bottom-gr.top+6):(y-6))+'px';
+    st.tip.classList.add('on');
+    if(tipTimer)clearTimeout(tipTimer);
+    tipTimer=setTimeout(function(){if(st&&st.tip)st.tip.classList.remove('on');},1600);
+  }
+  function showTip(cell){
+    var k=cell.getAttribute('data-s')||'b';
+    var T2=T[k]||T.b;
+    placeTip(cell,T2.tip[0],T2.tip[1]);
+  }
+  function hideTip(){if(st&&st.tip)st.tip.classList.remove('on');}
+
+  function render(){
+    if(!st)return;
+    var drop=0,ret=0,conv=0;
+    st.cells.forEach(function(c){
+      var k=c.getAttribute('data-s')||'b';
+      var T2=T[k]||T.b;
+      drop+=T2.w;ret+=T2.r;if(k!=='b')conv++;
+    });
+    var t=BASE-drop;
+    var pct=Math.round(ret/MAXR*100);
+    setT(st.temp,t.toFixed(1)+'℃',t.toFixed(1)+'°C');
+    if(st.thI)st.thI.style.height=Math.max(6,(t-30)/10*100)+'%';
+    setT(st.goal,'已降温 '+drop.toFixed(1)+'℃ / 目标 4.5℃',
+                '−'+drop.toFixed(1)+'°C / target 4.5°C');
+    if(st.wBar)st.wBar.style.width=pct+'%';
+    setT(st.wVal,pct+'%',pct+'%');
+    setT(st.wLab,'雨水留住','Rain held');
+    st.lgItems.forEach(function(it){
+      var T2=T[it.k];if(!T2)return;
+      setT(it.em,T2.n[0],T2.n[1]);
+      setT(it.b,T2.v[0],T2.v[1]);
+      setT(it.sm,T2.d[0],T2.d[1]);
+    });
+    var n=st.cells.length;
+    if(conv===0){
+      setT(st.out,'先点任意一格。绿地靠树荫与水汽降温（−0.16℃），水体蒸发吸热最强（−0.21℃），海绵把雨水留在地下慢慢蒸发（−0.11℃）——三者降温不同，海绵蓄水最多。',
+        'Tap any block. Green cools by shade and transpiration (−0.16°C), water evaporates heat fastest (−0.21°C), sponge holds rainwater underground and releases it slowly (−0.11°C) — each cools differently, and sponge stores the most water.');
+    }else if(conv<n){
+      setT(st.out,'已改造 '+conv+' / '+n+' 格，降温 '+drop.toFixed(1)+'℃，雨水留住 '+pct+'%。把一整行的建筑都换掉，风就能穿城而过。',
+        conv+' / '+n+' blocks converted, −'+drop.toFixed(1)+'°C, '+pct+'% of rainwater held. Clear a whole row of buildings and wind can cross the city.');
+    }else{
+      setT(st.out,'38.6℃ → '+t.toFixed(1)+'℃：绿地遮荫、水体蒸发、海绵蓄水一起上，口袋公园与雨水花园把凉意送到家门口——整座城改完，就是「凉岛」。',
+        '38.6°C → '+t.toFixed(1)+'°C: shade from green, evaporation from water and storage from sponge bring cool air to the doorstep — the whole city is now a "cool island".');
+    }
+  }
+
+  function boot(){
+    var play=find();
+    if(!play)return false;
+    if(st&&st.play===play&&document.body.contains(st.play)){render();return true;}
+    st=build(play);
+    if(!st)return false;
+    render();
+    return true;
+  }
+
+  if(!boot()){
+    var tries=0;
+    var iv=setInterval(function(){if(boot()||++tries>80)clearInterval(iv);},250);
+  }
+  document.addEventListener('DOMContentLoaded',boot);
+  window.addEventListener('load',boot);
+
+  if(window.MutationObserver){
+    /* 格子类型变了就重算 */
+    new MutationObserver(function(){boot();}).observe(document.body,
+      {subtree:true,attributes:true,attributeFilter:['data-s']});
+    /* 切语言重算 */
+    new MutationObserver(function(){boot();}).observe(document.documentElement,
+      {attributes:true,attributeFilter:['class']});
+  }
+  /* 视口变化后旧的像素定位会溢出，收到 resize 就收起提示 */
+  window.addEventListener('resize',function(){
+    hideTip();
+    if(st&&st.tip){st.tip.style.left='0px';st.tip.style.top='0px';}
+  });
+  [500,1500,3200].forEach(function(t){setTimeout(boot,t);});
+})();
+</script>
+
+
+<style id="patch1227o_q_css">
+/* ============ 1227o：第 4 组「记忆建档与传播」——不再只有点 ============
+   ① 记忆卡改成翻牌：未归档时是封存面（虚线 +「封」），翻开才露出图标、名称与注解；
+   ② 已归档的记忆卡可以拖进传播渠道，渠道底部留下记忆印记；
+   ③ 点击渠道仍然可以开关（拖拽是新增方式，不替代点击）。 */
+.ch4-q-cards{perspective:800px}
+.ch4-q-card{transform-style:preserve-3d;touch-action:manipulation}
+.ch4-q-card:not(.on){border-style:dashed;background:rgba(240,212,148,.05)}
+.ch4-q-card:not(.on)>i,.ch4-q-card:not(.on)>span{opacity:0!important}
+.ch4-q-card:not(.on)::before{
+  content:attr(data-seal);position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:"STKaiti","KaiTi","Songti SC",serif;font-size:17px;font-weight:700;
+  color:rgba(240,212,148,.6);letter-spacing:0;pointer-events:none}
+.ch4-q-card.on{cursor:grab;animation:ch4QFlip .62s cubic-bezier(.3,.9,.3,1)}
+.ch4-q-card.on:active{cursor:grabbing}
+.ch4-q-card.dragging{opacity:.32}
+@keyframes ch4QFlip{
+  0%{transform:rotateY(0)}
+  45%{transform:rotateY(88deg)}
+  55%{transform:rotateY(-88deg)}
+  100%{transform:rotateY(0)}}
+
+.ch4-q-chan{position:relative;overflow:visible}
+.ch4-q-chan.drop{
+  transform:scale(1.06);border-color:#f0d494!important;
+  box-shadow:0 0 18px rgba(240,212,148,.5)!important}
+.ch4-q-toks{
+  position:absolute;left:6px;right:6px;bottom:2px;
+  display:flex;gap:3px;justify-content:center;pointer-events:none}
+.ch4-q-toks i{width:5px;height:5px;border-radius:50%;background:#f0d494;opacity:.92}
+
+.ch4-q-ghost{
+  position:fixed;z-index:95;left:0;top:0;transform:translate(-50%,-50%) rotate(-3deg);
+  display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:11px;
+  background:linear-gradient(145deg,#fff3cf,#f0d494 60%,#d9a94e);color:#12203a;
+  font-family:"Songti SC","STSong","SimSun",serif;font-size:12px;font-weight:700;
+  white-space:nowrap;pointer-events:none;box-shadow:0 12px 28px rgba(3,10,22,.6)}
+.ch4-q-ghost i{
+  font-style:normal;width:18px;height:18px;border-radius:50%;flex:none;
+  display:flex;align-items:center;justify-content:center;font-size:11px;
+  background:rgba(18,32,58,.88);color:#f0d494}
+.ch4-q-tip{
+  position:fixed;z-index:96;left:0;top:0;transform:translate(-50%,-50%);
+  padding:6px 13px;border-radius:999px;white-space:nowrap;pointer-events:none;
+  background:rgba(9,21,40,.97);border:1px solid rgba(240,212,148,.62);color:#fbe9bd;
+  font-family:"Songti SC","STSong","SimSun",serif;font-size:12px;letter-spacing:.04em;
+  box-shadow:0 10px 26px rgba(3,10,22,.6);opacity:0;transition:opacity .25s ease}
+.ch4-q-tip.on{opacity:1}
+</style>
+
+<script id="patch1227o_q_js">
+/* 第 4 组叠加层：翻牌 + 拖拽投放。
+   归档（.on）仍由 1227j 的点击逻辑负责，这里只加表现与拖拽；
+   投放时对渠道派发一次 click，让 1227j 自己的 refresh 去算触达人数。 */
+(function(){
+  'use strict';
+  function isEn(){return document.documentElement.classList.contains('i18n-en');}
+  function L(z,e){return isEn()?e:z;}
+  function mk(tag,cls,parent){
+    var e=document.createElement(tag);
+    if(cls)e.className=cls;
+    if(parent)parent.appendChild(e);
+    return e;
+  }
+  function sound(i){try{if(window.uiChime)window.uiChime(i);else if(window.ch4Chime)window.ch4Chime(i);}catch(e){}}
+  function label(el){
+    if(!el)return '';
+    var z=el.getAttribute('data-zh'),e=el.getAttribute('data-en');
+    if(z||e)return L(z||'',e||'');
+    return el.textContent||'';
+  }
+
+  var drag=null,ghost=null,tip=null,tipTimer=null,suppress=0;
+
+  function relabel(){
+    [].slice.call(document.querySelectorAll('.ch4-q-card')).forEach(function(c){
+      c.setAttribute('data-seal',isEn()?'?':'封');
+    });
+  }
+
+  function showTipAt(x,y,msg){
+    if(!tip){tip=mk('div','ch4-q-tip',document.body);tip.setAttribute('data-i18n-skip','');}
+    tip.textContent=msg;
+    tip.classList.add('on');
+    var half=tip.offsetWidth/2;
+    var cx=Math.max(half+8,Math.min(window.innerWidth-half-8,x));
+    tip.style.left=Math.round(cx)+'px';
+    tip.style.top=Math.round(Math.max(24,y-38))+'px';
+    if(tipTimer)clearTimeout(tipTimer);
+    tipTimer=setTimeout(function(){if(tip)tip.classList.remove('on');},1800);
+  }
+
+  function cardOf(e){
+    var t=e.target;
+    return (t&&t.closest)?t.closest('.ch4-q-card'):null;
+  }
+  function chanOf(x,y){
+    var el=document.elementFromPoint(x,y);
+    return (el&&el.closest)?el.closest('.ch4-q-chan'):null;
+  }
+  function addTok(ch){
+    var box=ch.querySelector('.ch4-q-toks');
+    if(!box){box=mk('span','ch4-q-toks',ch);box.setAttribute('data-i18n-skip','');}
+    if(box.children.length>=6)return;
+    mk('i','',box);
+  }
+
+  document.addEventListener('pointerdown',function(e){
+    var c=cardOf(e);
+    if(!c||!c.classList.contains('on'))return;
+    drag={card:c,x:e.clientX,y:e.clientY,id:e.pointerId,on:false,last:null};
+  },true);
+
+  document.addEventListener('pointermove',function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.on){
+      if(dx*dx+dy*dy<36)return;
+      drag.on=true;
+      drag.card.classList.add('dragging');
+      ghost=mk('div','ch4-q-ghost',document.body);
+      ghost.setAttribute('data-i18n-skip','');
+      var ic=mk('i','',ghost);ic.textContent=label(drag.card.querySelector('i'));
+      var sp=mk('span','',ghost);sp.textContent=label(drag.card.querySelector('span'));
+      document.body.style.userSelect='none';
+    }
+    if(ghost){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';}
+    var ch=chanOf(e.clientX,e.clientY);
+    if(drag.last&&drag.last!==ch)drag.last.classList.remove('drop');
+    if(ch)ch.classList.add('drop');
+    drag.last=ch;
+    if(e.cancelable)e.preventDefault();
+  },true);
+
+  function endDrag(e,cancel){
+    if(!drag)return;
+    if(e&&e.pointerId!==undefined&&e.pointerId!==drag.id)return;
+    var d=drag;drag=null;
+    if(d.last)d.last.classList.remove('drop');
+    if(ghost&&ghost.parentNode)ghost.parentNode.removeChild(ghost);
+    ghost=null;
+    d.card.classList.remove('dragging');
+    document.body.style.userSelect='';
+    if(!d.on||cancel||!e)return;
+    var ch=chanOf(e.clientX,e.clientY);
+    if(!ch){
+      suppress=Date.now()+320;
+      showTipAt(e.clientX,e.clientY,L('把它拖到「② 传播应用」的渠道上','Drop it on a channel in "② Spread"'));
+      return;
+    }
+    var row=ch.closest('.ch4-q-row');
+    if(row&&row.classList.contains('locked')){
+      suppress=Date.now()+320;
+      showTipAt(e.clientX,e.clientY,L('先归档 3 份记忆，渠道才会打开','Archive 3 memories first'));
+      return;
+    }
+    if(!ch.classList.contains('on'))ch.click();   /* 让 1227j 自己点亮并重算触达 */
+    addTok(ch);
+    suppress=Date.now()+320;
+    sound(2);
+    var nm=label(d.card.querySelector('span')),cn=label(ch.querySelector('span'));
+    showTipAt(e.clientX,e.clientY,
+      L('「'+nm+'」已投进'+cn,'"'+nm+'" sent to '+cn));
+  }
+  document.addEventListener('pointerup',function(e){endDrag(e,false);},true);
+  document.addEventListener('pointercancel',function(e){endDrag(e,true);},true);
+
+  /* 拖拽结束后紧跟的那次 click 要吃掉，否则会误触发翻牌 / 开关 */
+  document.addEventListener('click',function(e){
+    if(Date.now()<suppress){e.stopPropagation();e.preventDefault();}
+  },true);
+
+  /* 渠道被点回关闭时，清掉它的记忆印记 */
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    var ch=(t&&t.closest)?t.closest('.ch4-q-chan'):null;
+    if(!ch||ch.classList.contains('on'))return;
+    var b=ch.querySelector('.ch4-q-toks');
+    if(b&&b.parentNode)b.parentNode.removeChild(b);
+  },false);
+
+  function boot(){
+    if(!document.querySelector('.ch4-q-card'))return false;
+    relabel();
+    return true;
+  }
+  if(!boot()){
+    var tries=0;
+    var iv=setInterval(function(){if(boot()||++tries>80)clearInterval(iv);},250);
+  }
+  document.addEventListener('DOMContentLoaded',boot);
+  window.addEventListener('load',boot);
+  if(window.MutationObserver){
+    new MutationObserver(relabel).observe(document.documentElement,
+      {attributes:true,attributeFilter:['class']});
+    var app=document.getElementById('ch4App');
+    if(app)new MutationObserver(relabel).observe(app,{subtree:true,childList:true});
+  }
+  [500,1500,3200].forEach(function(t){setTimeout(relabel,t);});
+})();
+</script>
+
+
+<style id="patch1227p_misc_css">
+/* ============ 1227p：第四章小修 ============
+   「① 调查建档 / ② 传播应用」标签列太窄，文字被折成两行，放宽一格。 */
+.ch4-q-lab{width:6.8em!important}
+.ch4-q-bar>span:first-child{width:6.8em!important}
+@media (max-width:640px){
+  .ch4-q-lab,.ch4-q-bar>span:first-child{width:auto!important}
+}
+</style>
