@@ -12576,7 +12576,7 @@ html.i18n-en .ch1-title{
   if(!car)return;
   var dots=car.querySelector('.ch3-car-dots');
   if(!dots)return;
-  var N=4;
+  var N=4,carTone=0;
 
   function curIdx(){
     var ds=[].slice.call(dots.querySelectorAll('.ch3-car-dot'));
@@ -12601,6 +12601,10 @@ html.i18n-en .ch1-title{
     e.preventDefault();
     unlock();
     var next=((curIdx()+dir)%N+N)%N;
+    /* 捕获拦截了后续监听，玉磬必须在此处直接发声：左/右方向音高递进 */
+    try{var fn=window.ch3Chime||window.ch2Chime||window.uiChime;
+      if(fn)fn(dir>0?(carTone++%5):((4-(carTone++%5)+5)%5));
+    }catch(e){}
     var d=dots.querySelector('.ch3-car-dot[data-slide="'+next+'"]');
     if(d)d.click();
   },true);
@@ -14785,4 +14789,314 @@ html.i18n-en .scroll-note-btn{margin-top:.6em!important;position:relative!import
    此时不再裁掉末段，改为允许在文本区内滚动，保证内容可读完；1920×1080 等常规视口不会触发滚动。 */
 html.i18n-en .scroll-note-text{
   overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:thin!important}
+</style>
+<style id="patch1227w_css">
+/* ===== 1227w-①：影像控制条改成参考图的深色胶囊 UI ===== */
+.ch4-mv-shell .ch4-mv-ctrl{
+  left:10px!important;right:10px!important;bottom:10px!important;height:auto!important;
+  display:block!important;padding:9px 10px 10px!important;box-sizing:border-box;
+  border-radius:26px!important;
+  background:linear-gradient(105deg,rgba(74,74,74,.88),rgba(26,26,26,.94))!important;
+  border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 10px 30px rgba(0,0,0,.48)!important;
+  opacity:0;visibility:hidden;transition:opacity .22s ease,visibility .22s ease!important;
+  color:#fff!important;font-family:inherit!important}
+.ch4-mv-shell.mv-show .ch4-mv-ctrl,
+.ch4-mv-shell .ch4-mv-ctrl:hover,
+.ch4-mv-shell .ch4-mv-ctrl:focus-within{opacity:1!important;visibility:visible!important}
+.ch4-mv-shell .ch4-mv-ctrl.mv-collapsed{
+  left:auto!important;width:56px;padding:6px!important;border-radius:18px!important;
+  background:rgba(22,22,22,.94)!important}
+.ch4-mv-shell .mv-row{display:flex;align-items:center;gap:7px;min-width:0}
+.ch4-mv-shell .mv-collapsed .mv-row>.mv-play,
+.ch4-mv-shell .mv-collapsed .mv-row>.mv-time,
+.ch4-mv-shell .mv-collapsed .mv-row>.mv-spacer,
+.ch4-mv-shell .mv-collapsed .mv-row>.mv-speed,
+.ch4-mv-shell .mv-collapsed .mv-row>.mv-vol,
+.ch4-mv-shell .mv-collapsed .mv-row>.mv-fs,
+.ch4-mv-shell .mv-collapsed .mv-bar{display:none!important}
+.ch4-mv-shell .mv-play,.ch4-mv-shell .mv-speed,.ch4-mv-shell .mv-mute,
+.ch4-mv-shell .mv-fs,.ch4-mv-shell .mv-toggle{
+  border:0;background:transparent;color:#fff;cursor:pointer;padding:0;display:inline-flex;
+  align-items:center;justify-content:center;flex:none;border-radius:8px;transition:background .18s}
+.ch4-mv-shell .mv-play{width:22px;height:22px}
+.ch4-mv-shell .mv-play:hover,.ch4-mv-shell .mv-speed:hover,.ch4-mv-shell .mv-mute:hover,
+.ch4-mv-shell .mv-fs:hover{background:rgba(255,255,255,.15)}
+.ch4-mv-shell .mv-pause-ic{display:inline-block;width:11px;height:15px;
+  border-left:4px solid #fff;border-right:4px solid #fff}
+.ch4-mv-shell .mv-play.is-paused .mv-pause-ic{
+  width:0;height:0;border:0;border-left:13px solid #fff;
+  border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:2px}
+.ch4-mv-shell .mv-time{font-size:12.5px;font-weight:700;color:rgba(255,255,255,.86);
+  letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:88px;text-align:center}
+.ch4-mv-shell .mv-spacer{flex:1;min-width:4px}
+.ch4-mv-shell .mv-speed{font-size:12.5px;font-weight:700;padding:4px 8px;letter-spacing:.03em;
+  background:rgba(255,255,255,.11)}
+.ch4-mv-shell .mv-vol{display:inline-flex;align-items:center;gap:2px}
+.ch4-mv-shell .mv-mute{width:22px;height:22px}
+.ch4-mv-shell .mv-mute svg,.ch4-mv-shell .mv-fs svg{width:15px;height:15px;fill:none;stroke:#fff;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ch4-mv-shell .mv-mute .mv-wave,.ch4-mv-shell .mv-mute .mv-cross{display:none}
+.ch4-mv-shell .mv-mute:not(.muted) .mv-wave{display:block}
+.ch4-mv-shell .mv-mute.muted .mv-cross{display:block}
+.ch4-mv-shell .mv-volslider{-webkit-appearance:none;appearance:none;width:42px;height:16px;
+  background:transparent;cursor:pointer;margin:0}
+.ch4-mv-shell .mv-volslider::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:rgba(255,255,255,.42)}
+.ch4-mv-shell .mv-volslider::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:9px;
+  border-radius:50%;background:#fff;margin-top:-3px}
+.ch4-mv-shell .mv-volslider::-moz-range-track{height:3px;border-radius:3px;background:rgba(255,255,255,.42)}
+.ch4-mv-shell .mv-volslider::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:#fff}
+.ch4-mv-shell .mv-fs{width:24px;height:24px}
+.ch4-mv-shell .mv-toggle{width:34px;height:30px;border-radius:16px;background:rgba(255,255,255,.1);
+  font-size:17px;line-height:1}
+.ch4-mv-shell .mv-toggle:hover{background:rgba(255,255,255,.2)}
+.ch4-mv-shell .mv-bar{padding:7px 5px 0 2px}
+.ch4-mv-shell .mv-seek{-webkit-appearance:none;appearance:none;display:block;width:100%;height:14px;
+  background:transparent;cursor:pointer;margin:0;
+  --p:0%;--trk:linear-gradient(to right,#fff var(--p),rgba(255,255,255,.42) var(--p))}
+.ch4-mv-shell .mv-seek::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:var(--trk)}
+.ch4-mv-shell .mv-seek::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;
+  background:#fff;margin-top:-4px;box-shadow:0 0 5px rgba(0,0,0,.45)}
+.ch4-mv-shell .mv-seek::-moz-range-track{height:3px;border-radius:3px;background:var(--trk)}
+.ch4-mv-shell .mv-seek::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:#fff}
+
+/* ===== 1227w-②：尾声信笺放大、文字落在信上、底部留白、圆形再次体验按钮 ===== */
+.ch4-screen[data-screen="6"] .ch4-inner{padding-bottom:clamp(280px,40vh,440px)!important}
+.ch4-finale-letter-stage{position:relative;width:min(1040px,94%);margin:12px auto 18px}
+.ch4-finale-letter-stage .ch4-finale-letter{
+  display:block;width:100%!important;max-width:none!important;height:auto!important;
+  margin:0!important;mask-image:none!important;-webkit-mask-image:none!important;
+  filter:drop-shadow(0 18px 40px rgba(0,0,0,.5))}
+.ch4-finale-letter-text{position:absolute;left:11%;right:11%;top:20%;bottom:19%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;pointer-events:none;box-sizing:border-box}
+.ch4-finale-letter-text .ch4-eyebrow{color:#8c5d24!important;font-size:12px!important;
+  letter-spacing:.3em!important;margin:0 0 8px!important;text-shadow:none!important}
+.ch4-finale-letter-text .ch4-h2{color:#3b2719!important;font-size:clamp(22px,2.45vw,34px)!important;
+  letter-spacing:.1em!important;line-height:1.35!important;margin:0 0 14px!important;
+  text-shadow:0 1px 0 rgba(255,250,238,.6)!important}
+.ch4-finale-letter-text .ch4-finale-p{max-width:100%!important;color:#4d3a2b!important;
+  font-size:clamp(12px,1.12vw,15.5px)!important;line-height:1.95!important;
+  letter-spacing:.04em!important;margin:0!important;text-align:center!important;
+  text-shadow:0 1px 0 rgba(255,250,238,.55)!important}
+html.i18n-en .ch4-finale-letter-text .ch4-h2{font-size:clamp(19px,2.1vw,29px)!important;letter-spacing:.03em!important}
+html.i18n-en .ch4-finale-letter-text .ch4-finale-p{font-size:clamp(10.5px,.96vw,13.5px)!important;
+  line-height:1.65!important;letter-spacing:0!important}
+.ch4-retest-fab{position:fixed;right:max(20px,2.6vw);bottom:max(22px,2.8vh);z-index:145;
+  width:104px;height:104px;border-radius:50%;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  padding:8px;box-sizing:border-box;text-align:center;
+  font-family:"Songti SC","STSong","SimSun",serif;color:#f9e8bd;
+  background:linear-gradient(140deg,rgba(240,224,190,.26),rgba(28,56,92,.32));
+  border:1px solid rgba(244,218,162,.62);
+  backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+  box-shadow:0 14px 34px rgba(3,10,22,.45),inset 0 1px 0 rgba(255,250,230,.55),
+    inset 0 -1px 0 rgba(240,212,148,.22);
+  opacity:0;pointer-events:none;transform:scale(.78) translateY(12px);
+  transition:opacity .4s ease,transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.ch4-retest-fab.on{opacity:1;pointer-events:auto;transform:none}
+.ch4-retest-fab:hover{box-shadow:0 18px 40px rgba(3,10,22,.55),0 0 24px rgba(240,212,148,.28),
+  inset 0 1px 0 rgba(255,250,230,.7);transform:scale(1.05)}
+.ch4-retest-fab:active{transform:scale(.96)}
+.ch4-retest-fab .fab-ic{font-size:20px;line-height:1;color:#f6dfa8;margin-bottom:2px}
+.ch4-retest-fab .fab-t{font-size:12px;letter-spacing:.08em;line-height:1.35;font-weight:700}
+.ch4-retest-fab .en-only{display:none}
+html.i18n-en .ch4-retest-fab .zh-only{display:none}
+html.i18n-en .ch4-retest-fab .en-only{display:inline}
+@media(max-width:640px){
+  .ch4-finale-letter-stage{width:96%}
+  .ch4-finale-letter-text{left:9%;right:9%;top:21%;bottom:20%}
+  .ch4-retest-fab{width:88px;height:88px}
+  .ch4-retest-fab .fab-t{font-size:10.5px}
+}
+</style>
+
+<script id="patch1227w_video_js">
+(function(){
+  var SPEEDS=[1,1.25,1.5,2,0.75,0.5],si=0;
+  function EN(){return document.documentElement.classList.contains('i18n-en');}
+  function fmt(t){if(!isFinite(t)||t<0)t=0;var m=Math.floor(t/60),s=Math.floor(t%60);
+    return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+  function init(){
+    var vid=document.getElementById('ch4MeanVideo'),shell=vid&&vid.parentNode;
+    if(!vid||!shell||!shell.classList.contains('ch4-mv-shell'))return false;
+    if(shell.querySelector('.mv-row'))return true;
+    var old=shell.querySelector('.ch4-mv-ctrl');if(old)old.remove();
+    var ctrl=document.createElement('div');ctrl.className='ch4-mv-ctrl';
+    ctrl.setAttribute('data-i18n-skip','');
+    ctrl.innerHTML=
+      '<div class="mv-row">'+
+        '<button class="mv-play is-paused" type="button" aria-label="播放/暂停"><span class="mv-pause-ic"></span></button>'+
+        '<span class="mv-time">00:00 / 00:00</span>'+
+        '<span class="mv-spacer"></span>'+
+        '<button class="mv-speed" type="button">倍速</button>'+
+        '<span class="mv-vol">'+
+          '<button class="mv-mute" type="button" aria-label="音量">'+
+            '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/>'+
+            '<path class="mv-wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>'+
+            '<path class="mv-cross" d="M17 9l5 6M22 9l-5 6"/></svg>'+
+          '</button>'+
+          '<input class="mv-volslider" type="range" min="0" max="100" value="100" aria-label="音量调节">'+
+        '</span>'+
+        '<button class="mv-fs" type="button" aria-label="全屏">'+
+          '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'+
+        '</button>'+
+        '<button class="mv-toggle" type="button" aria-label="收起控制条">⌄</button>'+
+      '</div>'+
+      '<div class="mv-bar"><input class="mv-seek" type="range" min="0" max="1000" value="0" aria-label="播放进度"></div>';
+    shell.appendChild(ctrl);
+    var play=ctrl.querySelector('.mv-play'),time=ctrl.querySelector('.mv-time'),
+      speed=ctrl.querySelector('.mv-speed'),mute=ctrl.querySelector('.mv-mute'),
+      vol=ctrl.querySelector('.mv-volslider'),fs=ctrl.querySelector('.mv-fs'),
+      tog=ctrl.querySelector('.mv-toggle'),seek=ctrl.querySelector('.mv-seek');
+    function sync(){
+      play.classList.toggle('is-paused',vid.paused);
+      play.setAttribute('aria-label',vid.paused?(EN()?'Play':'播放'):(EN()?'Pause':'暂停'));
+      speed.textContent=SPEEDS[si]===1?(EN()?'Speed':'倍速'):(SPEEDS[si]+'×');
+      var muted=vid.muted||vid.volume===0;
+      mute.classList.toggle('muted',muted);
+      mute.setAttribute('aria-label',EN()?(muted?'Unmute':'Mute'):(muted?'取消静音':'静音'));
+      vol.value=muted?0:Math.round(vid.volume*100);
+      fs.setAttribute('aria-label',(document.fullscreenElement||document.webkitFullscreenElement)?
+        (EN()?'Exit fullscreen':'退出全屏'):(EN()?'Fullscreen':'全屏'));
+    }
+    function show(){shell.classList.add('mv-show');}
+    play.addEventListener('click',function(){
+      if(vid.paused){var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});}else vid.pause();
+      show();
+    });
+    speed.addEventListener('click',function(){si=(si+1)%SPEEDS.length;vid.playbackRate=SPEEDS[si];sync();show();});
+    mute.addEventListener('click',function(){vid.muted=!vid.muted;if(!vid.muted&&vid.volume===0)vid.volume=1;sync();show();});
+    vol.addEventListener('input',function(){vid.volume=(+vol.value)/100;vid.muted=vid.volume===0;sync();show();});
+    fs.addEventListener('click',function(){
+      if(document.fullscreenElement||document.webkitFullscreenElement){
+        (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+      }else{(shell.requestFullscreen||shell.webkitRequestFullscreen).call(shell);}
+      sync();show();
+    });
+    tog.addEventListener('click',function(){
+      var c=ctrl.classList.toggle('mv-collapsed');
+      tog.textContent=c?'⌃':'⌄';
+      tog.setAttribute('aria-label',c?(EN()?'Show controls':'展开控制条'):(EN()?'Hide controls':'收起控制条'));
+      show();
+    });
+    seek.addEventListener('input',function(){
+      var p=+seek.value/10;seek.style.setProperty('--p',p.toFixed(1)+'%');
+      if(vid.duration)vid.currentTime=vid.duration*(+seek.value/1000);
+      time.textContent=fmt(vid.currentTime)+' / '+fmt(vid.duration||0);
+      show();
+    });
+    [seek,vol].forEach(function(el){el.addEventListener('pointerdown',function(e){e.stopPropagation();});});
+    ctrl.addEventListener('mousemove',show);
+    ctrl.addEventListener('touchstart',show,{passive:true});
+    vid.addEventListener('timeupdate',function(){
+      var d=vid.duration||0,p=d?(vid.currentTime/d*100):0;
+      seek.value=Math.round(p*10);seek.style.setProperty('--p',p.toFixed(1)+'%');
+      time.textContent=fmt(vid.currentTime)+' / '+fmt(d);
+    });
+    vid.addEventListener('loadedmetadata',function(){vid.playbackRate=SPEEDS[si];sync();
+      time.textContent=fmt(vid.currentTime)+' / '+fmt(vid.duration||0);});
+    vid.addEventListener('play',sync);vid.addEventListener('pause',sync);
+    vid.addEventListener('volumechange',sync);
+    document.addEventListener('fullscreenchange',sync);
+    document.addEventListener('webkitfullscreenchange',sync);
+    if(window.MutationObserver)new MutationObserver(sync).observe(document.documentElement,
+      {attributes:true,attributeFilter:['class']});
+    sync();time.textContent=fmt(vid.currentTime)+' / '+fmt(vid.duration||0);
+    window.__ch4MvCtrl=ctrl;
+    return true;
+  }
+  var n=0,iv=setInterval(function(){if(init()||++n>100)clearInterval(iv);},100);
+})();
+</script>
+
+<script id="patch1227w_finale_js">
+(function(){
+  'use strict';
+  /* 1. 尾声：放大信笺，把标题与结语移到信纸上（中文/英文都留在原节点，翻译照常生效） */
+  var fin=document.querySelector('.ch4-screen[data-screen="6"]');
+  var inner=fin&&fin.querySelector('.ch4-inner');
+  var img=document.getElementById('ch4FinaleLetter');
+  if(inner&&img&&!document.querySelector('.ch4-finale-letter-stage')){
+    var stage=document.createElement('div');stage.className='ch4-finale-letter-stage';
+    img.parentNode.insertBefore(stage,img);
+    stage.appendChild(img);
+    var ov=document.createElement('div');ov.className='ch4-finale-letter-text';
+    var eb=inner.querySelector('.ch4-eyebrow'),h2=inner.querySelector('.ch4-h2'),
+      fp=inner.querySelector('.ch4-finale-p');
+    [eb,h2,fp].forEach(function(el){if(el)ov.appendChild(el);});
+    stage.appendChild(ov);
+  }
+
+  /* 2. 人格首次弹出后：底部出现玻璃拟态圆形「再次体验节气人格测试」按钮 */
+  var pop=document.getElementById('ch4PersonaPop');
+  var app=document.getElementById('ch4App');
+  if(!pop)return;
+  var btn=document.createElement('button');
+  btn.type='button';btn.id='ch4RetestFab';btn.className='ch4-retest-fab';
+  btn.setAttribute('data-i18n-skip','');
+  btn.innerHTML='<span class="fab-ic">↻</span><span class="fab-t">'+
+    '<span class="zh-only">再次体验<br>节气人格测试</span>'+
+    '<span class="en-only">Retake<br>Solar-Term<br>Persona</span></span>';
+  document.body.appendChild(btn);
+  var ever=false;
+  function sync(){
+    var inCh4=!app||app.classList.contains('on');
+    if(pop.classList.contains('on'))ever=true;
+    btn.classList.toggle('on',!!(ever&&inCh4));
+  }
+  if(window.MutationObserver){
+    new MutationObserver(sync).observe(pop,{attributes:true,attributeFilter:['class']});
+    if(app)new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class']});
+  }
+  sync();
+  btn.addEventListener('click',function(){
+    try{if(window.ch4Chime)window.ch4Chime(2);else if(window.uiChime)window.uiChime(2);}catch(e){}
+    var mask=document.getElementById('ch4QuizMask'),
+      out=document.getElementById('ch4PersonaOut'),
+      start=document.getElementById('ch4PersonaStart');
+    if(mask)mask.classList.remove('on');
+    if(out)out.hidden=true;
+    pop.classList.remove('on');pop.setAttribute('aria-hidden','true');
+    if(start)start.click();
+  });
+})();
+</script>
+<style id="patch1227x_finale_fix">
+/* ===== 1227x：信笺裁去上下透明边后放大，文字严格落在纸面中央（高优先级覆盖旧规则） ===== */
+.ch4-screen[data-screen="6"] .ch4-finale-letter-stage{
+  width:min(980px,88%)!important;margin:14px auto 20px!important}
+.ch4-screen[data-screen="6"] .ch4-finale-letter-text{
+  left:14%!important;right:14%!important;top:13%!important;bottom:12%!important;
+  justify-content:center!important}
+.ch4-screen[data-screen="6"] .ch4-finale-letter-text .ch4-eyebrow{
+  color:#8c5d24!important;font-size:12px!important;letter-spacing:.3em!important;
+  margin:0 0 6px!important;text-shadow:none!important}
+.ch4-screen[data-screen="6"] .ch4-finale-letter-text .ch4-h2{
+  color:#3b2719!important;font-size:clamp(22px,2.45vw,34px)!important;
+  letter-spacing:.1em!important;line-height:1.35!important;margin:0 0 12px!important;
+  text-shadow:0 1px 0 rgba(255,252,245,.7)!important}
+.ch4-screen[data-screen="6"] .ch4-finale-letter-text .ch4-finale-p{
+  max-width:100%!important;margin:0 auto!important;color:#4d3a2b!important;
+  font-size:clamp(12px,1.12vw,15.5px)!important;line-height:1.95!important;
+  letter-spacing:.04em!important;text-align:center!important;
+  text-shadow:0 1px 0 rgba(255,252,245,.7)!important}
+.ch4-screen[data-screen="6"] .ch4-finale-letter-text .ch4-finale-p .ch4-break{
+  display:block!important;margin-top:4px}
+html.i18n-en .ch4-screen[data-screen="6"] .ch4-finale-letter-text .ch4-h2{
+  font-size:clamp(19px,2.05vw,28px)!important;letter-spacing:.02em!important}
+html.i18n-en .ch4-screen[data-screen="6"] .ch4-finale-letter-text .ch4-finale-p{
+  font-size:clamp(10.5px,.94vw,13.5px)!important;line-height:1.65!important;
+  letter-spacing:0!important}
+@media(max-width:640px){
+  .ch4-screen[data-screen="6"] .ch4-finale-letter-stage{width:96%!important}
+  .ch4-screen[data-screen="6"] .ch4-finale-letter-text{left:12%!important;right:12%!important;top:13%!important;bottom:12%!important}
+}
+</style>
+<style id="patch1227y_hint_css">
+/* 下滑引导条移到右下角，避免压住结尾「点亮二十四节气」按钮与二十四节气格 */
+.ch4-scroll-hint{left:auto!important;right:max(20px,2.6vw)!important;bottom:24px!important;
+  transform:translateY(10px)!important;font-size:12px!important;padding:7px 14px!important;
+  max-width:46vw;white-space:normal!important;text-align:center}
+.ch4-scroll-hint.on{transform:none!important}
 </style>
