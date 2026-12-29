@@ -15821,3 +15821,79 @@ body.i18n-lang-folded.p1229-lang-peek .i18n-toggle{
 @media(hover:none){body.i18n-lang-folded #i18nPull{opacity:1!important}}
 </style>
 <!-- patch1229e: 凉岛成就与完成文案改为达到 4.5℃ 降温目标后才触发 -->
+<!-- patch1229f: 三角作为按钮下半部分(拉手)，悬停时整个按钮一起被拉下来；离开立刻整体收回贴顶 -->
+<style id="patch1229f_css">
+/* 收起态：三角贴网页最上沿、半透明；胶囊隐藏在上方 */
+body.i18n-lang-folded #i18nPull{
+  top:0!important;
+  transform:translate(-50%,0)!important;
+  opacity:.5!important;
+  background:rgba(244,240,228,.86)!important;
+  border:1px solid rgba(255,255,255,.45)!important;border-top:0!important;
+  border-radius:0 0 14px 14px!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.18)!important;
+  transition:transform .22s cubic-bezier(.22,.8,.3,1),opacity .16s ease,background .16s ease!important}
+body.i18n-lang-folded:not(.p1229f-open) .i18n-toggle{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transform:translate(-50%,calc(-100% - 18px))!important;
+  transition:transform .22s cubic-bezier(.22,.8,.3,1),opacity .16s ease!important}
+/* 悬停三角 = 把整个按钮拉下来：三角与胶囊同步下滑、连成一体，三角紧贴胶囊下边缘 */
+body.i18n-lang-folded.p1229f-open #i18nPull{
+  transform:translate(-50%,var(--p1229f-down,50px))!important;
+  opacity:1!important;background:rgba(255,252,244,.98)!important}
+body.i18n-lang-folded.p1229f-open .i18n-toggle{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transform:translate(-50%,0)!important;
+  transition:transform .22s cubic-bezier(.22,.8,.3,1),opacity .16s ease!important}
+@media(hover:none){body.i18n-lang-folded #i18nPull{opacity:1!important}}
+</style>
+<script id="patch1229f_js">
+(function(){
+  function ready(fn){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fn);else fn();}
+  function sound(i){try{if(window.uiChime)window.uiChime(i);}catch(e){}}
+  ready(function(){
+    var btn=document.getElementById('i18nToggle'),old=document.getElementById('i18nPull');
+    if(!btn||!old)return;
+    /* 克隆替换以彻底卸掉旧补丁挂在三角上的监听，用独立类避免旧文档级判定干扰 */
+    var pull=old.cloneNode(false);
+    pull.id='i18nPull';pull.setAttribute('data-p1229f','1');
+    old.parentNode.replaceChild(pull,old);
+    var acted=false,mx=-1,my=-1;
+
+    function down(){
+      var top=parseFloat(getComputedStyle(btn).top)||16;
+      var h=btn.offsetHeight||34;
+      var d=Math.max(20,Math.round(top+h-1));
+      document.documentElement.style.setProperty('--p1229f-down',d+'px');
+      return d;
+    }
+    function fold(){document.body.classList.add('i18n-lang-folded');}
+    function open(){if(!acted)return;fold();document.body.classList.add('p1229f-open');}
+    function close(){document.body.classList.remove('p1229f-open');}
+
+    /* 首次点击胶囊：语言照常切换，随后整组向上收起，只留贴顶半透明三角 */
+    btn.addEventListener('pointerdown',function(e){e.stopImmediatePropagation();},true);
+    btn.addEventListener('click',function(){
+      acted=true;fold();close();
+    },false);
+    /* 悬停贴顶三角：把胶囊连同三角一起向下拉出来 */
+    pull.addEventListener('mouseenter',function(){if(acted)open();});
+    pull.addEventListener('click',function(e){e.stopPropagation();acted=true;open();sound(1);});
+
+    /* 文档级指针判定：展开后整个按钮组竖直带都是同一交互区，离开立刻整体收回 */
+    document.addEventListener('mousemove',function(e){
+      mx=e.clientX;my=e.clientY;
+      if(!document.body.classList.contains('p1229f-open'))return;
+      var d=down(),br=btn.getBoundingClientRect(),pr=pull.getBoundingClientRect();
+      var cx=pr.left+pr.width/2;
+      var half=Math.max(br.width,pr.width)/2+10;
+      var inside=(mx>=cx-half&&mx<=cx+half&&my>=-2&&my<=d+pr.height+8);
+      if(!inside)close();
+    },true);
+    document.addEventListener('mouseleave',function(){close();});
+    window.addEventListener('resize',down);
+    window.addEventListener('load',down);
+    down();
+  });
+})();
+</script>
