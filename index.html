@@ -15636,3 +15636,72 @@ html:not(.i18n-en) .patch1229-head .p1229-en{display:none!important}
   setInterval(fitPersona,1200);
 })();
 </script>
+<!-- patch1229b: 语言按钮首次点击后向上收起为三角入口；悬停三角向下显现；离开收回且三角半透明 -->
+<style id="patch1229b_css">
+/* 折叠后三角入口常驻（半透明），悬停时实心；非目录页不显示 */
+body.i18n-lang-folded #i18nPull{
+  display:flex!important;opacity:.5!important;visibility:visible!important;
+  pointer-events:auto!important;z-index:9602!important;
+  background:rgba(255,252,244,.92)!important;
+  transition:opacity .2s ease!important}
+body.i18n-lang-folded #i18nPull:hover,
+body.i18n-lang-folded #i18nPull:focus-visible,
+body.i18n-lang-folded.p1229-lang-peek #i18nPull{
+  opacity:1!important;background:rgba(255,252,244,1)!important}
+body:not(.i18n-stage) #i18nPull{display:none!important}
+/* 悬停三角：胶囊向下滑出 */
+body.i18n-lang-folded.p1229-lang-peek .i18n-toggle{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transform:translate(-50%,0)!important;
+  transition:opacity .2s ease,transform .22s ease!important}
+/* 离开入口：胶囊向上收起，只留半透明三角 */
+body.i18n-lang-folded:not(.p1229-lang-peek) .i18n-toggle{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transform:translate(-50%,calc(-100% - 18px))!important}
+@media(hover:none){
+  body.i18n-lang-folded #i18nPull{opacity:1!important}
+  body.i18n-lang-folded.p1229-lang-peek .i18n-toggle{opacity:1!important}
+}
+</style>
+<script id="patch1229b_js">
+(function(){
+  function ready(fn){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fn);else fn();}
+  function sound(i){try{if(window.uiChime)window.uiChime(i);}catch(e){}}
+  ready(function(){
+    var btn=document.getElementById('i18nToggle'),old=document.getElementById('i18nPull');
+    if(!btn||!old)return;
+    var pull=old.cloneNode(false);
+    pull.id='i18nPull';pull.setAttribute('data-p1229b','1');
+    old.parentNode.replaceChild(pull,old);
+    var acted=false,peekTimer=0,afterClick=0;
+    function fold(){document.body.classList.add('i18n-lang-folded');}
+    function peek(){clearTimeout(peekTimer);document.body.classList.add('p1229-lang-peek');}
+    function unpeek(){
+      clearTimeout(peekTimer);
+      peekTimer=setTimeout(function(){
+        if(!pull.matches(':hover')&&!btn.matches(':hover'))
+          document.body.classList.remove('p1229-lang-peek');
+      },90);
+    }
+    /* 阻断旧的 pointerdown 自动展开，不影响 click 语言切换 */
+    btn.addEventListener('pointerdown',function(e){e.stopImmediatePropagation();},true);
+    /* 首次点击胶囊：语言照常切换，随后胶囊向上收起，只留三角入口 */
+    btn.addEventListener('click',function(){
+      acted=true;clearTimeout(afterClick);
+      afterClick=setTimeout(function(){
+        fold();document.body.classList.remove('p1229-lang-peek');
+      },20);
+    },false);
+    /* 悬停三角：胶囊向下显现；离开三角且未进入胶囊：收回并恢复半透明 */
+    pull.addEventListener('mouseenter',function(){if(acted){fold();peek();}});
+    pull.addEventListener('mouseleave',unpeek);
+    pull.addEventListener('focus',function(){if(acted){fold();peek();}});
+    pull.addEventListener('blur',unpeek);
+    pull.addEventListener('click',function(e){e.stopPropagation();acted=true;fold();peek();sound(1);});
+    btn.addEventListener('mouseenter',function(){
+      if(acted&&document.body.classList.contains('i18n-lang-folded'))peek();
+    });
+    btn.addEventListener('mouseleave',unpeek);
+  });
+})();
+</script>
