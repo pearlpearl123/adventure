@@ -13603,9 +13603,17 @@ html.i18n-en .scroll-note-text .scroll-note-unlock{text-align:center!important}
     },
     {
       cz:'凉',ce:'2',nz:'凉岛',ne:'Cool Island',
+      /* 1229e：必须真正降到目标（已降温 >= 4.5℃，即 38.6 → 34.1℃）才达成，
+         不再以「没有建筑格」为准；全绿地仅降 3.4℃，不能点亮凉岛 */
       test:function(g){
-        var c=g.querySelectorAll('.ch4-p1-cell');
-        return c.length>0&&g.querySelectorAll('.ch4-p1-cell[data-s="b"]').length===0;
+        var goal=g.querySelector('.ch4-p1-goal'),tmp=g.querySelector('.ch4-p1-temp');
+        var m=goal&&/([\d.]+)/.exec(goal.textContent||'');
+        var d=m?parseFloat(m[1]):NaN;
+        if(!isFinite(d)&&tmp){
+          var t=parseFloat((tmp.textContent||'').replace(/[^\d.]/g,''));
+          if(isFinite(t))d=38.6-t;
+        }
+        return isFinite(d)&&d>=4.45;
       },
       desc:function(g){
         var v=c2f(t1(g.querySelector('.ch4-p1-temp')));
@@ -14199,9 +14207,12 @@ html.i18n-en .scroll-note-text .scroll-note-unlock{text-align:center!important}
     }else if(conv<n){
       setT(st.out,'已改造 '+conv+' / '+n+' 格，降温 '+drop.toFixed(1)+'℃，雨水留住 '+pct+'%。把一整行的建筑都换掉，风就能穿城而过。',
         conv+' / '+n+' blocks converted, −'+drop.toFixed(1)+'°C, '+pct+'% of rainwater held. Clear a whole row of buildings and wind can cross the city.');
-    }else{
+    }else if(drop>=4.45){
       setT(st.out,'38.6℃ → '+t.toFixed(1)+'℃：绿地遮荫、水体蒸发、海绵蓄水一起上，口袋公园与雨水花园把凉意送到家门口——整座城改完，就是「凉岛」。',
         '38.6°C → '+t.toFixed(1)+'°C: shade from green, evaporation from water and storage from sponge bring cool air to the doorstep — the whole city is now a "cool island".');
+    }else{
+      setT(st.out,'38.6℃ → '+t.toFixed(1)+'℃：街区已全部改造，但目前只降温 '+drop.toFixed(1)+'℃，还没到 4.5℃ 目标。水体蒸发最强（每格 −0.21℃），多铺水体才能成就「凉岛」。',
+        '38.6°C → '+t.toFixed(1)+'°C: every block is converted, but cooling is only '+drop.toFixed(1)+'°C, short of the 4.5°C target. Water cools fastest (−0.21°C per block) — add more water to earn "Cool Island".');
     }
   }
 
@@ -15809,3 +15820,4 @@ body.i18n-lang-folded.p1229-lang-peek .i18n-toggle{
   transform:translate(-50%,0)!important}
 @media(hover:none){body.i18n-lang-folded #i18nPull{opacity:1!important}}
 </style>
+<!-- patch1229e: 凉岛成就与完成文案改为达到 4.5℃ 降温目标后才触发 -->
