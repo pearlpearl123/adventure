@@ -15705,3 +15705,88 @@ body.i18n-lang-folded:not(.p1229-lang-peek) .i18n-toggle{
   });
 })();
 </script>
+<!-- patch1229c: 三角贴胶囊下边缘且与按钮共用一个交互组；离开立刻整体向上隐藏 -->
+<style id="patch1229c_css">
+/* 三角紧贴胶囊下边缘，沿用胶囊底色/描边/悬停态，视觉上为同一组件 */
+body.i18n-lang-folded #i18nPull{
+  display:flex!important;top:50px!important;
+  opacity:.5!important;visibility:visible!important;pointer-events:auto!important;
+  z-index:9602!important;
+  background:rgba(244,240,228,.86)!important;
+  border:1px solid rgba(255,255,255,.45)!important;border-top:0!important;
+  border-radius:0 0 14px 14px!important;
+  box-shadow:0 4px 18px rgba(0,0,0,.14)!important;
+  transition:opacity .16s ease,background .16s ease!important}
+body.i18n-lang-folded #i18nPull:hover,
+body.i18n-lang-folded #i18nPull:focus-visible,
+body.i18n-lang-folded.p1229-lang-peek #i18nPull{
+  opacity:1!important;background:rgba(255,252,244,.96)!important}
+@media(max-width:640px){body.i18n-lang-folded #i18nPull{top:41px!important}}
+/* 悬停三角 = 悬停按钮：共用一套显现 */
+body.i18n-lang-folded.p1229-lang-peek .i18n-toggle{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transform:translate(-50%,0)!important;
+  transition:opacity .16s ease,transform .18s ease!important}
+/* 离开交互组：立刻向上隐藏，三角留在原位半透明 */
+body.i18n-lang-folded:not(.p1229-lang-peek) .i18n-toggle{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transform:translate(-50%,calc(-100% - 18px))!important}
+@media(hover:none){
+  body.i18n-lang-folded #i18nPull{opacity:1!important}
+  body.i18n-lang-folded.p1229-lang-peek .i18n-toggle{opacity:1!important}
+}
+</style>
+<script id="patch1229c_js">
+(function(){
+  function ready(fn){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fn);else fn();}
+  function sound(i){try{if(window.uiChime)window.uiChime(i);}catch(e){}}
+  ready(function(){
+    var btn=document.getElementById('i18nToggle'),old=document.getElementById('i18nPull');
+    if(!btn||!old)return;
+    var pull=old.cloneNode(false);
+    pull.id='i18nPull';pull.setAttribute('data-p1229c','1');
+    old.parentNode.replaceChild(pull,old);
+    var acted=false,clickTimer=0;
+    function fold(){document.body.classList.add('i18n-lang-folded');}
+    function show(){
+      if(!acted)return;
+      fold();document.body.classList.add('p1229-lang-peek');
+    }
+    /* 离开按钮或三角其中任一：只要没进入组内另一个元素，立刻向上隐藏回去 */
+    var mx=-1,my=-1;
+    document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;},true);
+    function hideNow(e){
+      if(e&&e.relatedTarget&&(e.relatedTarget===btn||e.relatedTarget===pull))return;
+      setTimeout(function(){
+        var el=(mx>=0&&document.elementFromPoint)?document.elementFromPoint(mx,my):null;
+        var inside=!!(el&&el.closest&&el.closest('#i18nToggle,#i18nPull'));
+        if(inside||btn.matches(':hover')||pull.matches(':hover'))return;
+        document.body.classList.remove('p1229-lang-peek');
+      },0);
+    }
+    /* 阻断旧自动展开，不影响 click 语言切换 */
+    btn.addEventListener('pointerdown',function(e){e.stopImmediatePropagation();},true);
+    /* 首次点击胶囊：语言照常切换，随后按钮向上收起，只留贴边三角半透明入口 */
+    btn.addEventListener('click',function(){
+      acted=true;clearTimeout(clickTimer);
+      clickTimer=setTimeout(function(){
+        fold();document.body.classList.remove('p1229-lang-peek');
+      },20);
+    },false);
+    pull.addEventListener('mouseenter',show);
+    pull.addEventListener('mouseleave',hideNow);
+    pull.addEventListener('focus',show);
+    pull.addEventListener('blur',hideNow);
+    pull.addEventListener('click',function(e){e.stopPropagation();acted=true;show();sound(1);});
+    btn.addEventListener('mouseenter',show);
+    btn.addEventListener('mouseleave',hideNow);
+    /* 旧补丁拦截了按钮的 mouseleave，改由文档级指针位置判定：离开整个组立即收起 */
+    document.addEventListener('mousemove',function(e){
+      if(!document.body.classList.contains('p1229-lang-peek'))return;
+      var t=e.target;
+      if(t&&t.closest&&t.closest('#i18nToggle,#i18nPull'))return;
+      document.body.classList.remove('p1229-lang-peek');
+    },true);
+  });
+})();
+</script>
