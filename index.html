@@ -15922,3 +15922,52 @@ body.i18n-lang-folded.p1229f-open .i18n-toggle{
   #patch1229Ch4Head{font-size:23px!important;letter-spacing:.1em!important;margin:0 auto 12px!important}
 }
 </style>
+<!-- patch1229h: 移除第三章固定左右箭头；逐句提示淡出后彻底收起；第四章四因统一间距 -->
+<style id="patch1229h_css">
+/* 1. 删掉视口两侧固定圆形切换箭头（第三章轮播仍可用底部圆点与右侧圆点导轨切换） */
+.ch3-car-arrow{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;
+  opacity:0!important;width:0!important;height:0!important;padding:0!important;border:0!important;
+  box-shadow:none!important;margin:0!important}
+.ch3-carousel{width:min(1040px,calc(100% - 84px))!important}
+@media(max-width:820px){.ch3-carousel{width:calc(100% - 56px)!important}}
+@media(max-width:560px){.ch3-carousel{width:calc(100% - 24px)!important}}
+
+/* 2. 逐句提示淡出后彻底移除占位（visibility:hidden 仍留空白） */
+.rv-hint.rv-hide.rv-gone{display:none!important}
+
+/* 3. 第四章「回应四因」四组模块间距统一：组内与跨屏一致 */
+.ch4-screen[data-screen="3"],
+.ch4-screen[data-screen="4"]{min-height:0!important;justify-content:flex-start!important}
+.ch4-screen[data-screen="3"] .ch4-merge-groups,
+.ch4-screen[data-screen="4"] .ch4-merge-groups{gap:26px!important;transform:none!important}
+.ch4-screen[data-screen="3"]{padding-bottom:13px!important}
+.ch4-screen[data-screen="4"]{padding-top:13px!important}
+.ch4-screen[data-screen="3"] .ch4-inner{padding-bottom:0!important}
+.ch4-screen[data-screen="4"] .ch4-inner{padding-top:0!important}
+@media(max-width:640px){
+  .ch4-screen[data-screen="3"] .ch4-merge-groups,
+  .ch4-screen[data-screen="4"] .ch4-merge-groups{gap:20px!important}
+  .ch4-screen[data-screen="3"]{padding-bottom:10px!important}
+  .ch4-screen[data-screen="4"]{padding-top:10px!important}
+}
+</style>
+<script id="patch1229h_js">
+(function(){
+  'use strict';
+  function hideGone(el){
+    if(!el||el.classList.contains('rv-gone'))return;
+    setTimeout(function(){
+      if(el.classList.contains('rv-hide'))el.classList.add('rv-gone');
+    },540);
+  }
+  var hints=[].slice.call(document.querySelectorAll('.ch2-rv-box .rv-hint,.ch3-rv-box .rv-hint,.ch4-rv-box .rv-hint'));
+  hints.forEach(hideGone);
+  var mo=new MutationObserver(function(list){
+    list.forEach(function(m){
+      if(m.type==='attributes'&&m.target.classList&&m.target.classList.contains('rv-hide'))hideGone(m.target);
+    });
+  });
+  hints.forEach(function(h){mo.observe(h,{attributes:true,attributeFilter:['class']});});
+})();
+</script>
