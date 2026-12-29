@@ -16143,3 +16143,13 @@ body.i18n-lang-folded.p1229f-open .i18n-toggle{
   setInterval(unlock,800);
 })();
 </script>
+
+<!-- patch1229m：补内联站点图标，消除浏览器 favicon.ico 404 -->
+<script id="patch1229m_js">
+(function(){
+  if(document.querySelector('link[rel~="icon"]'))return;
+  var l=document.createElement('link');l.rel='icon';l.type='image/svg+xml';
+  l.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#a44b32"/><text x="32" y="45" font-size="36" text-anchor="middle" fill="#fff3df" font-family="serif">节</text></svg>');
+  document.head.appendChild(l);
+})();
+</script>
