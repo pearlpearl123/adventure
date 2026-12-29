@@ -16052,3 +16052,94 @@ body.i18n-lang-folded.p1229f-open .i18n-toggle{
   takeover(document.getElementById('folkArc'),'.folk-item');
 })();
 </script>
+
+<!-- patch1229l：恢复第三章左右切换箭头；放大第三章统领标题并去装饰横线；加固目录金环方向键点击 -->
+<style id="patch1229l_css">
+/* 1. 恢复第三章「四重原因」左右切换箭头（撤销 patch1229h 的隐藏），固定在视口两侧中部 */
+.ch3-car-arrow{
+  display:flex!important;visibility:visible!important;pointer-events:auto!important;
+  opacity:1!important;width:54px!important;height:54px!important;padding:0 0 3px!important;
+  margin:0!important;border:2px solid rgba(168,74,50,.62)!important;
+  border-radius:50%!important;
+  background:rgba(255,251,244,.97)!important;color:#8a3f2c!important;
+  font-size:30px!important;line-height:1!important;
+  align-items:center!important;justify-content:center!important;
+  box-shadow:0 8px 24px rgba(72,20,12,.34),0 0 0 6px rgba(255,251,244,.42)!important;
+  position:fixed!important;top:50%!important;transform:translateY(-50%)!important;
+  z-index:9500!important;cursor:pointer!important;
+  transition:transform .18s ease,background .18s ease,box-shadow .18s ease!important}
+.ch3-car-arrow[data-dir="-1"]{left:max(14px,1.6vw)!important}
+.ch3-car-arrow[data-dir="1"]{right:max(58px,4.4vw)!important}
+.ch3-car-arrow:hover:not(:disabled){background:#fff!important;transform:translateY(-50%) scale(1.1)!important}
+.ch3-car-arrow:active:not(:disabled){transform:translateY(-50%) scale(.94)!important}
+.ch3-car-arrow:disabled{opacity:.4!important;cursor:default!important}
+.ch3-carousel{width:min(980px,calc(100% - 148px))!important}
+@media(max-width:820px){
+  .ch3-car-arrow{width:44px!important;height:44px!important;font-size:24px!important}
+  .ch3-carousel{width:calc(100% - 112px)!important}
+}
+@media(max-width:560px){
+  .ch3-car-arrow{width:38px!important;height:38px!important;font-size:21px!important;
+    top:auto!important;bottom:16px!important;transform:none!important}
+  .ch3-car-arrow[data-dir="-1"]{left:14px!important}
+  .ch3-car-arrow[data-dir="1"]{right:14px!important}
+  .ch3-carousel{width:calc(100% - 24px)!important}
+}
+
+/* 2. 第三章统领标题「四重原因 · 节气为何错位」：放大加粗作为标题，移除两侧横线 */
+#patch1229Ch3Head{
+  font-size:clamp(30px,2.8vw,42px)!important;
+  font-weight:700!important;
+  letter-spacing:.14em!important;
+  line-height:1.3!important;
+  margin:2px auto 14px!important;
+  padding:0 8px!important;
+  gap:0!important;
+  text-shadow:0 1px 0 rgba(255,250,244,.85)!important}
+#patch1229Ch3Head *{font-weight:700!important}
+#patch1229Ch3Head .p1229-line{display:none!important;width:0!important;height:0!important}
+@media(max-width:640px){
+  #patch1229Ch3Head{font-size:24px!important;letter-spacing:.08em!important;margin:2px auto 10px!important}
+}
+
+/* 3. 目录屏金环方向键：确保克隆后的按钮始终可点、不被 disabled / 遮挡吞掉 */
+#sceneMenu.on .menu-nav{z-index:60!important}
+#sceneMenu.on .menu-navbtn.prev,
+#sceneMenu.on .menu-navbtn.next{
+  display:block!important;visibility:visible!important;
+  pointer-events:auto!important;cursor:pointer!important;opacity:1!important;
+  touch-action:manipulation}
+#sceneMenu.on .menu-navbtn .frame,
+#sceneMenu.on .menu-navbtn .nav-arrow{pointer-events:none!important}
+</style>
+<script id="patch1229l_js">
+(function(){
+  'use strict';
+  var menu=document.getElementById('sceneMenu');
+  if(!menu)return;
+  var last=0;
+  /* 捕获阶段统一接管，兼容历史多次 clone 替换；阻止旧的重复/延迟监听二次跳转 */
+  menu.addEventListener('click',function(e){
+    var btn=e.target&&e.target.closest?e.target.closest('.menu-navbtn'):null;
+    if(!btn||!menu.classList.contains('on'))return;
+    e.stopImmediatePropagation();e.preventDefault();
+    var now=Date.now();if(now-last<260)return;last=now;
+    var bg=document.querySelector('.menu-bg.on');
+    var i=bg?(+bg.getAttribute('data-bg')||0):0;
+    var d=btn.classList.contains('prev')?-1:1,t=i+d;
+    if(t<0||t>3)return;
+    try{if(window.uiChime)window.uiChime(d>0?2:1);else if(window.ch4Chime)window.ch4Chime(d>0?2:1);}catch(err){}
+    if(window.jumpToChapterCover)window.jumpToChapterCover(t);
+  },true);
+  /* 同步去掉旧 disabled 锁，避免浏览器对 disabled 按钮直接屏蔽 click */
+  function unlock(){
+    if(!menu.classList.contains('on'))return;
+    var bs=menu.querySelectorAll('.menu-navbtn');
+    for(var k=0;k<bs.length;k++){
+      if(bs[k].disabled){bs[k].removeAttribute('disabled');bs[k].disabled=false;}
+    }
+  }
+  unlock();
+  setInterval(unlock,800);
+})();
+</script>
