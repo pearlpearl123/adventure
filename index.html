@@ -15971,3 +15971,84 @@ body.i18n-lang-folded.p1229f-open .i18n-toggle{
   hints.forEach(function(h){mo.observe(h,{attributes:true,attributeFilter:['class']});});
 })();
 </script>
+<!-- patch1229k：五季信笺素材提前预热 + 就绪即显（不闪上一季、不等待） -->
+<style>
+.folk-detail.p1229k-wait .fd-stage{opacity:0!important;transition:none!important}
+</style>
+<script>
+(function(){
+  'use strict';
+  var D='assets/民俗/';
+  var BLOSS={
+    0:['桃花-上枝.png?v=20261213b','桃花-下枝.png?v=20261213b'],
+    1:['杏花边-tl.png?v=20261215b','杏花边-tr.png?v=20261215b','杏花边-bl.png?v=20261215b','杏花边-br.png?v=20261215b'],
+    2:['紫藤边-44.png?v=20261215b','紫藤边-43.png?v=20261215b','紫藤边-bl.png?v=20261215b','紫藤边-br.png?v=20261215b'],
+    3:['桂花-左上.png?v=20261215','桂花-右上.png?v=20261215','桂花-左下.png?v=20261215','桂花-右下.png?v=20261215'],
+    4:['白梅-左上.png?v=20261216','白梅-右上.png?v=20261216','白梅-左下.png?v=20261216','白梅-右下.png?v=20261216']
+  };
+  var PHOTO=['九华立春祭.jpg?v=20261213','班春劝农.jpg?v=20261213','送大暑船.jpg?v=20261214','壮族霜降节.jpg?v=20261215','三门祭冬.jpg?v=20261216'];
+  function urls(idx){
+    var a=[],b=BLOSS[idx]||[];
+    for(var i=0;i<b.length;i++){var u=D+b[i];if(a.indexOf(u)<0)a.push(u);}
+    a.push(D+(idx>=2&&idx<=4?'宣纸-横-原图.png?v=20261215f':'民俗宣纸.png?v=20261213'));
+    a.push(D+PHOTO[idx]);
+    if(idx===2)a.push(D+'大暑船_用户素材.png?v=20261215c');
+    if(idx===3)a.push(D+'壮族人物.png?v=20261215');
+    if(idx===4){a.push(D+'祭冬人-左.png?v=20261216b');a.push(D+'祭冬人-右.png?v=20261216b');}
+    return a;
+  }
+  var cache={},loaded={};
+  function preload(u,prio){
+    if(cache[u])return cache[u];
+    var im=new Image();
+    try{im.fetchPriority=prio;}catch(e){}
+    im.decoding='async';
+    var p=new Promise(function(res){
+      im.onload=function(){loaded[u]=true;res();};
+      im.onerror=function(){res();};
+      im.src=u;
+      if(im.complete&&im.naturalWidth){loaded[u]=true;res();}
+    });
+    cache[u]=p;
+    return p;
+  }
+  var started=false;
+  function warm(){
+    if(started)return;started=true;
+    var order=[0,2,1,3,4]; /* 长卷散落的两封优先，其次章内弧线 */
+    for(var k=0;k<order.length;k++){
+      var list=urls(order[k]);
+      for(var i=0;i<list.length;i++)preload(list[i],'low');
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(warm,80);},false);
+  else setTimeout(warm,80);
+
+  var fd=document.getElementById('folkDetail');
+  var orig=window.openFolkDetail;
+  window.openFolkDetail=function(idx){
+    var list=urls(idx),wait=[];
+    for(var i=0;i<list.length;i++){
+      if(!loaded[list[i]])wait.push(preload(list[i],'high'));
+    }
+    if(!wait.length||!fd){if(orig)orig(idx);return;}
+    fd.classList.add('p1229k-wait');
+    Promise.all(wait).then(function(){
+      fd.classList.remove('p1229k-wait');
+      if(orig)orig(idx);
+    });
+  };
+  function takeover(root,sel){
+    if(!root)return;
+    root.addEventListener('click',function(e){
+      var el=e.target.closest(sel);
+      if(!el)return;
+      e.stopPropagation();e.preventDefault();
+      var idx=sel==='.scatter-letter'?parseInt(el.getAttribute('data-idx'),10):Array.prototype.indexOf.call(root.children,el);
+      if(!isNaN(idx))window.openFolkDetail(idx);
+    },true);
+  }
+  takeover(document.getElementById('folkScatter'),'.scatter-letter');
+  takeover(document.getElementById('folkArc'),'.folk-item');
+})();
+</script>
