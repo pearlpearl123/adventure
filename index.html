@@ -15971,3 +15971,45 @@ body.i18n-lang-folded.p1229f-open .i18n-toggle{
   hints.forEach(function(h){mo.observe(h,{attributes:true,attributeFilter:['class']});});
 })();
 </script>
+<!-- patch1229i: 加载屏标题换手写艺术字；圆环位置固定；小字与进入按钮下移 -->
+<style id="patch1229i_css">
+#sceneLoading{
+  justify-content:flex-start!important;
+  padding-top:max(28px,calc(50vh - 211px))!important;
+}
+#sceneLoading .load-ring{margin-bottom:20px!important}
+#sceneLoading .load-title{
+  font-size:0!important;letter-spacing:0!important;text-indent:0!important;
+  line-height:0!important;margin:0!important;
+  display:flex!important;align-items:center;justify-content:center}
+#sceneLoading .load-title .p1229i-title{
+  display:block!important;width:clamp(260px,36vw,460px)!important;height:auto!important;
+  line-height:normal!important;
+  filter:drop-shadow(0 6px 22px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(217,180,92,.16))}
+#sceneLoading .load-sub{margin-top:24px!important}
+#sceneLoading .enter-btn{margin-top:32px!important}
+@media(max-width:560px){
+  #sceneLoading .load-title .p1229i-title{width:min(86vw,380px)!important}
+  #sceneLoading .load-sub{margin-top:16px!important}
+  #sceneLoading .enter-btn{margin-top:24px!important}
+}
+</style>
+<script id="patch1229i_js">
+(function(){
+  'use strict';
+  var sc=document.getElementById('sceneLoading');
+  var t=sc&&sc.querySelector('.load-title');
+  if(!t)return;
+  var img=t.querySelector('.p1229i-title');
+  if(!img){
+    img=document.createElement('img');
+    img.className='p1229i-title';
+    img.src='assets/节气错位-手写标题.webp?v=1229i';
+    img.alt='节气错位';
+    img.setAttribute('data-i18n-skip','');
+    t.setAttribute('data-i18n-skip','');
+    t.textContent='';
+    t.appendChild(img);
+  }
+})();
+</script>
