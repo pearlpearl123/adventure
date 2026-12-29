@@ -15501,3 +15501,138 @@ html.i18n-en .folk-detail[data-idx="4"] .fd-photo{margin-top:.95em}
   setTimeout(sync,300);setTimeout(sync,1200);setTimeout(sync,2400);
 })();
 </script>
+<!-- patch1229a: 语言按钮悬停显隐 / 两处统领标题(汇文明朝体) / 人格弹层居中对齐 -->
+<style id="patch1229a_css">
+/* 1. 中英切换三角：默认完全隐藏，鼠标移入顶部中央热区才浮现 */
+body.i18n-lang-folded #i18nPull{
+  display:flex!important;opacity:0!important;visibility:visible!important;
+  pointer-events:auto!important;z-index:9600!important;
+  transition:opacity .18s ease!important}
+body.i18n-lang-folded #i18nPull:hover,
+body.i18n-lang-folded #i18nPull:focus-visible{
+  opacity:1!important;background:rgba(255,252,244,1)!important}
+@media(hover:none){body.i18n-lang-folded #i18nPull{opacity:1!important}}
+
+/* 2. 第三章轮播 / 第四章四因：统领标题，统一汇文明朝体 */
+.patch1229-head{display:flex!important;align-items:center;justify-content:center;gap:14px;
+  width:100%;text-align:center;box-sizing:border-box;
+  font-family:"HuiwenMing","STSong",serif!important;font-weight:400!important;
+  font-size:clamp(20px,1.95vw,29px)!important;letter-spacing:.16em!important;
+  line-height:1.35!important;color:#4a1f14!important;
+  margin:0 auto 10px!important;padding:2px 8px!important;
+  text-shadow:0 1px 0 rgba(255,250,244,.75)!important}
+#patch1229Ch3Head,#patch1229Ch4Head,
+#patch1229Ch3Head *,#patch1229Ch4Head *{
+  font-family:"HuiwenMing","STSong",serif!important}
+#patch1229Ch3Head{margin-top:6px!important}
+#patch1229Ch4Head{color:#f2dca8!important;text-shadow:0 2px 12px rgba(0,0,0,.65)!important;
+  margin:0 auto 18px!important;font-size:clamp(18px,1.65vw,24px)!important;letter-spacing:.22em!important;
+  opacity:.94!important}
+.patch1229-head .p1229-line{display:inline-block;width:clamp(24px,5vw,64px);height:1px;
+  background:currentColor;opacity:.45;flex:0 0 auto}
+.patch1229-head .p1229-en{letter-spacing:.04em!important;font-size:.82em!important}
+html.i18n-en .patch1229-head .p1229-zh{display:none!important}
+html:not(.i18n-en) .patch1229-head .p1229-en{display:none!important}
+@media(max-width:640px){
+  .patch1229-head{font-size:19px!important;letter-spacing:.08em!important;gap:8px;margin:0 auto 8px!important}
+  .patch1229-head .p1229-line{width:18px}
+}
+
+/* 3. 人格结果弹层：两栏整体居中、收窄中间留白、文字与图片上下端对齐 */
+.ch4-result-panel .ch4-po-head{
+  display:flex!important;flex-direction:row-reverse!important;
+  justify-content:center!important;align-items:flex-start!important;
+  gap:16px!important;width:100%!important;margin:8px auto 0!important;
+  box-sizing:border-box!important}
+.ch4-result-panel .ch4-po-visual{
+  flex:0 0 auto!important;width:auto!important;max-width:52%!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:flex-start!important;
+  background:none!important;border:0!important;padding:0!important;box-sizing:border-box!important}
+.ch4-result-panel .ch4-po-pic{
+  display:block!important;width:auto!important;max-width:100%!important;
+  height:auto!important;max-height:min(44vh,360px)!important;
+  object-fit:contain!important;border:0!important;border-radius:8px!important;
+  background:transparent!important;box-shadow:0 12px 32px rgba(3,10,22,.5)!important}
+.ch4-result-panel .ch4-po-main{
+  flex:0 1 auto!important;width:min(46%,340px)!important;min-width:220px!important;
+  display:flex!important;flex-direction:column!important;justify-content:space-between!important;
+  text-align:left!important;box-sizing:border-box!important;padding:2px 0!important}
+.ch4-result-panel .ch4-po-name{line-height:1.45!important;margin:0 0 4px!important}
+.ch4-result-panel .ch4-po-persona{margin:0 0 10px!important;line-height:1.6!important}
+.ch4-result-panel .ch4-po-poem{line-height:2.05!important;margin:0!important}
+.ch4-result-panel .ch4-po-book{
+  text-align:center!important;margin:8px 0 0!important;font-size:12px!important;
+  letter-spacing:.08em!important;line-height:1.5!important}
+.ch4-result-panel .ch4-po-actions{margin-top:16px!important}
+@media(max-width:640px){
+  .ch4-result-panel .ch4-po-head{flex-direction:column!important;align-items:center!important;gap:12px!important}
+  .ch4-result-panel .ch4-po-visual{max-width:100%!important;width:min(100%,280px)!important}
+  .ch4-result-panel .ch4-po-main{width:100%!important;min-width:0!important;text-align:center!important;min-height:0!important}
+  .ch4-result-panel .ch4-po-pic{height:auto!important}
+}
+</style>
+<script id="patch1229a_js">
+(function(){
+  function q(s,r){return (r||document).querySelector(s);}
+  function addCh3Head(){
+    var car=q('.ch3-carousel');if(!car||q('#patch1229Ch3Head'))return;
+    var h=document.createElement('div');
+    h.id='patch1229Ch3Head';h.className='patch1229-head';
+    h.setAttribute('data-i18n-skip','');
+    h.innerHTML='<i class="p1229-line"></i>'+
+      '<span class="p1229-zh">四重原因 · 节气为何错位</span>'+
+      '<span class="p1229-en">Four Causes Behind the Drift</span>'+
+      '<i class="p1229-line"></i>';
+    car.parentNode.insertBefore(h,car);
+  }
+  function addCh4Head(){
+    var inner=q('.ch4-screen[data-screen="3"] .ch4-inner');
+    if(!inner||q('#patch1229Ch4Head'))return;
+    var groups=q('.ch4-merge-groups',inner);
+    var h=document.createElement('div');
+    h.id='patch1229Ch4Head';h.className='patch1229-head p1229-dark';
+    h.setAttribute('data-i18n-skip','');
+    h.innerHTML='<i class="p1229-line"></i>'+
+      '<span class="p1229-zh">回应四因 · 让节气重新落地</span>'+
+      '<span class="p1229-en">Answering the Four Causes</span>'+
+      '<i class="p1229-line"></i>';
+    if(groups)inner.insertBefore(h,groups);else inner.insertBefore(h,inner.firstChild);
+  }
+  function fitPersona(){
+    var rp=document.getElementById('ch4ResultPanel');if(!rp)return;
+    var main=q('.ch4-po-main',rp),vis=q('.ch4-po-visual',rp),pic=q('.ch4-po-pic',rp);
+    if(!main||!vis||!pic)return;
+    pic.style.removeProperty('height');pic.style.removeProperty('width');
+    main.style.removeProperty('min-height');
+    if(window.innerWidth<=640)return;
+    var mh=main.offsetHeight;if(!mh)return;
+    var pw=pic.naturalWidth||380,ph=pic.naturalHeight||360,ratio=pw/ph;
+    var maxW=Math.max(180,Math.min(340,Math.floor(rp.clientWidth*0.48)));
+    var maxH=Math.min(245,Math.round(window.innerHeight*0.29));
+    var h=Math.min(maxH,Math.max(mh+50,200)),w=Math.round(h*ratio);
+    if(w>maxW){w=maxW;h=Math.round(w/ratio);}
+    pic.style.setProperty('height',h+'px','important');
+    pic.style.setProperty('width',w+'px','important');
+    main.style.setProperty('min-height',h+'px','important');
+  }
+  function boot(){
+    addCh3Head();addCh4Head();
+    var rp=document.getElementById('ch4ResultPanel');
+    if(rp&&window.MutationObserver&&!rp.getAttribute('data-p1229')){
+      rp.setAttribute('data-p1229','1');
+      new MutationObserver(function(){setTimeout(fitPersona,40);})
+        .observe(rp,{childList:true,subtree:true,characterData:true});
+    }
+    fitPersona();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);
+  else boot();
+  var tries=0;
+  var iv=setInterval(function(){addCh3Head();addCh4Head();if(++tries>80)clearInterval(iv);},150);
+  window.addEventListener('resize',fitPersona);
+  window.addEventListener('load',fitPersona);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitPersona);
+  setInterval(fitPersona,1200);
+})();
+</script>
