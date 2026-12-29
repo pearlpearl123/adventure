@@ -16153,3 +16153,77 @@ body.i18n-lang-folded.p1229f-open .i18n-toggle{
   document.head.appendChild(l);
 })();
 </script>
+
+<!-- patch1230a：接入《丹青客（纯音乐版）》为背景音乐，片头结束后循环播放，第四章影像播放时自动避让、停止后继续 -->
+<audio id="bgmAudio" src="assets/丹青客-纯音乐版.mp3" loop preload="none"></audio>
+<script id="patch1230a_js">
+(function(){
+  var a=document.getElementById('bgmAudio');
+  if(!a)return;
+  a.loop=true;
+  a.volume=0.6;
+  a.setAttribute('data-bgm-user','');
+  if(window.__BGM&&window.__BGM.setAudio)window.__BGM.setAudio(a);
+
+  function isContentVideo(v){
+    return !!(v&&v.tagName==='VIDEO'&&
+      (v.id==='ch4MeanVideo'||v.id==='introVideo'||v.hasAttribute('data-bgm-duck')||v.hasAttribute('controls')));
+  }
+  function anyVideoPlaying(){
+    var vs=document.querySelectorAll('video');
+    for(var i=0;i<vs.length;i++){
+      if(isContentVideo(vs[i])&&!vs[i].paused&&!vs[i].ended&&vs[i].readyState>0)return vs[i];
+    }
+    return null;
+  }
+  var started=false;
+  function play(){
+    if(anyVideoPlaying())return;
+    try{var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
+  }
+  function afterIntro(){
+    if(started)return;
+    var scenes=document.querySelectorAll('.scene.on'),pastIntro=false;
+    for(var i=0;i<scenes.length;i++){
+      var s=scenes[i];
+      if(s.id!=='sceneLoading'&&s.id!=='sceneVideo'){pastIntro=true;break;}
+    }
+    if(!pastIntro)return;
+    started=true;
+    play();
+  }
+  /* 片头 video 的 ended / error / 跳过按钮都会切到目录屏，用场景状态判定最稳 */
+  if(window.MutationObserver){
+    var obs=new MutationObserver(function(){
+      afterIntro();
+      if(anyVideoPlaying()){if(!a.paused)try{a.pause();}catch(e){}}
+      else if(started&&a.paused&&!a.ended)play();
+    });
+    ['sceneVideo','sceneMenu'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el)obs.observe(el,{attributes:true,attributeFilter:['class']});
+    });
+  }
+  setInterval(function(){
+    afterIntro();
+    if(started&&!a.paused)a.loop=true;
+  },300);
+
+  /* 第四章影像播放即停，暂停/结束/离屏即续播（与 __BGM 双保险） */
+  document.addEventListener('play',function(e){
+    if(!isContentVideo(e.target))return;
+    if(!a.paused)try{a.pause();}catch(err){}
+  },true);
+  document.addEventListener('pause',function(e){
+    if(isContentVideo(e.target)&&started&&!anyVideoPlaying())play();
+  },true);
+  document.addEventListener('ended',function(e){
+    if(isContentVideo(e.target)&&started&&!anyVideoPlaying())play();
+  },true);
+  /* 音频自然结束后自动重播 */
+  a.addEventListener('ended',function(){
+    a.loop=true;
+    try{a.currentTime=0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
+  });
+})();
+</script>
