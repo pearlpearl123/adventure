@@ -15790,3 +15790,22 @@ body.i18n-lang-folded:not(.p1229-lang-peek) .i18n-toggle{
   });
 })();
 </script>
+<!-- patch1229d: 三角紧贴网页最上沿；按钮初次出现时不显示三角，按钮收起后三角半透明贴顶作入口 -->
+<style id="patch1229d_css">
+body.i18n-lang-folded #i18nPull{
+  top:0!important;
+  background:rgba(244,240,228,.86)!important;
+  border:1px solid rgba(255,255,255,.45)!important;border-top:0!important;
+  border-radius:0 0 14px 14px!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.18)!important}
+body.i18n-lang-folded #i18nPull:hover,
+body.i18n-lang-folded #i18nPull:focus-visible,
+body.i18n-lang-folded.p1229-lang-peek #i18nPull{
+  opacity:1!important;background:rgba(255,252,244,.96)!important}
+@media(max-width:640px){body.i18n-lang-folded #i18nPull{top:0!important}}
+/* 按钮展开时与贴顶三角组成一体：胶囊紧接其下，不留缝 */
+body.i18n-lang-folded.p1229-lang-peek .i18n-toggle{
+  opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transform:translate(-50%,0)!important}
+@media(hover:none){body.i18n-lang-folded #i18nPull{opacity:1!important}}
+</style>
