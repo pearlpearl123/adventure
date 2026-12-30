@@ -16613,3 +16613,85 @@ body .ch3-car-arrow{
 
 </script>
 
+<!-- patch1230h：第四章卡片间距统一、轮播控件与卡片拉开距离、中英切换柔和过渡 -->
+<style id="patch1230h_css">
+/* 1) 第四章四组卡片：徽章 → 标题 → 提示/正文的纵向间距完全对齐（以「地域与热岛」为基准） */
+@media (min-width:641px){
+  #ch4App .ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card,
+  #ch4App .ch4-screen[data-screen="4"] .ch4-narr .ch4-dz-card{
+    grid-template-rows:40px auto auto 1fr!important;
+    align-items:start!important;align-content:start!important;row-gap:0!important}
+  #ch4App .ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card .ch4-dz-ic,
+  #ch4App .ch4-screen[data-screen="4"] .ch4-narr .ch4-dz-card .ch4-dz-ic{
+    grid-column:2!important;grid-row:1!important;align-self:start!important;margin:0 0 4px!important}
+  #ch4App .ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card .ch4-dz-t,
+  #ch4App .ch4-screen[data-screen="4"] .ch4-narr .ch4-dz-card .ch4-dz-t{
+    grid-column:2!important;grid-row:2!important;align-self:start!important;
+    margin:0 0 4px!important;line-height:1.3!important}
+  #ch4App .ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card .ch4-dz-hint{
+    grid-column:2!important;grid-row:3!important;align-self:start!important;
+    margin:0 0 4px!important;line-height:1.45!important}
+  #ch4App .ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card .ch4-dz-d,
+  #ch4App .ch4-screen[data-screen="4"] .ch4-narr .ch4-dz-card .ch4-dz-d{
+    grid-column:2!important;grid-row:4!important;align-self:start!important;
+    margin:0!important;align-self:start!important}
+  #ch4App .ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card .ch4-photos,
+  #ch4App .ch4-screen[data-screen="4"] .ch4-narr .ch4-dz-card .ch4-photos{
+    grid-column:1!important;grid-row:1/5!important;align-self:start!important}
+}
+
+/* 2) 中国方案轮播：箭头/圆点与上方卡片留出更从容的呼吸距离 */
+#ch4App .ch4-carousel-ctrl{margin-top:32px!important}
+
+/* 3) 中英切换：整屏柔和淡出淡入，避免文字硬切；语言胶囊高亮平滑过渡 */
+html.p1230h-lang-anim .scene.on,
+html.p1230h-lang-anim #ch2App.on,
+html.p1230h-lang-anim #ch3App.on,
+html.p1230h-lang-anim #ch4App.on{
+  transition:opacity .42s cubic-bezier(.22,.8,.3,1)!important}
+html.p1230h-lang-pre .scene.on,
+html.p1230h-lang-pre #ch2App.on,
+html.p1230h-lang-pre #ch3App.on,
+html.p1230h-lang-pre #ch4App.on{opacity:.42!important;transition:opacity .12s ease-out!important}
+html.p1230h-lang-post .scene.on,
+html.p1230h-lang-post #ch2App.on,
+html.p1230h-lang-post #ch3App.on,
+html.p1230h-lang-post #ch4App.on{opacity:1!important;transition:opacity .42s cubic-bezier(.22,.8,.3,1)!important}
+.i18n-toggle span{transition:background .34s cubic-bezier(.22,.8,.3,1),color .34s cubic-bezier(.22,.8,.3,1)!important}
+@media (prefers-reduced-motion:reduce){
+  html.p1230h-lang-pre .scene.on,html.p1230h-lang-pre #ch2App.on,
+  html.p1230h-lang-pre #ch3App.on,html.p1230h-lang-pre #ch4App.on{opacity:1!important;transition:none!important}
+}
+</style>
+<script id="patch1230h_js">
+(function(){
+  'use strict';
+  var root=document.documentElement,btn=document.getElementById('i18nToggle');
+  if(!btn)return;
+  var timer=null;
+  function clear(){clearTimeout(timer);timer=null;root.classList.remove('p1230h-lang-pre','p1230h-lang-post','p1230h-lang-anim');}
+  function pre(){
+    if(!document.body.classList.contains('i18n-stage'))return;
+    clearTimeout(timer);
+    root.classList.remove('p1230h-lang-post');
+    root.classList.add('p1230h-lang-anim','p1230h-lang-pre');
+    timer=setTimeout(clear,600);
+  }
+  function post(){
+    if(!document.body.classList.contains('i18n-stage'))return;
+    clearTimeout(timer);
+    root.classList.remove('p1230h-lang-pre');
+    root.classList.add('p1230h-lang-anim','p1230h-lang-post');
+    timer=setTimeout(clear,480);
+  }
+  btn.addEventListener('pointerdown',pre,true);
+  btn.addEventListener('click',post,true);
+  var orig=window.__i18nSetLang;
+  if(typeof orig==='function'){
+    window.__i18nSetLang=function(en){
+      if(document.body.classList.contains('i18n-stage')&&root.classList.contains('i18n-en')!==!!en)post();
+      return orig.apply(this,arguments);
+    };
+  }
+})();
+</script>
