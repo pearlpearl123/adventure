@@ -16695,3 +16695,18 @@ html.p1230h-lang-post #ch4App.on{opacity:1!important;transition:opacity .42s cub
   }
 })();
 </script>
+<!-- patch1230i：第一章拖拽期间临时卸掉重型合成层，消除低端设备白闪；停止拖动后自动恢复 -->
+<style id="patch1230i_css">
+.scene-chapter.ch1-scrolling .ch1-paper{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important
+}
+.scene-chapter.ch1-scrolling .ch1-scroll{
+  -webkit-filter:none!important;
+  filter:none!important
+}
+.scene-chapter.ch1-scrolling .ch1-mist,
+.scene-chapter.ch1-scrolling .ch1-particles i{
+  animation-play-state:paused!important
+}
+</style>
