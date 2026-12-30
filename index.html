@@ -16178,9 +16178,11 @@ body.i18n-lang-folded.p1229f-open .i18n-toggle{
   }
   var started=false;
   function play(){
+    if(a.hasAttribute('data-bgm-user-muted'))return;
     if(anyVideoPlaying())return;
     try{var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
   }
+  window.__BGMUSER={play:play,pause:function(){if(!a.paused)try{a.pause();}catch(e){}}};
   function afterIntro(){
     if(started)return;
     var scenes=document.querySelectorAll('.scene.on'),pastIntro=false;
@@ -16228,7 +16230,7 @@ body.i18n-lang-folded.p1229f-open .i18n-toggle{
 })();
 </script>
 
-<!-- patch1230b：回应四因所有小标题字号与「气候变暖」一致；测验完成改点空白处继续，避免二次进入卡住 -->
+<!-- patch1230b：回应四因所有小标题字号与「气候变暖」一致 -->
 <style id="patch1230b_css">
 #ch4App .ch4-screen .ch4-narr .ch4-dz-card .ch4-dz-t,
 #ch4App .ch4-screen .ch4-narr .ch4-dz-card.ch4-card-exp .ch4-dz-t{
@@ -16237,89 +16239,8 @@ body.i18n-lang-folded.p1229f-open .i18n-toggle{
 html.i18n-en #ch4App .ch4-screen .ch4-narr .ch4-dz-card .ch4-dz-t,
 html.i18n-en #ch4App .ch4-screen .ch4-narr .ch4-dz-card.ch4-card-exp .ch4-dz-t{
   font-size:clamp(21px,1.95vw,28px)!important;letter-spacing:.02em!important}
-.p1230b-hint{margin-top:12px;font-size:13px;color:#549688;letter-spacing:.12em;
-  cursor:pointer;animation:p1230bPulse 2s ease-in-out infinite}
-@keyframes p1230bPulse{0%,100%{opacity:.55}50%{opacity:1}}
-#modalMask{cursor:pointer}
 </style>
-<script id="patch1230b_js">
-(function(){
-  'use strict';
-  var mask=document.getElementById('modalMask'),yes=document.getElementById('modalYes'),
-      after=document.getElementById('modalAfter'),game=document.getElementById('sceneGame'),
-      scrollMask=document.getElementById('scrollMask');
-  var advanced=false,hint=null;
 
-  function hideModal(){
-    if(mask)mask.classList.remove('show');
-    if(yes)yes.style.display='';
-    if(after)after.classList.remove('show');
-  }
-  function ensureHint(){
-    var done=document.querySelector('#g2 .quiz-done');
-    if(!done)return;
-    if(!hint||hint.parentNode!==done){
-      hint=document.createElement('div');
-      hint.className='p1230b-hint';
-      hint.setAttribute('data-i18n-skip','');
-      hint.textContent='轻触空白处，继续下一程';
-      done.appendChild(hint);
-    }
-  }
-  function advance(){
-    if(advanced)return;
-    advanced=true;
-    hideModal();
-    if(typeof window.closeMatchGame==='function')window.closeMatchGame();
-    else {
-      var ch1=document.getElementById('sceneChapter1');
-      var ids=['sceneLoading','sceneVideo','sceneLetter','sceneWhite','sceneGame','sceneMenu','sceneChapter1'];
-      for(var i=0;i<ids.length;i++){
-        var s=document.getElementById(ids[i]);
-        if(s)s.classList.toggle('on',s===ch1);
-      }
-    }
-    if(typeof window.openScrollIntro==='function')window.openScrollIntro();
-  }
-  /* 取消原「只弹一次」的结尾弹窗，改为轻触空白处继续 */
-  var origDispatch=window.dispatchEvent;
-  window.dispatchEvent=function(ev){
-    if(ev&&ev.type==='jieqi:gameComplete'){
-      advanced=false;
-      setTimeout(ensureHint,60);
-      return true;
-    }
-    return origDispatch.apply(this,arguments);
-  };
-  document.addEventListener('click',function(e){
-    var t=e.target;
-    if(mask&&mask.classList.contains('show')){
-      e.preventDefault();e.stopPropagation();
-      advance();return;
-    }
-    if(scrollMask&&scrollMask.classList.contains('show')){
-      if(t&&t.closest&&t.closest('button,a'))return;
-      if(typeof window.closeScrollIntro==='function')window.closeScrollIntro();
-      return;
-    }
-    if(!game||!game.classList.contains('on'))return;
-    if(!document.querySelector('#g2 .quiz-done'))return;
-    if(t&&t.closest&&t.closest('button,a,input'))return;
-    advance();
-  },true);
-  /* 从目录再次进入第一章时，重置答题与旧弹窗状态 */
-  var origMenu=window.onMenuPersonClick;
-  window.onMenuPersonClick=function(info){
-    if(info&&info.index===0){
-      advanced=false;
-      hideModal();
-      var rst=document.getElementById('g2reset');
-      if(rst)rst.click();
-    }
-    return typeof origMenu==='function'?origMenu.apply(this,arguments):false;
-  };
-})();
-</script>
 
 
 <!-- patch1230c：加载完成后移除慢网提示；封面整屏固定英文 -->
@@ -16384,5 +16305,122 @@ html.i18n-en #ch4App .ch4-screen .ch4-narr .ch4-dz-card.ch4-card-exp .ch4-dz-t{
   var mo=new MutationObserver(function(){if(check()){clearInterval(timer);mo.disconnect();}});
   mo.observe(sl,{attributes:true,attributeFilter:['class']});
   if(btn)mo.observe(btn,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+
+<!-- patch1230d：还原测验完成原弹窗；二次及以后进第一章直达残简卷轴；顶部胶囊并入 BGM 开关 -->
+<style id="patch1230d_css">
+.p1230d-topctrl{position:fixed;left:50%;top:16px;z-index:9502;display:none;align-items:center;gap:0;
+  transform:translate(-50%,0);transition:opacity .2s ease,transform .22s ease;pointer-events:auto}
+@media (max-width:640px){.p1230d-topctrl{left:56%;top:12px}}
+body.i18n-stage .p1230d-topctrl{display:flex;opacity:1;visibility:visible}
+body.i18n-stage.i18n-lang-folded .p1230d-topctrl{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transform:translate(-50%,calc(-100% - 18px))!important}
+#i18nToggle{position:static!important;left:auto!important;right:auto!important;top:auto!important;
+  transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  border-radius:999px 0 0 999px!important;border-right:0!important;box-shadow:none!important;
+  padding:6px 10px 6px 14px!important;transition:background .2s!important}
+@media (max-width:640px){#i18nToggle{padding:5px 8px 5px 11px!important}}
+#p1230dBgm{position:static;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  border:1px solid rgba(255,255,255,.45);border-left:1px solid rgba(90,100,110,.22);
+  border-radius:0 999px 999px 0;padding:6px 12px 6px 9px;
+  background:rgba(244,240,228,.86);color:#5b6470;cursor:pointer;font-size:13px;
+  letter-spacing:.04em;line-height:1.2;user-select:none;backdrop-filter:none;
+  transition:background .2s,color .2s}
+#p1230dBgm:hover{background:rgba(255,252,244,.96)}
+#p1230dBgm .p1230d-icon{font-size:15px;line-height:1}
+#p1230dBgm.p1230d-off{color:#9299a2}
+#p1230dBgm.p1230d-off .p1230d-icon{opacity:.55}
+@media (max-width:640px){#p1230dBgm{padding:5px 10px 5px 8px;font-size:12px}}
+</style>
+<script id="patch1230d_js">
+(function(){
+  'use strict';
+  /* 一、恢复原弹窗：移除 patch1230b_js 后，jieqi:gameComplete 原监听与 #modalMask 流程照旧 */
+  var modalMask=document.getElementById('modalMask'),modalYes=document.getElementById('modalYes'),
+      modalAfter=document.getElementById('modalAfter');
+  function resetModal(){
+    if(modalMask)modalMask.classList.remove('show');
+    if(modalYes)modalYes.style.display='';
+    if(modalAfter)modalAfter.classList.remove('show');
+    var hint=document.querySelector('#g2 .p1230b-hint');
+    if(hint&&hint.parentNode)hint.parentNode.removeChild(hint);
+  }
+  var ch1Visits=0,origMenu=window.onMenuPersonClick;
+  window.onMenuPersonClick=function(info){
+    if(info&&info.index===0){
+      ch1Visits++;
+      resetModal();
+      if(ch1Visits>1){
+        /* 第二次及以后：跳过白屏、小游戏与完成弹窗，直接展开第一章「残简 · 壹」卷轴 */
+        var ch1=document.getElementById('sceneChapter1');
+        var ids=['sceneLoading','sceneVideo','sceneLetter','sceneWhite','sceneGame','sceneMenu','sceneChapter1'];
+        for(var i=0;i<ids.length;i++){
+          var s=document.getElementById(ids[i]);
+          if(s)s.classList.toggle('on',s===ch1);
+        }
+        if(typeof window.openScrollIntro==='function')window.openScrollIntro();
+        return true;
+      }
+    }
+    return typeof origMenu==='function'?origMenu.apply(this,arguments):false;
+  };
+
+  /* 二、顶部「EN / 中」胶囊内并入 BGM 开关 */
+  var btn=document.getElementById('i18nToggle');
+  if(!btn)return;
+  var wrap=document.createElement('div');
+  wrap.className='p1230d-topctrl';
+  btn.parentNode.insertBefore(wrap,btn);
+  wrap.appendChild(btn);
+  var bgm=document.createElement('button');
+  bgm.id='p1230dBgm';bgm.type='button';bgm.setAttribute('data-i18n-skip','');
+  bgm.setAttribute('aria-label','Toggle background music');
+  wrap.insertBefore(bgm,btn);
+  var a=document.getElementById('bgmAudio');
+  if(window.__BGM&&window.__BGM.resume){
+    var origResume=window.__BGM.resume;
+    window.__BGM.resume=function(){
+      if(a&&a.hasAttribute('data-bgm-user-muted'))return;
+      return origResume.apply(this,arguments);
+    };
+  }
+  function isEn(){return document.documentElement.classList.contains('i18n-en');}
+  function syncLabel(){
+    if(!a)return;
+    var muted=a.hasAttribute('data-bgm-user-muted');
+    bgm.classList.toggle('p1230d-off',muted);
+    bgm.innerHTML='<span class="p1230d-icon">'+(muted?'✕':'♫')+'</span><span class="p1230d-txt">'+
+      (isEn()?(muted?'Muted':'Music'):(muted?'静音':'音乐'))+'</span>';
+    bgm.setAttribute('aria-pressed',muted?'false':'true');
+  }
+  bgm.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    if(!a)return;
+    if(a.hasAttribute('data-bgm-user-muted')){
+      a.removeAttribute('data-bgm-user-muted');
+      if(window.__BGM&&window.__BGM.resume)window.__BGM.resume();
+      if(window.__BGMUSER)window.__BGMUSER.play();
+    }else{
+      a.setAttribute('data-bgm-user-muted','');
+      if(window.__BGMUSER)window.__BGMUSER.pause();
+      else if(!a.paused)try{a.pause();}catch(err){}
+    }
+    syncLabel();
+  },true);
+  var interacted=false;
+  wrap.addEventListener('pointerdown',function(){interacted=true;},{passive:true});
+  wrap.addEventListener('click',function(){interacted=true;},true);
+  btn.addEventListener('mouseleave',function(e){
+    if(e.relatedTarget&&wrap.contains(e.relatedTarget))e.stopImmediatePropagation();
+  },true);
+  wrap.addEventListener('mouseleave',function(){
+    if(interacted)document.body.classList.add('i18n-lang-folded');
+  });
+  syncLabel();
+  if(window.MutationObserver){
+    new MutationObserver(syncLabel).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+  }
 })();
 </script>
