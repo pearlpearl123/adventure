@@ -16397,8 +16397,8 @@ body.i18n-stage.i18n-lang-folded.p1229-lang-peek .p1230d-topctrl{
     if(!a)return;
     var muted=a.hasAttribute('data-bgm-user-muted');
     bgm.classList.toggle('p1230d-off',muted);
-    bgm.innerHTML='<span class="p1230d-icon">'+(muted?'✕':'♫')+'</span><span class="p1230d-txt">'+
-      (isEn()?(muted?'Muted':'Music'):(muted?'静音':'音乐'))+'</span>';
+    bgm.innerHTML='<span class="p1230d-icon">🎵</span>';
+    bgm.title=isEn()?(muted?'Music muted':'Music on'):(muted?'音乐已静音':'音乐开启');
     bgm.setAttribute('aria-pressed',muted?'false':'true');
   }
   bgm.addEventListener('click',function(e){
@@ -16478,3 +16478,46 @@ body.i18n-stage.i18n-lang-folded.p1229-lang-peek .p1230d-topctrl{
   },true);
 })();
 </script>
+
+<!-- patch1230f：顶部按钮改椭圆＋🎵；消除第四章两处卡片空白；更新中国方案三张配图取景 -->
+<style id="patch1230f_css">
+/* 1) 顶部整体椭圆：🎵 | EN / 中 */
+.p1230d-topctrl{
+  top:14px!important;gap:0!important;
+  border:1px solid rgba(255,255,255,.62)!important;
+  border-radius:999px!important;overflow:hidden!important;
+  background:rgba(244,240,228,.9)!important;
+  box-shadow:0 3px 14px rgba(24,20,16,.16)!important}
+body.i18n-stage.i18n-lang-folded .p1230d-topctrl{box-shadow:none!important}
+#p1230dBgm,#i18nToggle{
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  background:transparent!important;color:#5b6470!important;
+  font-size:12px!important;line-height:1!important;letter-spacing:.03em!important;
+  height:30px!important;padding:0 10px!important}
+#p1230dBgm{border-radius:999px 0 0 999px!important;padding:0 5px 0 13px!important}
+#p1230dBgm .p1230d-icon{font-size:14px!important;line-height:1!important;opacity:1}
+#p1230dBgm.p1230d-off .p1230d-icon{opacity:.42;text-decoration:line-through}
+#i18nToggle{border-radius:0 999px 999px 0!important;padding:0 13px 0 5px!important}
+#i18nToggle::before{content:"";display:inline-block;width:1px;height:13px;
+  background:rgba(90,100,110,.24);vertical-align:middle;margin-right:6px}
+#p1230dBgm:hover,#i18nToggle:hover{background:rgba(255,252,244,.7)!important}
+@media (max-width:640px){
+  .p1230d-topctrl{top:10px!important}
+  #p1230dBgm,#i18nToggle{height:27px!important;font-size:11px!important;padding:0 8px!important}
+  #p1230dBgm{padding:0 4px 0 10px!important}
+  #i18nToggle{padding:0 10px 0 4px!important}}
+
+/* 2) 第四章「地域与热岛」：把 1fr 空白移到正文下方，提示语紧接正文 */
+.ch4-merge-groups .ch4-narr .ch4-dz-card{
+  grid-template-rows:auto auto auto 1fr!important;align-content:start!important}
+#ch4App .ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card .ch4-dz-hint{
+  margin:0 0 4px!important;line-height:1.45!important}
+#ch4App .ch4-screen[data-screen="3"] .ch4-narr .ch4-dz-card .ch4-dz-d{
+  margin-top:0!important;align-self:start!important}
+
+/* 3) 中国方案轮播：三张新配图按自然比例完整呈现 */
+.ch4-caro-card[data-caro="0"] .ch4-photo{aspect-ratio:900/525!important}
+.ch4-caro-card[data-caro="1"] .ch4-photo{aspect-ratio:1170/780!important}
+.ch4-caro-card[data-caro="2"] .ch4-photo{aspect-ratio:1024/683!important}
+.ch4-caro-card .ch4-photo img{object-position:center!important;transform:none!important}
+</style>
