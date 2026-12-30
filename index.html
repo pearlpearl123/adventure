@@ -16320,3 +16320,69 @@ html.i18n-en #ch4App .ch4-screen .ch4-narr .ch4-dz-card.ch4-card-exp .ch4-dz-t{
   };
 })();
 </script>
+
+
+<!-- patch1230c：加载完成后移除慢网提示；封面整屏固定英文 -->
+<script id="patch1230c_js">
+(function(){
+  'use strict';
+  var sl=document.getElementById('sceneLoading');
+  if(!sl)return;
+  /* 封面固定英文，不随语言切换回中文，也避免首帧中文闪现 */
+  sl.setAttribute('data-i18n-skip','');
+  var title=sl.querySelector('.load-title'),
+      sub=sl.querySelector('.load-sub'),
+      btn=document.getElementById('enterBtn');
+  if(title)title.textContent='Solar Terms Out of Joint';
+  if(sub)sub.textContent='A scroll of old calendar, ready to unroll';
+  if(btn)btn.textContent='Enter';
+
+  function findHint(){
+    var ds=sl.querySelectorAll('div');
+    for(var i=0;i<ds.length;i++){
+      var d=ds[i];
+      if(/网络较慢|加载较慢|Loading the opening|Slow connection/.test(d.textContent||''))return d;
+    }
+    return null;
+  }
+  var hint=findHint(),hmo=null;
+  function localizeHint(){
+    if(!hint)hint=findHint();
+    if(!hint)return;
+    hint.setAttribute('data-i18n-skip','');
+    if(/[\u3400-\u9fff]/.test(hint.textContent||'')){
+      hint.textContent=/点击此处直接进入/.test(hint.textContent||'')
+        ?'Slow connection — tap to enter directly'
+        :'Loading the opening sequence…';
+    }
+    if(!hmo){
+      hmo=new MutationObserver(function(){
+        if(/[\u3400-\u9fff]/.test(hint.textContent||''))
+          hint.textContent='Slow connection — tap to enter directly';
+      });
+      hmo.observe(hint,{childList:true,characterData:true,subtree:true});
+    }
+  }
+  localizeHint();
+  function hideHint(){
+    localizeHint();
+    if(!hint)return;
+    if(hint.parentNode)hint.parentNode.removeChild(hint);
+    hint.textContent='';
+    hint.style.display='none';
+    if(hmo){hmo.disconnect();hmo=null;}
+  }
+  function check(){
+    var b=document.getElementById('enterBtn');
+    if((b&&b.classList.contains('show'))||sl.classList.contains('off')){
+      hideHint();return true;
+    }
+    return false;
+  }
+  if(check())return;
+  var timer=setInterval(function(){if(check())clearInterval(timer);},100);
+  var mo=new MutationObserver(function(){if(check()){clearInterval(timer);mo.disconnect();}});
+  mo.observe(sl,{attributes:true,attributeFilter:['class']});
+  if(btn)mo.observe(btn,{attributes:true,attributeFilter:['class']});
+})();
+</script>
