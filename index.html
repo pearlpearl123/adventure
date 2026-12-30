@@ -16739,3 +16739,40 @@ html.p1230h-lang-post #ch4App.on{opacity:1!important;transition:opacity .42s cub
 })();
 </script>
 <!-- patch1230k：片头改 VP8 并支持 WebM/MP4 能力自适应与解码失败自动回退，避免跳过片头 -->
+<!-- patch1230l：第三章左右固定箭头覆盖四个原因屏（离开轮播屏仍隐藏） -->
+<style id="patch1230l_css">
+#ch3App.on .ch3-screen[data-screen="2"].p1230l-arrow-on .ch3-carousel .ch3-car-arrow{
+  display:flex!important;visibility:visible!important;pointer-events:auto!important;opacity:1!important;
+  z-index:9600!important}
+#ch3App.on .ch3-screen[data-screen="2"].p1230l-arrow-on .ch3-carousel{
+  width:min(980px,calc(100% - 148px))!important}
+@media(max-width:820px){
+  #ch3App.on .ch3-screen[data-screen="2"].p1230l-arrow-on .ch3-carousel{width:calc(100% - 112px)!important}}
+@media(max-width:560px){
+  #ch3App.on .ch3-screen[data-screen="2"].p1230l-arrow-on .ch3-carousel{width:calc(100% - 24px)!important}}
+</style>
+<script id="patch1230l_js">
+(function(){
+  'use strict';
+  var app=document.getElementById('ch3App'),
+      s2=app&&app.querySelector('.ch3-screen[data-screen="2"]'),
+      car=s2&&s2.querySelector('.ch3-carousel'),
+      scroll=document.getElementById('ch3Scroll');
+  if(!app||!s2||!car)return;
+  function inView(){
+    if(!scroll)return true;
+    var mid=scroll.scrollTop+scroll.clientHeight*0.5;
+    return mid>=s2.offsetTop-4&&mid<s2.offsetTop+s2.offsetHeight;
+  }
+  function sync(){
+    s2.classList.toggle('p1230l-arrow-on',app.classList.contains('on')&&inView());
+  }
+  sync();
+  setInterval(sync,250);
+  if(window.MutationObserver){
+    new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class']});
+  }
+  if(scroll)scroll.addEventListener('scroll',sync,{passive:true});
+  window.addEventListener('resize',sync,{passive:true});
+})();
+</script>
