@@ -16313,10 +16313,16 @@ html.i18n-en #ch4App .ch4-screen .ch4-narr .ch4-dz-card.ch4-card-exp .ch4-dz-t{
 .p1230d-topctrl{position:fixed;left:50%;top:16px;z-index:9502;display:none;align-items:center;gap:0;
   transform:translate(-50%,0);transition:opacity .2s ease,transform .22s ease;pointer-events:auto}
 @media (max-width:640px){.p1230d-topctrl{left:56%;top:12px}}
-body.i18n-stage .p1230d-topctrl{display:flex;opacity:1;visibility:visible}
+body:not(.i18n-stage) .p1230d-topctrl{display:none!important}
+body.i18n-stage:not(.i18n-lang-folded) .p1230d-topctrl{
+  display:flex;opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
 body.i18n-stage.i18n-lang-folded .p1230d-topctrl{
-  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  display:flex;opacity:0!important;visibility:hidden!important;pointer-events:none!important;
   transform:translate(-50%,calc(-100% - 18px))!important}
+body.i18n-stage.i18n-lang-folded.p1229f-open .p1230d-topctrl,
+body.i18n-stage.i18n-lang-folded.p1229-lang-peek .p1230d-topctrl{
+  display:flex;opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+  transform:translate(-50%,0)!important}
 #i18nToggle{position:static!important;left:auto!important;right:auto!important;top:auto!important;
   transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;
   border-radius:999px 0 0 999px!important;border-right:0!important;box-shadow:none!important;
@@ -16409,18 +16415,66 @@ body.i18n-stage.i18n-lang-folded .p1230d-topctrl{
     }
     syncLabel();
   },true);
-  var interacted=false;
-  wrap.addEventListener('pointerdown',function(){interacted=true;},{passive:true});
-  wrap.addEventListener('click',function(){interacted=true;},true);
-  btn.addEventListener('mouseleave',function(e){
-    if(e.relatedTarget&&wrap.contains(e.relatedTarget))e.stopImmediatePropagation();
+  /* 折叠/展开沿用历史 patch1229f 状态机：悬停或点击三角时给 body 加 p1229f-open，
+     指针位于胶囊任一分区（含音乐键）时保持展开 */
+  document.addEventListener('mousemove',function(e){
+    if(!document.body.classList.contains('i18n-lang-folded'))return;
+    if(e.target&&e.target.closest&&e.target.closest('#i18nToggle,#p1230dBgm,#i18nPull'))
+      document.body.classList.add('p1229f-open');
   },true);
-  wrap.addEventListener('mouseleave',function(){
-    if(interacted)document.body.classList.add('i18n-lang-folded');
-  });
+  /* 目录金环方向键最终兜底：忽略历史 menuTurning/disabled/节流锁，直接按当前季节切换 */
+  window.addEventListener('click',function(e){
+    var nav=e.target&&e.target.closest?e.target.closest('.menu-navbtn'):null;
+    var menu=document.getElementById('sceneMenu');
+    if(!nav||!menu||!menu.classList.contains('on'))return;
+    e.stopImmediatePropagation();e.preventDefault();
+    var bg=document.querySelector('.menu-bg.on');
+    var idx=bg?(+bg.getAttribute('data-bg')||0):0;
+    var dir=nav.classList.contains('prev')?-1:1,t=idx+dir;
+    if(t<0||t>3)return;
+    try{if(window.uiChime)window.uiChime(dir>0?2:1);}catch(err){}
+    if(window.jumpToChapterCover)window.jumpToChapterCover(t);
+  },true);
   syncLabel();
   if(window.MutationObserver){
     new MutationObserver(syncLabel).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   }
+})();
+</script>
+
+<!-- patch1230e：第三章四个「原因」屏固定箭头全屏常驻可用，循环切换不失效 -->
+<style id="patch1230e_css">
+#ch3App.on .ch3-carousel .ch3-car-arrow{
+  display:flex!important;visibility:visible!important;pointer-events:auto!important;
+  opacity:1!important;z-index:9600!important}
+</style>
+<script id="patch1230e_js">
+(function(){
+  'use strict';
+  var car=document.querySelector('.ch3-carousel'),app=document.getElementById('ch3App');
+  if(!car||!app)return;
+  var dots=car.querySelectorAll('.ch3-car-dot'),N=dots.length||4;
+  function unlock(){
+    if(!app.classList.contains('on'))return;
+    var bs=car.querySelectorAll('.ch3-car-arrow');
+    for(var i=0;i<bs.length;i++){
+      if(bs[i].disabled)bs[i].disabled=false;
+      bs[i].removeAttribute('aria-disabled');
+    }
+  }
+  unlock();setInterval(unlock,600);
+  window.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest?e.target.closest('.ch3-car-arrow'):null;
+    if(!a||!car.contains(a)||!app.classList.contains('on'))return;
+    var dir=+a.getAttribute('data-dir');
+    if(!dir)return;
+    e.stopImmediatePropagation();e.preventDefault();unlock();
+    var cur=0;
+    for(var i=0;i<dots.length;i++){if(dots[i].classList.contains('on')){cur=i;break;}}
+    var next=((cur+dir)%N+N)%N;
+    var d=car.querySelector('.ch3-car-dot[data-slide="'+next+'"]');
+    if(d)d.click();
+    try{var fn=window.ch3Chime||window.ch2Chime||window.uiChime;if(fn)fn(dir>0?2:1);}catch(err){}
+  },true);
 })();
 </script>
